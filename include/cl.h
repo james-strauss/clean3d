@@ -331,37 +331,37 @@ int clPrintModelSummary(const CLmodel* model);
 int clPrintContext    (const CLcontext* context);
 int clPrintContextSummary(const CLcontext* context);
 
-void clReadVertex      (CLvertex* v, FILE* fp);
-void clReadNormal      (CLnormal* n, FILE* fp);
-void clReadColour      (CLcolour* c, FILE* fp);
-void clReadTexCoord    (CLtexcoord* t, FILE* fp);
-void clReadEdgeFlag    (CLedgeflag* e, FILE* fp);
-void clReadMatrix      (CLmatrix* m, FILE* fp);
-void clReadImage       (CLimage* i, FILE* fp);
-void clReadTexture     (CLtexture* t, FILE* fp);
-void clReadLight       (CLlight* l, FILE* fp);
-void clReadMaterial    (CLmaterial* m, FILE* fp);
-void clReadPrimitiveSet(CLprimitiveSet* ps, FILE* fp);
-void clReadMesh        (CLmesh* mesh, FILE* fp);
-void clReadModel       (CLmodel* model, FILE* fp);
-void clReadContext     (CLcontext* context, FILE* fp);
+int  clReadVertex      (CLvertex* v, FILE* fp);
+int  clReadNormal      (CLnormal* n, FILE* fp);
+int  clReadColour      (CLcolour* c, FILE* fp);
+int  clReadTexCoord    (CLtexcoord* t, FILE* fp);
+int  clReadEdgeFlag    (CLedgeflag* e, FILE* fp);
+int  clReadMatrix      (CLmatrix* m, FILE* fp);
+int  clReadImage       (CLimage* i, FILE* fp);
+int  clReadTexture     (CLtexture* t, FILE* fp);
+int  clReadLight       (CLlight* l, FILE* fp);
+int  clReadMaterial    (CLmaterial* m, FILE* fp);
+int  clReadPrimitiveSet(CLprimitiveSet* ps, FILE* fp);
+int  clReadMesh        (CLmesh* mesh, FILE* fp);
+int  clReadModel       (CLmodel* model, FILE* fp);
+int  clReadContext     (CLcontext* context, FILE* fp);
 /* print helpers used by read code paths (see xg call sites) */
 void clPrintEnum       (unsigned int e);
 
-void clWriteVertex     (const CLvertex* v, FILE* fp);
-void clWriteNormal     (const CLnormal* n, FILE* fp);
-void clWriteColour     (const CLcolour* c, FILE* fp);
-void clWriteTexCoord   (const CLtexcoord* t, FILE* fp);
-void clWriteEdgeFlag   (const CLedgeflag* e, FILE* fp);
-void clWriteMatrix     (const CLmatrix* m, FILE* fp);
-void clWriteImage      (const CLimage* i, FILE* fp);
-void clWriteTexture    (const CLtexture* t, FILE* fp);
-void clWriteLight      (const CLlight* l, FILE* fp);
-void clWriteMaterial   (const CLmaterial* m, FILE* fp);
-void clWritePrimitiveSet(const CLprimitiveSet* ps, FILE* fp);
-void clWriteMesh       (const CLmesh* mesh, FILE* fp);
-void clWriteModel      (const CLmodel* model, FILE* fp);
-void clWriteContext    (const CLcontext* context, FILE* fp);
+int  clWriteVertex     (const CLvertex* v, FILE* fp);
+int  clWriteNormal     (const CLnormal* n, FILE* fp);
+int  clWriteColour     (const CLcolour* c, FILE* fp);
+int  clWriteTexCoord   (const CLtexcoord* t, FILE* fp);
+int  clWriteEdgeFlag   (const CLedgeflag* e, FILE* fp);
+int  clWriteMatrix     (const CLmatrix* m, FILE* fp);
+int  clWriteImage      (const CLimage* i, FILE* fp);
+int  clWriteTexture    (const CLtexture* t, FILE* fp);
+int  clWriteLight      (const CLlight* l, FILE* fp);
+int  clWriteMaterial   (const CLmaterial* m, FILE* fp);
+int  clWritePrimitiveSet(const CLprimitiveSet* ps, FILE* fp);
+int  clWriteMesh       (const CLmesh* mesh, FILE* fp);
+int  clWriteModel      (const CLmodel* model, FILE* fp);
+int  clWriteContext    (const CLcontext* context, FILE* fp);
 
 /* ------------------------------------------------------------------ */
 /* OpenGL loading / rendering / state                                  */

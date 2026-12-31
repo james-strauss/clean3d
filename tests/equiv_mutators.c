@@ -394,6 +394,258 @@ static void copies(void)
     /* ctxB already cleared; nothing owned */
 }
 
+/* ------------------------------------------------------------------ */
+/* binary IO: format bytes (pointer words masked) + round-trip print   */
+
+static void dump_masked(FILE* f, const long* offs, int n_off)
+{
+    long sz = ftell(f);
+    unsigned char b[8192];
+    size_t n;
+    int o;
+    rewind(f);
+    n = fread(b, 1, sizeof b, f);
+    for (o = 0; o < n_off; o++)
+    {
+        long p = offs[o];
+        if (p + 3 < (long)n) { b[p] = b[p+1] = b[p+2] = b[p+3] = 'P'; }
+    }
+    printf("size=%lu:", (unsigned long)n);
+    for (n = 0; n < (size_t)sz && n < sizeof b; n++) printf(" %02x", b[n]);
+    printf("\n");
+    rewind(f);
+}
+
+static void io_scalars(void)
+{
+    FILE* f;
+    CLvertex v, v2; CLcolour c, c2; CLnormal n, n2; CLtexcoord t, t2;
+    CLedgeflag e, e2; CLmatrix m, m2;
+
+    cluSetVertex(&v, 1.5f, 2.5f, 3.5f);
+    cluSetColour(&c, 0.25f, 0.5f, 0.75f, 1.0f);
+    cluSetNormal(&n, 0.0f, 1.0f, 0.0f);
+    t.s = 2.0f; t.t = 4.0f;
+    e = 1;
+    memset(&m, 0, sizeof(m)); m.m00 = 3.0f; m.m33 = 7.0f;
+
+    f = tmpfile(); clWriteVertex(&v, f);
+    printf("vtx file:"); dump_masked(f, NULL, 0);
+    printf("vtx rt: %d\n", clReadVertex(&v2, f)); clPrintVertex(&v2); fclose(f);
+
+    f = tmpfile(); clWriteColour(&c, f);
+    printf("col file:"); dump_masked(f, NULL, 0);
+    printf("col rt: %d\n", clReadColour(&c2, f)); clPrintColour(&c2); fclose(f);
+
+    f = tmpfile(); clWriteNormal(&n, f);
+    printf("nrm file:"); dump_masked(f, NULL, 0);
+    printf("nrm rt: %d\n", clReadNormal(&n2, f)); clPrintNormal(&n2); fclose(f);
+
+    f = tmpfile(); clWriteTexCoord(&t, f);
+    printf("tex file:"); dump_masked(f, NULL, 0);
+    printf("tex rt: %d\n", clReadTexCoord(&t2, f)); clPrintTexCoord(&t2); fclose(f);
+
+    f = tmpfile(); clWriteEdgeFlag(&e, f);
+    printf("edg file:"); dump_masked(f, NULL, 0);
+    printf("edg rt: %d\n", clReadEdgeFlag(&e2, f)); clPrintEdgeFlag(&e2); fclose(f);
+
+    f = tmpfile(); clWriteMatrix(&m, f);
+    printf("mat file:"); dump_masked(f, NULL, 0);
+    printf("mat rt: %d\n", clReadMatrix(&m2, f)); clPrintMatrix(&m2); fclose(f);
+
+    /* NULL-object writes must write nothing */
+    f = tmpfile();
+    printf("null writes: %d %d %d\n",
+           clWriteVertex(NULL, f), clWriteColour(NULL, f), clWriteMatrix(NULL, f));
+    printf("null file size: %ld\n", ftell(f));
+    printf("null reads: %d %d\n", clReadVertex(NULL, f), clReadColour(NULL, f));
+    fclose(f);
+}
+
+static void io_compounds(void)
+{
+    FILE* f;
+    long offs[32];
+    int no;
+    CLprimitiveSet* ps;
+    CLprimitiveSet* ps2;
+    CLprimitiveSet* psB;
+    CLimage* im;
+    CLimage* im2;
+    CLtexture* tx;
+    CLtexture* tx2;
+    CLlight* li;
+    CLlight* li2;
+    CLmaterial* ma;
+    CLmaterial* ma2;
+    CLmesh* m;
+    CLmesh* m2;
+    CLmodel* mod;
+    CLmodel* mod2;
+    CLcontext* ctx;
+    CLcontext* ctx2;
+
+    /* primitiveset */
+    ps = clNewPrimitiveSet();
+    ps->mode = GL_TRIANGLES;
+    ps->num_indices = 3;
+    ps->indices = (unsigned int*) malloc(3 * sizeof(unsigned int));
+    ps->indices[0] = 10; ps->indices[1] = 20; ps->indices[2] = 30;
+    f = tmpfile();
+    printf("ps write: %d\n", clWritePrimitiveSet(ps, f));
+    offs[0] = 8;
+    printf("ps file:"); dump_masked(f, offs, 1);
+    ps2 = clNewPrimitiveSet();
+    printf("ps rt: %d\n", clReadPrimitiveSet(ps2, f));
+    clPrintPrimitiveSet(ps2);
+    free(ps->indices); ps->indices = NULL;
+    free(ps2->indices); ps2->indices = NULL;
+    clDeletePrimitiveSet(ps); clDeletePrimitiveSet(ps2);
+
+    /* image */
+    im = clNewImage();
+    im->width = 2; im->height = 1;
+    im->format = GL_RGBA; im->type = GL_UNSIGNED_BYTE;
+    im->data = malloc(8); memset(im->data, 0xA5, 8);
+    f = tmpfile();
+    printf("img write: %d\n", clWriteImage(im, f));
+    offs[0] = 16;
+    printf("img file:"); dump_masked(f, offs, 1);
+    im2 = clNewImage();
+    printf("img rt: %d size: %u\n", clReadImage(im2, f), clImageDataSize(im2));
+    printf("img bytes: %02x %02x\n",
+           ((unsigned char*) im2->data)[0], ((unsigned char*) im2->data)[7]);
+    clDeleteImage(im);    /* frees im->data */
+    clDeleteImage(im2);   /* frees the read-allocated data */
+
+    /* texture */
+    tx = clNewTexture();
+    tx->image.width = 1; tx->image.height = 1;
+    tx->image.format = GL_RGBA; tx->image.type = GL_UNSIGNED_BYTE;
+    tx->image.data = malloc(4); memset(tx->image.data, 0x5C, 4);
+    tx->min_filter = GL_NEAREST; tx->mag_filter = GL_LINEAR;
+    tx->wrap_s = GL_REPEAT; tx->wrap_t = GL_CLAMP;
+    tx->texture_object = 99;
+    f = tmpfile();
+    printf("tx write: %d\n", clWriteTexture(tx, f));
+    offs[0] = 16;
+    printf("tx file:"); dump_masked(f, offs, 1);
+    tx2 = clNewTexture();
+    printf("tx rt: %d obj: %u\n", clReadTexture(tx2, f), tx2->texture_object);
+    clDeleteTexture(tx);    /* frees tx's own data */
+    clDeleteTexture(tx2);   /* frees the read-allocated data */
+
+    /* light + material (no pointers in dumps) */
+    li = clNewLight(); clDefaultLight(li); li->id = 5;
+    f = tmpfile();
+    printf("light write: %d\n", clWriteLight(li, f));
+    printf("light file:"); dump_masked(f, NULL, 0);
+    li2 = clNewLight();
+    { int rc = clReadLight(li2, f); printf("light rt: %d id: %u dl: %u\n", rc, li2->id, li2->display_list); }
+    clDeleteLight(li); clDeleteLight(li2);
+
+    ma = clNewMaterial(); clDefaultMaterial(ma); ma->shininess = 33.0f;
+    f = tmpfile();
+    printf("material write: %d\n", clWriteMaterial(ma, f));
+    printf("material file:"); dump_masked(f, NULL, 0);   /* no pointers */
+    ma2 = clNewMaterial(); ma2->display_list = 77;
+    { int rc = clReadMaterial(ma2, f); printf("material rt: %d shin: %f dl: %u\n", rc, ma2->shininess, ma2->display_list); }
+    clDeleteMaterial(ma); clDeleteMaterial(ma2);
+
+    /* mesh: 2 verts, colour + all arrays + 1 primitiveset.
+     * pointer words: header {context,colour,vertices,colours,normals,
+     * texcoords,edgeflags,primitivesets}; ps blob word 2. */
+    m = clNewMesh();
+    {
+        CLvertex v; CLcolour c; CLnormal nrm; CLtexcoord tc;
+        int i;
+        for (i = 0; i < 2; i++)
+        {
+            cluSetVertex(&v, (float) i + 0.5f, 1.0f, 2.0f);
+            cluSetColour(&c, 0.125f, 0.25f, 0.5f, 1.0f);
+            cluSetNormal(&nrm, 0.0f, 0.0f, 1.0f);
+            tc.s = 0.75f; tc.t = 0.25f;
+            clMeshAddVertex(m, &v, &c, &nrm, &tc, NULL);
+        }
+    }
+    m->colour = (CLcolour*) malloc(sizeof(CLcolour));
+    cluSetColour(m->colour, 0.0625f, 0.0f, 0.0f, 1.0f);
+    m->material_index = 42;
+    psB = clNewPrimitiveSet();
+    psB->mode = GL_TRIANGLE_STRIP;
+    psB->num_indices = 2;
+    psB->indices = (unsigned int*) malloc(2 * sizeof(unsigned int));
+    psB->indices[0] = 1; psB->indices[1] = 0;
+    clMeshAddPrimitiveSet(m, psB);
+
+    f = tmpfile();
+    printf("mesh write: %d\n", clWriteMesh(m, f));
+    /* header pointer words */
+    no = 0;
+    offs[no++] = 0;  offs[no++] = 4;
+    offs[no++] = 0x18; offs[no++] = 0x1c; offs[no++] = 0x20; offs[no++] = 0x24;
+    offs[no++] = 0x28; offs[no++] = 0x30;
+    /* ps blob after: hdr56 + colour16 + verts24 + cols32 + norms24 +
+       texcoords16 + edgeflags0(NULL) = 168; ps blob pointer word at +8 */
+    offs[no] = 56 + 16 + 24 + 32 + 24 + 16 + 8;
+    no++;
+    printf("mesh file:"); dump_masked(f, offs, no);
+    m2 = clNewMesh();
+    printf("mesh rt: %d num=%u mi=%u nps=%u\n",
+           clReadMesh(m2, f), m2->num_vertices, m2->material_index,
+           m2->num_primitivesets);
+    clPrintMesh(m2);
+    clDeleteMesh(m2);   /* frees its own arrays + ps (read-side owned) */
+    /* m cleanup matching the original ownership rules: clear frees the
+     * arrays, the colour pointer and deletes the primitivesets; we then
+     * free the struct itself without a second clear. */
+    free(m->colour);
+    m->colour = NULL;
+    clClearMesh(m);
+    free(m);
+
+    /* model with one mesh (reuse a fresh 1-vertex mesh) */
+    mod = clNewModel();
+    {
+        CLmesh* mm = clNewMesh();
+        CLvertex v;
+        cluSetVertex(&v, 9.0f, 8.0f, 7.0f);
+        clMeshAddVertex(mm, &v, NULL, NULL, NULL, NULL);
+        clModelAddMesh(mod, mm);
+    }
+    f = tmpfile();
+    printf("model write: %d\n", clWriteModel(mod, f));
+    no = 0;
+    offs[no++] = 0; offs[no++] = 8;              /* model header */
+    offs[no++] = 12 + 0;   offs[no++] = 12 + 4;  /* mesh hdr ctx, colour */
+    offs[no++] = 12 + 0x18; offs[no++] = 12 + 0x1c; offs[no++] = 12 + 0x20;
+    offs[no++] = 12 + 0x24; offs[no++] = 12 + 0x28; offs[no++] = 12 + 0x30;
+    printf("model file:"); dump_masked(f, offs, no);
+    mod2 = clNewModel();
+    printf("model rt: %d nm=%u\n", clReadModel(mod2, f), mod2->num_meshes);
+    clDeleteModel(mod2);
+    clDeleteModel(mod);
+
+    /* context with material + light only (materials stage of the
+     * ORIGINAL is a do-while; a non-empty materials array is required
+     * to exercise it safely) */
+    ctx = clNewContext();
+    { CLmaterial* mm2 = clNewMaterial(); clDefaultMaterial(mm2);
+      CLlight* ll2 = clNewLight(); clDefaultLight(ll2);
+      clContextAddMaterial(ctx, mm2);
+      clContextAddLight(ctx, ll2); }
+    f = tmpfile();
+    printf("ctx write: %d\n", clWriteContext(ctx, f));
+    offs[0] = 4; offs[1] = 0xc; offs[2] = 0x14; offs[3] = 0x1c;
+    printf("ctx file:"); dump_masked(f, offs, 4);
+    ctx2 = clNewContext();
+    printf("ctx rt: %d nmat=%u nlight=%u nmod=%u\n",
+           clReadContext(ctx2, f), ctx2->num_materials,
+           ctx2->num_lights, ctx2->num_models);
+    clDeleteContext(ctx2);
+    clDeleteContext(ctx);
+}
+
 int main(int argc, char** argv)
 {
     /* section selector: any of states verts ps cont pred, default all */
@@ -418,6 +670,8 @@ int main(int argc, char** argv)
     { printf("== containers ==\n");    containers(); }
     if (want("copies"))
     { printf("== copies ==\n");        copies(); }
+    if (want("io"))
+    { printf("== io ==\n");            io_scalars(); io_compounds(); }
     if (want("pred"))
     { printf("== predicates ==\n");    predicates(); }
     printf("== done ==\n");

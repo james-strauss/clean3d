@@ -232,3 +232,56 @@ diff with `%p` pointers masked; both batteries green as of this commit):
 - clCopyModel deep-copies meshes (clNewMesh + clCopyMesh per item);
   clCopyContext deep-copies materials/textures/lights/models the same
   way.
+
+## Phase 2c: binary IO (clRead*/clWrite*) + init/default corrections  ✅
+
+### Wire format (confirmed byte-identical by battery, pointers masked)
+Raw struct blobs + owned arrays (see src/clwrite.c header comment).
+All 48 io functions verified against oracle: file bytes match exactly
+modulo embedded raw pointer words; rc + round-trip prints identical.
+
+Quirks reproduced faithfully:
+* clWriteContext: header-write failure SKIPS all stages and returns 1;
+  materials stage is a DO-WHILE (materials[0] written even when
+  num_materials==0; NULL materials then faults - same in original).
+* clWriteMesh/clWritePrimitiveSet/etc: unchecked or unconditional fwrites.
+* clReadMesh forces context=NULL, display_list=0; clReadModel forces
+  context=NULL; clReadTexture forces texture_object=0.
+* clReadLight/clReadMaterial reset display_list=0 after the blob read.
+* clReadColour result ignored by clReadMesh.
+* Read functions store NULL for zero-count arrays; Mesh/Model/Context
+  attribute/item arrays allocated from the read counts (pointer words
+  in the file are discarded).
+* Return convention everywhere: bytes_read*nmemb > size-1 (unsigned).
+
+### MAJOR correction: clInit* are MINIMAL stores (disassembly truth)
+Earlier "init zeroes everything" was a fresh-heap artifact. Actual:
+* clInitMaterial    : display_list=0 ONLY
+* clInitLight       : display_list=0 ONLY
+* clInitPrimitiveSet: num_indices=0, indices=NULL; mode UNTOUCHED
+* clInitImage       : width,height,data; format/type UNTOUCHED
+* clInitTexture     : InitImage + texture_object; filters UNTOUCHED
+* clInitMesh        : skips texture_env_mode; mat/tex index = -1
+* clInitModel/Context: all fields
+(clNewX = malloc + clInitX confirmed by disassembly for all 8 types;
+ garbage in untouched fields leaks into files/prints identically in the
+ original - reproduced.)
+
+### clImage* metric tables (disassembly)
+clImagePixelSize: 0x1900/02/03/04/05/06/09->1, 0x1907->3, 0x1908->4,
+0x190a->2, 0x1a00 -> -1 SILENT; else error+return (unsigned)-1.
+clImageElementSize: 0x1400/01/03->1 (0x1403=1 is an original bug),
+0x1402->2, 0x1404/05/06->4, 0x1a00->1, else error+(unsigned)-1.
+Error reporter style (used library-wide):
+  fprintf(stderr, "%s:%u:%s() : ERROR : ", file, line, func);
+  fwrite(msg, 1, len, stderr);
+DefaultImage = clear + 2x2 RGBA8 white/red/green/blue checker.
+
+### CLmaterial/CLlight default field layout reconfirmed
+material = {face=GL_FRONT(0x404), ambient 0.2x3+1, diffuse 0.8x3+1,
+specular/emission 0+1, shininess 0, display_list 0};
+light = {id=GL_LIGHT0, ambient{0,0,0,1}, diffuse/specular white,
+position(0,0,1,0), spot_dir(0,0,-1), exponent 0, cutoff 180,
+attenuation (1,0,0), display_list 0}.
+
+Battery status: values OK; mutators OK (states verts ps cont pred copies io).

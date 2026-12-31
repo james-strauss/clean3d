@@ -1,0 +1,2074 @@
+00008154 <clWriteMesh>:
+    8154:	push   %ebp
+    8155:	mov    %esp,%ebp
+    8157:	push   %edi
+    8158:	push   %esi
+    8159:	push   %ebx
+    815a:	sub    $0xc,%esp
+    815d:	mov    0x8(%ebp),%esi
+    8160:	call   8165 <clWriteMesh+0x11>
+    8165:	pop    %ebx
+    8166:	add    $0x1beb,%ebx
+    816c:	xor    %edi,%edi
+    816e:	test   %esi,%esi
+    8170:	je     81fc <clWriteMesh+0xa8>
+    8176:	push   0xc(%ebp)
+    8179:	push   $0x1
+    817b:	push   $0x38
+    817d:	push   %esi
+    817e:	call   2cd8 <fwrite@plt>
+    8183:	lea    0x0(,%eax,8),%edx
+    818a:	sub    %eax,%edx
+    818c:	shl    $0x3,%edx
+    818f:	add    $0x10,%esp
+    8192:	cmp    $0x37,%edx
+    8195:	jbe    81fc <clWriteMesh+0xa8>
+    8197:	mov    0x4(%esi),%eax
+    819a:	test   %eax,%eax
+    819c:	jne    8208 <clWriteMesh+0xb4>
+    819e:	push   0xc(%ebp)
+    81a1:	push   0x14(%esi)
+    81a4:	push   $0xc
+    81a6:	push   0x18(%esi)
+    81a9:	call   2cd8 <fwrite@plt>
+    81ae:	mov    0x14(%esi),%ecx
+    81b1:	lea    (%eax,%eax,2),%eax
+    81b4:	lea    (%ecx,%ecx,2),%edx
+    81b7:	shl    $0x2,%eax
+    81ba:	shl    $0x2,%edx
+    81bd:	add    $0x10,%esp
+    81c0:	xor    %edi,%edi
+    81c2:	cmp    %edx,%eax
+    81c4:	jb     81fc <clWriteMesh+0xa8>
+    81c6:	mov    0x1c(%esi),%eax
+    81c9:	test   %eax,%eax
+    81cb:	jne    8249 <clWriteMesh+0xf5>
+    81cd:	mov    0x20(%esi),%eax
+    81d0:	test   %eax,%eax
+    81d2:	jne    826a <clWriteMesh+0x116>
+    81d8:	mov    0x24(%esi),%eax
+    81db:	test   %eax,%eax
+    81dd:	jne    8299 <clWriteMesh+0x145>
+    81e3:	mov    0x28(%esi),%eax
+    81e6:	test   %eax,%eax
+    81e8:	jne    82c2 <clWriteMesh+0x16e>
+    81ee:	mov    0x2c(%esi),%edx
+    81f1:	xor    %edi,%edi
+    81f3:	test   %edx,%edx
+    81f5:	jne    8220 <clWriteMesh+0xcc>
+    81f7:	mov    $0x1,%edi
+    81fc:	lea    -0xc(%ebp),%esp
+    81ff:	pop    %ebx
+    8200:	pop    %esi
+    8201:	mov    %edi,%eax
+    8203:	pop    %edi
+    8204:	leave
+    8205:	ret
+00008154 <clWriteMesh>:
+    8154:	push   %ebp
+    8155:	mov    %esp,%ebp
+    8157:	push   %edi
+    8158:	push   %esi
+    8159:	push   %ebx
+    815a:	sub    $0xc,%esp
+    815d:	mov    0x8(%ebp),%esi
+    8160:	call   8165 <clWriteMesh+0x11>
+    8165:	pop    %ebx
+    8166:	add    $0x1beb,%ebx
+    816c:	xor    %edi,%edi
+    816e:	test   %esi,%esi
+    8170:	je     81fc <clWriteMesh+0xa8>
+    8176:	push   0xc(%ebp)
+    8179:	push   $0x1
+    817b:	push   $0x38
+    817d:	push   %esi
+    817e:	call   2cd8 <fwrite@plt>
+    8183:	lea    0x0(,%eax,8),%edx
+    818a:	sub    %eax,%edx
+    818c:	shl    $0x3,%edx
+    818f:	add    $0x10,%esp
+    8192:	cmp    $0x37,%edx
+    8195:	jbe    81fc <clWriteMesh+0xa8>
+    8197:	mov    0x4(%esi),%eax
+    819a:	test   %eax,%eax
+    819c:	jne    8208 <clWriteMesh+0xb4>
+    819e:	push   0xc(%ebp)
+    81a1:	push   0x14(%esi)
+    81a4:	push   $0xc
+    81a6:	push   0x18(%esi)
+    81a9:	call   2cd8 <fwrite@plt>
+    81ae:	mov    0x14(%esi),%ecx
+    81b1:	lea    (%eax,%eax,2),%eax
+    81b4:	lea    (%ecx,%ecx,2),%edx
+    81b7:	shl    $0x2,%eax
+    81ba:	shl    $0x2,%edx
+    81bd:	add    $0x10,%esp
+    81c0:	xor    %edi,%edi
+    81c2:	cmp    %edx,%eax
+    81c4:	jb     81fc <clWriteMesh+0xa8>
+    81c6:	mov    0x1c(%esi),%eax
+    81c9:	test   %eax,%eax
+    81cb:	jne    8249 <clWriteMesh+0xf5>
+    81cd:	mov    0x20(%esi),%eax
+    81d0:	test   %eax,%eax
+    81d2:	jne    826a <clWriteMesh+0x116>
+    81d8:	mov    0x24(%esi),%eax
+    81db:	test   %eax,%eax
+    81dd:	jne    8299 <clWriteMesh+0x145>
+    81e3:	mov    0x28(%esi),%eax
+    81e6:	test   %eax,%eax
+    81e8:	jne    82c2 <clWriteMesh+0x16e>
+    81ee:	mov    0x2c(%esi),%edx
+    81f1:	xor    %edi,%edi
+    81f3:	test   %edx,%edx
+    81f5:	jne    8220 <clWriteMesh+0xcc>
+    81f7:	mov    $0x1,%edi
+    81fc:	lea    -0xc(%ebp),%esp
+    81ff:	pop    %ebx
+    8200:	pop    %esi
+    8201:	mov    %edi,%eax
+    8203:	pop    %edi
+    8204:	leave
+    8205:	ret
+    8206:	mov    %esi,%esi
+    8208:	sub    $0x8,%esp
+    820b:	push   0xc(%ebp)
+    820e:	push   %eax
+    820f:	call   28f8 <clWriteColour@plt>
+    8214:	add    $0x10,%esp
+    8217:	test   %al,%al
+    8219:	je     81fc <clWriteMesh+0xa8>
+    821b:	jmp    819e <clWriteMesh+0x4a>
+    821d:	lea    0x0(%esi),%esi
+    8220:	sub    $0x8,%esp
+    8223:	push   0xc(%ebp)
+    8226:	mov    0x30(%esi),%eax
+    8229:	push   (%eax,%edi,4)
+    822c:	call   2968 <clWritePrimitiveSet@plt>
+    8231:	add    $0x10,%esp
+    8234:	test   %al,%al
+    8236:	je     82e3 <clWriteMesh+0x18f>
+    823c:	inc    %edi
+    823d:	cmp    %edi,0x2c(%esi)
+    8240:	ja     8220 <clWriteMesh+0xcc>
+    8242:	mov    $0x1,%edi
+    8247:	jmp    81fc <clWriteMesh+0xa8>
+    8249:	push   0xc(%ebp)
+    824c:	push   %ecx
+    824d:	push   $0x10
+    824f:	push   %eax
+    8250:	call   2cd8 <fwrite@plt>
+    8255:	mov    0x14(%esi),%ecx
+    8258:	shl    $0x4,%eax
+    825b:	shl    $0x4,%ecx
+    825e:	add    $0x10,%esp
+    8261:	cmp    %ecx,%eax
+    8263:	jb     81fc <clWriteMesh+0xa8>
+    8265:	jmp    81cd <clWriteMesh+0x79>
+    826a:	push   0xc(%ebp)
+    826d:	push   0x14(%esi)
+    8270:	push   $0xc
+    8272:	push   %eax
+    8273:	call   2cd8 <fwrite@plt>
+    8278:	mov    0x14(%esi),%edi
+    827b:	lea    (%edi,%edi,2),%edx
+    827e:	lea    (%eax,%eax,2),%eax
+    8281:	shl    $0x2,%eax
+    8284:	shl    $0x2,%edx
+    8287:	add    $0x10,%esp
+    828a:	xor    %edi,%edi
+    828c:	cmp    %edx,%eax
+    828e:	jb     81fc <clWriteMesh+0xa8>
+    8294:	jmp    81d8 <clWriteMesh+0x84>
+    8299:	push   0xc(%ebp)
+    829c:	push   0x14(%esi)
+    829f:	push   $0x8
+    82a1:	push   %eax
+    82a2:	call   2cd8 <fwrite@plt>
+    82a7:	mov    0x14(%esi),%ecx
+    82aa:	shl    $0x3,%eax
+    82ad:	shl    $0x3,%ecx
+    82b0:	add    $0x10,%esp
+    82b3:	xor    %edi,%edi
+    82b5:	cmp    %ecx,%eax
+    82b7:	jb     81fc <clWriteMesh+0xa8>
+    82bd:	jmp    81e3 <clWriteMesh+0x8f>
+    82c2:	push   0xc(%ebp)
+    82c5:	push   0x14(%esi)
+    82c8:	push   $0x1
+    82ca:	push   %eax
+    82cb:	call   2cd8 <fwrite@plt>
+    82d0:	xor    %edi,%edi
+    82d2:	add    $0x10,%esp
+    82d5:	cmp    0x14(%esi),%eax
+    82d8:	jb     81fc <clWriteMesh+0xa8>
+    82de:	jmp    81ee <clWriteMesh+0x9a>
+    82e3:	xor    %edi,%edi
+    82e5:	jmp    81fc <clWriteMesh+0xa8>
+    82ea:	mov    %esi,%esi
+
+00006b04 <clReadMesh>:
+    6b04:	push   %ebp
+    6b05:	mov    %esp,%ebp
+    6b07:	push   %edi
+    6b08:	push   %esi
+    6b09:	push   %ebx
+    6b0a:	sub    $0xc,%esp
+    6b0d:	mov    0x8(%ebp),%esi
+    6b10:	call   6b15 <clReadMesh+0x11>
+    6b15:	pop    %ebx
+    6b16:	add    $0x323b,%ebx
+    6b1c:	xor    %edi,%edi
+    6b1e:	test   %esi,%esi
+    6b20:	je     6ca0 <clReadMesh+0x19c>
+    6b26:	push   0xc(%ebp)
+    6b29:	push   $0x1
+    6b2b:	push   $0x38
+    6b2d:	push   %esi
+    6b2e:	call   28e8 <fread@plt>
+    6b33:	lea    0x0(,%eax,8),%edx
+    6b3a:	sub    %eax,%edx
+    6b3c:	shl    $0x3,%edx
+    6b3f:	add    $0x10,%esp
+    6b42:	cmp    $0x37,%edx
+    6b45:	jbe    6ca0 <clReadMesh+0x19c>
+    6b4b:	mov    0x4(%esi),%ecx
+    6b4e:	test   %ecx,%ecx
+    6b50:	jne    6cbd <clReadMesh+0x1b9>
+    6b56:	mov    0x14(%esi),%eax
+    6b59:	lea    (%eax,%eax,2),%eax
+    6b5c:	xor    %edx,%edx
+    6b5e:	shl    $0x2,%eax
+    6b61:	jne    6caa <clReadMesh+0x1a6>
+    6b67:	mov    %edx,0x18(%esi)
+    6b6a:	push   0xc(%ebp)
+    6b6d:	push   0x14(%esi)
+    6b70:	push   $0xc
+    6b72:	push   %edx
+    6b73:	call   28e8 <fread@plt>
+    6b78:	mov    0x14(%esi),%ecx
+    6b7b:	lea    (%eax,%eax,2),%eax
+    6b7e:	lea    (%ecx,%ecx,2),%edx
+    6b81:	shl    $0x2,%eax
+    6b84:	shl    $0x2,%edx
+    6b87:	add    $0x10,%esp
+    6b8a:	xor    %edi,%edi
+    6b8c:	cmp    %edx,%eax
+    6b8e:	jb     6ca0 <clReadMesh+0x19c>
+    6b94:	mov    0x1c(%esi),%edi
+    6b97:	test   %edi,%edi
+    6b99:	je     6bd1 <clReadMesh+0xcd>
+    6b9b:	mov    %ecx,%edx
+    6b9d:	xor    %eax,%eax
+    6b9f:	shl    $0x4,%edx
+    6ba2:	jne    6d21 <clReadMesh+0x21d>
+    6ba8:	mov    %eax,0x1c(%esi)
+    6bab:	push   0xc(%ebp)
+    6bae:	push   0x14(%esi)
+    6bb1:	push   $0x10
+    6bb3:	push   %eax
+    6bb4:	call   28e8 <fread@plt>
+    6bb9:	mov    0x14(%esi),%ecx
+    6bbc:	mov    %ecx,%edx
+    6bbe:	shl    $0x4,%eax
+    6bc1:	shl    $0x4,%edx
+    6bc4:	add    $0x10,%esp
+    6bc7:	xor    %edi,%edi
+    6bc9:	cmp    %edx,%eax
+    6bcb:	jb     6ca0 <clReadMesh+0x19c>
+    6bd1:	mov    0x20(%esi),%eax
+    6bd4:	test   %eax,%eax
+    6bd6:	je     6c13 <clReadMesh+0x10f>
+    6bd8:	lea    (%ecx,%ecx,2),%eax
+    6bdb:	xor    %edx,%edx
+    6bdd:	shl    $0x2,%eax
+    6be0:	jne    6d0e <clReadMesh+0x20a>
+    6be6:	mov    %edx,0x20(%esi)
+    6be9:	push   0xc(%ebp)
+    6bec:	push   0x14(%esi)
+    6bef:	push   $0xc
+    6bf1:	push   %edx
+    6bf2:	call   28e8 <fread@plt>
+    6bf7:	mov    0x14(%esi),%ecx
+    6bfa:	lea    (%eax,%eax,2),%eax
+    6bfd:	lea    (%ecx,%ecx,2),%edx
+    6c00:	shl    $0x2,%eax
+    6c03:	shl    $0x2,%edx
+    6c06:	add    $0x10,%esp
+    6c09:	xor    %edi,%edi
+    6c0b:	cmp    %edx,%eax
+    6c0d:	jb     6ca0 <clReadMesh+0x19c>
+    6c13:	mov    0x24(%esi),%edi
+    6c16:	test   %edi,%edi
+    6c18:	jne    6cd9 <clReadMesh+0x1d5>
+    6c1e:	mov    0x28(%esi),%eax
+    6c21:	test   %eax,%eax
+    6c23:	je     6c4a <clReadMesh+0x146>
+    6c25:	xor    %eax,%eax
+    6c27:	test   %ecx,%ecx
+    6c29:	jne    6d54 <clReadMesh+0x250>
+    6c2f:	mov    %eax,0x28(%esi)
+    6c32:	push   0xc(%ebp)
+    6c35:	push   0x14(%esi)
+    6c38:	push   $0x1
+    6c3a:	push   %eax
+    6c3b:	call   28e8 <fread@plt>
+    6c40:	xor    %edi,%edi
+    6c42:	add    $0x10,%esp
+    6c45:	cmp    0x14(%esi),%eax
+    6c48:	jb     6ca0 <clReadMesh+0x19c>
+    6c4a:	mov    0x2c(%esi),%edx
+    6c4d:	mov    %edx,%ecx
+    6c4f:	xor    %eax,%eax
+    6c51:	shl    $0x2,%ecx
+    6c54:	jne    6d32 <clReadMesh+0x22e>
+    6c5a:	xor    %edi,%edi
+    6c5c:	cmp    $0x0,%edx
+    6c5f:	mov    %eax,0x30(%esi)
+    6c62:	jbe    6c8c <clReadMesh+0x188>
+    6c64:	call   2648 <clNewPrimitiveSet@plt>
+    6c69:	sub    $0x8,%esp
+    6c6c:	mov    0x30(%esi),%ecx
+    6c6f:	mov    %eax,(%ecx,%edi,4)
+    6c72:	push   0xc(%ebp)
+    6c75:	push   %eax
+    6c76:	call   2cb8 <clReadPrimitiveSet@plt>
+    6c7b:	add    $0x10,%esp
+    6c7e:	test   %al,%al
+    6c80:	je     6d65 <clReadMesh+0x261>
+    6c86:	inc    %edi
+    6c87:	cmp    %edi,0x2c(%esi)
+    6c8a:	ja     6c64 <clReadMesh+0x160>
+    6c8c:	movl   $0x0,(%esi)
+    6c92:	movl   $0x0,0x34(%esi)
+    6c99:	mov    $0x1,%edi
+    6c9e:	mov    %esi,%esi
+    6ca0:	lea    -0xc(%ebp),%esp
+    6ca3:	pop    %ebx
+    6ca4:	pop    %esi
+    6ca5:	mov    %edi,%eax
+    6ca7:	pop    %edi
+    6ca8:	leave
+    6ca9:	ret
+00006b04 <clReadMesh>:
+    6b04:	push   %ebp
+    6b05:	mov    %esp,%ebp
+    6b07:	push   %edi
+    6b08:	push   %esi
+    6b09:	push   %ebx
+    6b0a:	sub    $0xc,%esp
+    6b0d:	mov    0x8(%ebp),%esi
+    6b10:	call   6b15 <clReadMesh+0x11>
+    6b15:	pop    %ebx
+    6b16:	add    $0x323b,%ebx
+    6b1c:	xor    %edi,%edi
+    6b1e:	test   %esi,%esi
+    6b20:	je     6ca0 <clReadMesh+0x19c>
+    6b26:	push   0xc(%ebp)
+    6b29:	push   $0x1
+    6b2b:	push   $0x38
+    6b2d:	push   %esi
+    6b2e:	call   28e8 <fread@plt>
+    6b33:	lea    0x0(,%eax,8),%edx
+    6b3a:	sub    %eax,%edx
+    6b3c:	shl    $0x3,%edx
+    6b3f:	add    $0x10,%esp
+    6b42:	cmp    $0x37,%edx
+    6b45:	jbe    6ca0 <clReadMesh+0x19c>
+    6b4b:	mov    0x4(%esi),%ecx
+    6b4e:	test   %ecx,%ecx
+    6b50:	jne    6cbd <clReadMesh+0x1b9>
+    6b56:	mov    0x14(%esi),%eax
+    6b59:	lea    (%eax,%eax,2),%eax
+    6b5c:	xor    %edx,%edx
+    6b5e:	shl    $0x2,%eax
+    6b61:	jne    6caa <clReadMesh+0x1a6>
+    6b67:	mov    %edx,0x18(%esi)
+    6b6a:	push   0xc(%ebp)
+    6b6d:	push   0x14(%esi)
+    6b70:	push   $0xc
+    6b72:	push   %edx
+    6b73:	call   28e8 <fread@plt>
+    6b78:	mov    0x14(%esi),%ecx
+    6b7b:	lea    (%eax,%eax,2),%eax
+    6b7e:	lea    (%ecx,%ecx,2),%edx
+    6b81:	shl    $0x2,%eax
+    6b84:	shl    $0x2,%edx
+    6b87:	add    $0x10,%esp
+    6b8a:	xor    %edi,%edi
+    6b8c:	cmp    %edx,%eax
+    6b8e:	jb     6ca0 <clReadMesh+0x19c>
+    6b94:	mov    0x1c(%esi),%edi
+    6b97:	test   %edi,%edi
+    6b99:	je     6bd1 <clReadMesh+0xcd>
+    6b9b:	mov    %ecx,%edx
+    6b9d:	xor    %eax,%eax
+    6b9f:	shl    $0x4,%edx
+    6ba2:	jne    6d21 <clReadMesh+0x21d>
+    6ba8:	mov    %eax,0x1c(%esi)
+    6bab:	push   0xc(%ebp)
+    6bae:	push   0x14(%esi)
+    6bb1:	push   $0x10
+    6bb3:	push   %eax
+    6bb4:	call   28e8 <fread@plt>
+    6bb9:	mov    0x14(%esi),%ecx
+    6bbc:	mov    %ecx,%edx
+    6bbe:	shl    $0x4,%eax
+    6bc1:	shl    $0x4,%edx
+    6bc4:	add    $0x10,%esp
+    6bc7:	xor    %edi,%edi
+    6bc9:	cmp    %edx,%eax
+    6bcb:	jb     6ca0 <clReadMesh+0x19c>
+    6bd1:	mov    0x20(%esi),%eax
+    6bd4:	test   %eax,%eax
+    6bd6:	je     6c13 <clReadMesh+0x10f>
+    6bd8:	lea    (%ecx,%ecx,2),%eax
+    6bdb:	xor    %edx,%edx
+    6bdd:	shl    $0x2,%eax
+    6be0:	jne    6d0e <clReadMesh+0x20a>
+    6be6:	mov    %edx,0x20(%esi)
+    6be9:	push   0xc(%ebp)
+    6bec:	push   0x14(%esi)
+    6bef:	push   $0xc
+    6bf1:	push   %edx
+    6bf2:	call   28e8 <fread@plt>
+    6bf7:	mov    0x14(%esi),%ecx
+    6bfa:	lea    (%eax,%eax,2),%eax
+    6bfd:	lea    (%ecx,%ecx,2),%edx
+    6c00:	shl    $0x2,%eax
+    6c03:	shl    $0x2,%edx
+    6c06:	add    $0x10,%esp
+    6c09:	xor    %edi,%edi
+    6c0b:	cmp    %edx,%eax
+    6c0d:	jb     6ca0 <clReadMesh+0x19c>
+    6c13:	mov    0x24(%esi),%edi
+    6c16:	test   %edi,%edi
+    6c18:	jne    6cd9 <clReadMesh+0x1d5>
+    6c1e:	mov    0x28(%esi),%eax
+    6c21:	test   %eax,%eax
+    6c23:	je     6c4a <clReadMesh+0x146>
+    6c25:	xor    %eax,%eax
+    6c27:	test   %ecx,%ecx
+    6c29:	jne    6d54 <clReadMesh+0x250>
+    6c2f:	mov    %eax,0x28(%esi)
+    6c32:	push   0xc(%ebp)
+    6c35:	push   0x14(%esi)
+    6c38:	push   $0x1
+    6c3a:	push   %eax
+    6c3b:	call   28e8 <fread@plt>
+    6c40:	xor    %edi,%edi
+    6c42:	add    $0x10,%esp
+    6c45:	cmp    0x14(%esi),%eax
+    6c48:	jb     6ca0 <clReadMesh+0x19c>
+    6c4a:	mov    0x2c(%esi),%edx
+    6c4d:	mov    %edx,%ecx
+    6c4f:	xor    %eax,%eax
+    6c51:	shl    $0x2,%ecx
+    6c54:	jne    6d32 <clReadMesh+0x22e>
+    6c5a:	xor    %edi,%edi
+    6c5c:	cmp    $0x0,%edx
+    6c5f:	mov    %eax,0x30(%esi)
+    6c62:	jbe    6c8c <clReadMesh+0x188>
+    6c64:	call   2648 <clNewPrimitiveSet@plt>
+    6c69:	sub    $0x8,%esp
+    6c6c:	mov    0x30(%esi),%ecx
+    6c6f:	mov    %eax,(%ecx,%edi,4)
+    6c72:	push   0xc(%ebp)
+    6c75:	push   %eax
+    6c76:	call   2cb8 <clReadPrimitiveSet@plt>
+    6c7b:	add    $0x10,%esp
+    6c7e:	test   %al,%al
+    6c80:	je     6d65 <clReadMesh+0x261>
+    6c86:	inc    %edi
+    6c87:	cmp    %edi,0x2c(%esi)
+    6c8a:	ja     6c64 <clReadMesh+0x160>
+    6c8c:	movl   $0x0,(%esi)
+    6c92:	movl   $0x0,0x34(%esi)
+    6c99:	mov    $0x1,%edi
+    6c9e:	mov    %esi,%esi
+    6ca0:	lea    -0xc(%ebp),%esp
+    6ca3:	pop    %ebx
+    6ca4:	pop    %esi
+    6ca5:	mov    %edi,%eax
+    6ca7:	pop    %edi
+    6ca8:	leave
+    6ca9:	ret
+    6caa:	sub    $0xc,%esp
+    6cad:	push   %eax
+    6cae:	call   2888 <malloc@plt>
+    6cb3:	mov    %eax,%edx
+    6cb5:	add    $0x10,%esp
+    6cb8:	jmp    6b67 <clReadMesh+0x63>
+    6cbd:	call   2a58 <clNewColour@plt>
+    6cc2:	sub    $0x8,%esp
+    6cc5:	mov    %eax,0x4(%esi)
+    6cc8:	push   0xc(%ebp)
+    6ccb:	push   %eax
+    6ccc:	call   2b78 <clReadColour@plt>
+    6cd1:	add    $0x10,%esp
+    6cd4:	jmp    6b56 <clReadMesh+0x52>
+    6cd9:	mov    %ecx,%edx
+    6cdb:	xor    %eax,%eax
+    6cdd:	shl    $0x3,%edx
+    6ce0:	jne    6d46 <clReadMesh+0x242>
+    6ce2:	mov    %eax,0x24(%esi)
+    6ce5:	push   0xc(%ebp)
+    6ce8:	push   0x14(%esi)
+    6ceb:	push   $0x8
+    6ced:	push   %eax
+    6cee:	call   28e8 <fread@plt>
+    6cf3:	mov    0x14(%esi),%ecx
+    6cf6:	shl    $0x3,%eax
+    6cf9:	lea    0x0(,%ecx,8),%edx
+    6d00:	add    $0x10,%esp
+    6d03:	xor    %edi,%edi
+    6d05:	cmp    %edx,%eax
+    6d07:	jb     6ca0 <clReadMesh+0x19c>
+    6d09:	jmp    6c1e <clReadMesh+0x11a>
+    6d0e:	sub    $0xc,%esp
+    6d11:	push   %eax
+    6d12:	call   2888 <malloc@plt>
+    6d17:	mov    %eax,%edx
+    6d19:	add    $0x10,%esp
+    6d1c:	jmp    6be6 <clReadMesh+0xe2>
+    6d21:	sub    $0xc,%esp
+    6d24:	push   %edx
+    6d25:	call   2888 <malloc@plt>
+    6d2a:	add    $0x10,%esp
+    6d2d:	jmp    6ba8 <clReadMesh+0xa4>
+    6d32:	sub    $0xc,%esp
+    6d35:	push   %ecx
+    6d36:	call   2888 <malloc@plt>
+    6d3b:	add    $0x10,%esp
+    6d3e:	mov    0x2c(%esi),%edx
+    6d41:	jmp    6c5a <clReadMesh+0x156>
+    6d46:	sub    $0xc,%esp
+    6d49:	push   %edx
+    6d4a:	call   2888 <malloc@plt>
+    6d4f:	add    $0x10,%esp
+    6d52:	jmp    6ce2 <clReadMesh+0x1de>
+    6d54:	sub    $0xc,%esp
+    6d57:	push   %ecx
+    6d58:	call   2888 <malloc@plt>
+    6d5d:	add    $0x10,%esp
+    6d60:	jmp    6c2f <clReadMesh+0x12b>
+    6d65:	xor    %edi,%edi
+    6d67:	jmp    6ca0 <clReadMesh+0x19c>
+
+00008058 <clWriteTexture>:
+    8058:	push   %ebp
+    8059:	mov    %esp,%ebp
+    805b:	push   %edi
+    805c:	push   %esi
+    805d:	push   %ebx
+    805e:	sub    $0xc,%esp
+    8061:	mov    0x8(%ebp),%edi
+    8064:	call   8069 <clWriteTexture+0x11>
+    8069:	pop    %ebx
+    806a:	add    $0x1ce7,%ebx
+    8070:	xor    %edx,%edx
+    8072:	test   %edi,%edi
+    8074:	mov    0xc(%ebp),%esi
+    8077:	je     8094 <clWriteTexture+0x3c>
+    8079:	push   %esi
+    807a:	push   $0x1
+    807c:	push   $0x28
+    807e:	push   %edi
+    807f:	call   2cd8 <fwrite@plt>
+    8084:	lea    (%eax,%eax,4),%eax
+    8087:	shl    $0x3,%eax
+    808a:	add    $0x10,%esp
+    808d:	xor    %edx,%edx
+    808f:	cmp    $0x27,%eax
+    8092:	ja     80a0 <clWriteTexture+0x48>
+    8094:	lea    -0xc(%ebp),%esp
+    8097:	pop    %ebx
+    8098:	pop    %esi
+    8099:	mov    %edx,%eax
+    809b:	pop    %edi
+    809c:	leave
+    809d:	ret
+00008058 <clWriteTexture>:
+    8058:	push   %ebp
+    8059:	mov    %esp,%ebp
+    805b:	push   %edi
+    805c:	push   %esi
+    805d:	push   %ebx
+    805e:	sub    $0xc,%esp
+    8061:	mov    0x8(%ebp),%edi
+    8064:	call   8069 <clWriteTexture+0x11>
+    8069:	pop    %ebx
+    806a:	add    $0x1ce7,%ebx
+    8070:	xor    %edx,%edx
+    8072:	test   %edi,%edi
+    8074:	mov    0xc(%ebp),%esi
+    8077:	je     8094 <clWriteTexture+0x3c>
+    8079:	push   %esi
+    807a:	push   $0x1
+    807c:	push   $0x28
+    807e:	push   %edi
+    807f:	call   2cd8 <fwrite@plt>
+    8084:	lea    (%eax,%eax,4),%eax
+    8087:	shl    $0x3,%eax
+    808a:	add    $0x10,%esp
+    808d:	xor    %edx,%edx
+    808f:	cmp    $0x27,%eax
+    8092:	ja     80a0 <clWriteTexture+0x48>
+    8094:	lea    -0xc(%ebp),%esp
+    8097:	pop    %ebx
+    8098:	pop    %esi
+    8099:	mov    %edx,%eax
+    809b:	pop    %edi
+    809c:	leave
+    809d:	ret
+    809e:	mov    %esi,%esi
+    80a0:	push   %esi
+    80a1:	push   $0x1
+    80a3:	push   %esi
+    80a4:	push   %edi
+    80a5:	call   2c88 <clImageDataSize@plt>
+    80aa:	pop    %edx
+    80ab:	pop    %ecx
+    80ac:	push   %eax
+    80ad:	push   0x10(%edi)
+    80b0:	call   2cd8 <fwrite@plt>
+    80b5:	mov    %edi,(%esp)
+    80b8:	mov    %eax,%esi
+    80ba:	call   2c88 <clImageDataSize@plt>
+    80bf:	mov    %edi,(%esp)
+    80c2:	imul   %eax,%esi
+    80c5:	call   2c88 <clImageDataSize@plt>
+    80ca:	add    $0x10,%esp
+    80cd:	xor    %edx,%edx
+    80cf:	cmp    %eax,%esi
+    80d1:	setae  %dl
+    80d4:	lea    -0xc(%ebp),%esp
+    80d7:	pop    %ebx
+    80d8:	pop    %esi
+    80d9:	mov    %edx,%eax
+    80db:	pop    %edi
+    80dc:	leave
+    80dd:	ret
+    80de:	mov    %esi,%esi
+
+000069f0 <clReadTexture>:
+    69f0:	push   %ebp
+    69f1:	mov    %esp,%ebp
+    69f3:	push   %edi
+    69f4:	push   %esi
+    69f5:	push   %ebx
+    69f6:	sub    $0xc,%esp
+    69f9:	mov    0x8(%ebp),%edi
+    69fc:	call   6a01 <clReadTexture+0x11>
+    6a01:	pop    %ebx
+    6a02:	add    $0x334f,%ebx
+    6a08:	xor    %edx,%edx
+    6a0a:	test   %edi,%edi
+    6a0c:	je     6a2b <clReadTexture+0x3b>
+    6a0e:	push   0xc(%ebp)
+    6a11:	push   $0x1
+    6a13:	push   $0x28
+    6a15:	push   %edi
+    6a16:	call   28e8 <fread@plt>
+    6a1b:	lea    (%eax,%eax,4),%eax
+    6a1e:	shl    $0x3,%eax
+    6a21:	add    $0x10,%esp
+    6a24:	xor    %edx,%edx
+    6a26:	cmp    $0x27,%eax
+    6a29:	ja     6a38 <clReadTexture+0x48>
+    6a2b:	lea    -0xc(%ebp),%esp
+    6a2e:	pop    %ebx
+    6a2f:	pop    %esi
+    6a30:	mov    %edx,%eax
+    6a32:	pop    %edi
+    6a33:	leave
+    6a34:	ret
+000069f0 <clReadTexture>:
+    69f0:	push   %ebp
+    69f1:	mov    %esp,%ebp
+    69f3:	push   %edi
+    69f4:	push   %esi
+    69f5:	push   %ebx
+    69f6:	sub    $0xc,%esp
+    69f9:	mov    0x8(%ebp),%edi
+    69fc:	call   6a01 <clReadTexture+0x11>
+    6a01:	pop    %ebx
+    6a02:	add    $0x334f,%ebx
+    6a08:	xor    %edx,%edx
+    6a0a:	test   %edi,%edi
+    6a0c:	je     6a2b <clReadTexture+0x3b>
+    6a0e:	push   0xc(%ebp)
+    6a11:	push   $0x1
+    6a13:	push   $0x28
+    6a15:	push   %edi
+    6a16:	call   28e8 <fread@plt>
+    6a1b:	lea    (%eax,%eax,4),%eax
+    6a1e:	shl    $0x3,%eax
+    6a21:	add    $0x10,%esp
+    6a24:	xor    %edx,%edx
+    6a26:	cmp    $0x27,%eax
+    6a29:	ja     6a38 <clReadTexture+0x48>
+    6a2b:	lea    -0xc(%ebp),%esp
+    6a2e:	pop    %ebx
+    6a2f:	pop    %esi
+    6a30:	mov    %edx,%eax
+    6a32:	pop    %edi
+    6a33:	leave
+    6a34:	ret
+    6a35:	lea    0x0(%esi),%esi
+    6a38:	sub    $0xc,%esp
+    6a3b:	push   %edi
+    6a3c:	call   2c88 <clImageDataSize@plt>
+    6a41:	mov    %eax,%esi
+    6a43:	add    $0x10,%esp
+    6a46:	xor    %eax,%eax
+    6a48:	test   %esi,%esi
+    6a4a:	jne    6a72 <clReadTexture+0x82>
+    6a4c:	mov    %eax,0x10(%edi)
+    6a4f:	push   0xc(%ebp)
+    6a52:	push   $0x1
+    6a54:	push   %esi
+    6a55:	push   %eax
+    6a56:	call   28e8 <fread@plt>
+    6a5b:	imul   %esi,%eax
+    6a5e:	add    $0x10,%esp
+    6a61:	xor    %edx,%edx
+    6a63:	cmp    %esi,%eax
+    6a65:	jb     6a2b <clReadTexture+0x3b>
+    6a67:	mov    $0x1,%dl
+    6a69:	movl   $0x0,0x24(%edi)
+    6a70:	jmp    6a2b <clReadTexture+0x3b>
+    6a72:	sub    $0xc,%esp
+    6a75:	push   %esi
+    6a76:	call   2888 <malloc@plt>
+    6a7b:	add    $0x10,%esp
+    6a7e:	jmp    6a4c <clReadTexture+0x5c>
+
+000082ec <clWriteModel>:
+    82ec:	push   %ebp
+    82ed:	mov    %esp,%ebp
+    82ef:	push   %edi
+    82f0:	push   %esi
+    82f1:	push   %ebx
+    82f2:	sub    $0xc,%esp
+    82f5:	mov    0x8(%ebp),%edi
+    82f8:	call   82fd <clWriteModel+0x11>
+    82fd:	pop    %ebx
+    82fe:	add    $0x1a53,%ebx
+    8304:	xor    %edx,%edx
+    8306:	test   %edi,%edi
+    8308:	je     8338 <clWriteModel+0x4c>
+    830a:	push   0xc(%ebp)
+    830d:	push   $0x1
+    830f:	push   $0xc
+    8311:	push   %edi
+    8312:	call   2cd8 <fwrite@plt>
+    8317:	lea    (%eax,%eax,2),%eax
+    831a:	shl    $0x2,%eax
+    831d:	add    $0x10,%esp
+    8320:	xor    %edx,%edx
+    8322:	cmp    $0xb,%eax
+    8325:	jbe    8338 <clWriteModel+0x4c>
+    8327:	mov    0x4(%edi),%edx
+    832a:	xor    %esi,%esi
+    832c:	test   %edx,%edx
+    832e:	jne    8344 <clWriteModel+0x58>
+    8330:	mov    $0x1,%edx
+    8335:	lea    0x0(%esi),%esi
+    8338:	lea    -0xc(%ebp),%esp
+    833b:	pop    %ebx
+    833c:	pop    %esi
+    833d:	mov    %edx,%eax
+    833f:	pop    %edi
+    8340:	leave
+    8341:	ret
+000082ec <clWriteModel>:
+    82ec:	push   %ebp
+    82ed:	mov    %esp,%ebp
+    82ef:	push   %edi
+    82f0:	push   %esi
+    82f1:	push   %ebx
+    82f2:	sub    $0xc,%esp
+    82f5:	mov    0x8(%ebp),%edi
+    82f8:	call   82fd <clWriteModel+0x11>
+    82fd:	pop    %ebx
+    82fe:	add    $0x1a53,%ebx
+    8304:	xor    %edx,%edx
+    8306:	test   %edi,%edi
+    8308:	je     8338 <clWriteModel+0x4c>
+    830a:	push   0xc(%ebp)
+    830d:	push   $0x1
+    830f:	push   $0xc
+    8311:	push   %edi
+    8312:	call   2cd8 <fwrite@plt>
+    8317:	lea    (%eax,%eax,2),%eax
+    831a:	shl    $0x2,%eax
+    831d:	add    $0x10,%esp
+    8320:	xor    %edx,%edx
+    8322:	cmp    $0xb,%eax
+    8325:	jbe    8338 <clWriteModel+0x4c>
+    8327:	mov    0x4(%edi),%edx
+    832a:	xor    %esi,%esi
+    832c:	test   %edx,%edx
+    832e:	jne    8344 <clWriteModel+0x58>
+    8330:	mov    $0x1,%edx
+    8335:	lea    0x0(%esi),%esi
+    8338:	lea    -0xc(%ebp),%esp
+    833b:	pop    %ebx
+    833c:	pop    %esi
+    833d:	mov    %edx,%eax
+    833f:	pop    %edi
+    8340:	leave
+    8341:	ret
+    8342:	mov    %esi,%esi
+    8344:	sub    $0x8,%esp
+    8347:	push   0xc(%ebp)
+    834a:	mov    0x8(%edi),%ecx
+    834d:	push   (%ecx,%esi,4)
+    8350:	call   2688 <clWriteMesh@plt>
+    8355:	add    $0x10,%esp
+    8358:	test   %al,%al
+    835a:	je     8369 <clWriteModel+0x7d>
+    835c:	inc    %esi
+    835d:	cmp    %esi,0x4(%edi)
+    8360:	ja     8344 <clWriteModel+0x58>
+    8362:	mov    $0x1,%edx
+    8367:	jmp    8338 <clWriteModel+0x4c>
+    8369:	xor    %edx,%edx
+    836b:	jmp    8338 <clWriteModel+0x4c>
+    836d:	lea    0x0(%esi),%esi
+
+00006d6c <clReadModel>:
+    6d6c:	push   %ebp
+    6d6d:	mov    %esp,%ebp
+    6d6f:	push   %edi
+    6d70:	push   %esi
+    6d71:	push   %ebx
+    6d72:	sub    $0xc,%esp
+    6d75:	mov    0x8(%ebp),%edi
+    6d78:	call   6d7d <clReadModel+0x11>
+    6d7d:	pop    %ebx
+    6d7e:	add    $0x2fd3,%ebx
+    6d84:	xor    %edx,%edx
+    6d86:	test   %edi,%edi
+    6d88:	je     6df0 <clReadModel+0x84>
+    6d8a:	push   0xc(%ebp)
+    6d8d:	push   $0x1
+    6d8f:	push   $0xc
+    6d91:	push   %edi
+    6d92:	call   28e8 <fread@plt>
+    6d97:	lea    (%eax,%eax,2),%eax
+    6d9a:	shl    $0x2,%eax
+    6d9d:	add    $0x10,%esp
+    6da0:	xor    %edx,%edx
+    6da2:	cmp    $0xb,%eax
+    6da5:	jbe    6df0 <clReadModel+0x84>
+    6da7:	mov    0x4(%edi),%edx
+    6daa:	mov    %edx,%ecx
+    6dac:	xor    %eax,%eax
+    6dae:	shl    $0x2,%ecx
+    6db1:	jne    6dfa <clReadModel+0x8e>
+    6db3:	xor    %esi,%esi
+    6db5:	cmp    $0x0,%edx
+    6db8:	mov    %eax,0x8(%edi)
+    6dbb:	jbe    6de4 <clReadModel+0x78>
+    6dbd:	lea    0x0(%esi),%esi
+    6dc0:	call   2848 <clNewMesh@plt>
+    6dc5:	sub    $0x8,%esp
+    6dc8:	mov    0x8(%edi),%edx
+    6dcb:	mov    %eax,(%edx,%esi,4)
+    6dce:	push   0xc(%ebp)
+    6dd1:	push   %eax
+    6dd2:	call   2828 <clReadMesh@plt>
+    6dd7:	add    $0x10,%esp
+    6dda:	test   %al,%al
+    6ddc:	je     6e0b <clReadModel+0x9f>
+    6dde:	inc    %esi
+    6ddf:	cmp    %esi,0x4(%edi)
+    6de2:	ja     6dc0 <clReadModel+0x54>
+    6de4:	movl   $0x0,(%edi)
+    6dea:	mov    $0x1,%edx
+    6def:	nop
+    6df0:	lea    -0xc(%ebp),%esp
+    6df3:	pop    %ebx
+    6df4:	pop    %esi
+    6df5:	mov    %edx,%eax
+    6df7:	pop    %edi
+    6df8:	leave
+    6df9:	ret
+00006d6c <clReadModel>:
+    6d6c:	push   %ebp
+    6d6d:	mov    %esp,%ebp
+    6d6f:	push   %edi
+    6d70:	push   %esi
+    6d71:	push   %ebx
+    6d72:	sub    $0xc,%esp
+    6d75:	mov    0x8(%ebp),%edi
+    6d78:	call   6d7d <clReadModel+0x11>
+    6d7d:	pop    %ebx
+    6d7e:	add    $0x2fd3,%ebx
+    6d84:	xor    %edx,%edx
+    6d86:	test   %edi,%edi
+    6d88:	je     6df0 <clReadModel+0x84>
+    6d8a:	push   0xc(%ebp)
+    6d8d:	push   $0x1
+    6d8f:	push   $0xc
+    6d91:	push   %edi
+    6d92:	call   28e8 <fread@plt>
+    6d97:	lea    (%eax,%eax,2),%eax
+    6d9a:	shl    $0x2,%eax
+    6d9d:	add    $0x10,%esp
+    6da0:	xor    %edx,%edx
+    6da2:	cmp    $0xb,%eax
+    6da5:	jbe    6df0 <clReadModel+0x84>
+    6da7:	mov    0x4(%edi),%edx
+    6daa:	mov    %edx,%ecx
+    6dac:	xor    %eax,%eax
+    6dae:	shl    $0x2,%ecx
+    6db1:	jne    6dfa <clReadModel+0x8e>
+    6db3:	xor    %esi,%esi
+    6db5:	cmp    $0x0,%edx
+    6db8:	mov    %eax,0x8(%edi)
+    6dbb:	jbe    6de4 <clReadModel+0x78>
+    6dbd:	lea    0x0(%esi),%esi
+    6dc0:	call   2848 <clNewMesh@plt>
+    6dc5:	sub    $0x8,%esp
+    6dc8:	mov    0x8(%edi),%edx
+    6dcb:	mov    %eax,(%edx,%esi,4)
+    6dce:	push   0xc(%ebp)
+    6dd1:	push   %eax
+    6dd2:	call   2828 <clReadMesh@plt>
+    6dd7:	add    $0x10,%esp
+    6dda:	test   %al,%al
+    6ddc:	je     6e0b <clReadModel+0x9f>
+    6dde:	inc    %esi
+    6ddf:	cmp    %esi,0x4(%edi)
+    6de2:	ja     6dc0 <clReadModel+0x54>
+    6de4:	movl   $0x0,(%edi)
+    6dea:	mov    $0x1,%edx
+    6def:	nop
+    6df0:	lea    -0xc(%ebp),%esp
+    6df3:	pop    %ebx
+    6df4:	pop    %esi
+    6df5:	mov    %edx,%eax
+    6df7:	pop    %edi
+    6df8:	leave
+    6df9:	ret
+    6dfa:	sub    $0xc,%esp
+    6dfd:	push   %ecx
+    6dfe:	call   2888 <malloc@plt>
+    6e03:	add    $0x10,%esp
+    6e06:	mov    0x4(%edi),%edx
+    6e09:	jmp    6db3 <clReadModel+0x47>
+    6e0b:	xor    %edx,%edx
+    6e0d:	jmp    6df0 <clReadModel+0x84>
+    6e0f:	nop
+
+00008370 <clWriteContext>:
+    8370:	push   %ebp
+    8371:	mov    %esp,%ebp
+    8373:	push   %edi
+    8374:	push   %esi
+    8375:	push   %ebx
+    8376:	sub    $0xc,%esp
+    8379:	mov    0x8(%ebp),%edi
+    837c:	call   8381 <clWriteContext+0x11>
+    8381:	pop    %ebx
+    8382:	add    $0x19cf,%ebx
+    8388:	xor    %edx,%edx
+    838a:	test   %edi,%edi
+    838c:	je     83d4 <clWriteContext+0x64>
+    838e:	push   0xc(%ebp)
+    8391:	push   $0x1
+    8393:	push   $0x20
+    8395:	push   %edi
+    8396:	call   2cd8 <fwrite@plt>
+    839b:	shl    $0x5,%eax
+    839e:	add    $0x10,%esp
+    83a1:	xor    %edx,%edx
+    83a3:	cmp    $0x1f,%eax
+    83a6:	jbe    83d4 <clWriteContext+0x64>
+    83a8:	mov    (%edi),%eax
+    83aa:	xor    %esi,%esi
+    83ac:	test   %eax,%eax
+    83ae:	jne    83e0 <clWriteContext+0x70>
+    83b0:	mov    0x8(%edi),%ecx
+    83b3:	xor    %esi,%esi
+    83b5:	test   %ecx,%ecx
+    83b7:	jne    8406 <clWriteContext+0x96>
+    83b9:	mov    0x10(%edi),%edx
+    83bc:	xor    %esi,%esi
+    83be:	test   %edx,%edx
+    83c0:	jne    8432 <clWriteContext+0xc2>
+    83c2:	mov    0x18(%edi),%eax
+    83c5:	xor    %esi,%esi
+    83c7:	test   %eax,%eax
+    83c9:	jne    8450 <clWriteContext+0xe0>
+    83cf:	mov    $0x1,%edx
+    83d4:	lea    -0xc(%ebp),%esp
+    83d7:	pop    %ebx
+    83d8:	pop    %esi
+    83d9:	mov    %edx,%eax
+    83db:	pop    %edi
+    83dc:	leave
+    83dd:	ret
+00008370 <clWriteContext>:
+    8370:	push   %ebp
+    8371:	mov    %esp,%ebp
+    8373:	push   %edi
+    8374:	push   %esi
+    8375:	push   %ebx
+    8376:	sub    $0xc,%esp
+    8379:	mov    0x8(%ebp),%edi
+    837c:	call   8381 <clWriteContext+0x11>
+    8381:	pop    %ebx
+    8382:	add    $0x19cf,%ebx
+    8388:	xor    %edx,%edx
+    838a:	test   %edi,%edi
+    838c:	je     83d4 <clWriteContext+0x64>
+    838e:	push   0xc(%ebp)
+    8391:	push   $0x1
+    8393:	push   $0x20
+    8395:	push   %edi
+    8396:	call   2cd8 <fwrite@plt>
+    839b:	shl    $0x5,%eax
+    839e:	add    $0x10,%esp
+    83a1:	xor    %edx,%edx
+    83a3:	cmp    $0x1f,%eax
+    83a6:	jbe    83d4 <clWriteContext+0x64>
+    83a8:	mov    (%edi),%eax
+    83aa:	xor    %esi,%esi
+    83ac:	test   %eax,%eax
+    83ae:	jne    83e0 <clWriteContext+0x70>
+    83b0:	mov    0x8(%edi),%ecx
+    83b3:	xor    %esi,%esi
+    83b5:	test   %ecx,%ecx
+    83b7:	jne    8406 <clWriteContext+0x96>
+    83b9:	mov    0x10(%edi),%edx
+    83bc:	xor    %esi,%esi
+    83be:	test   %edx,%edx
+    83c0:	jne    8432 <clWriteContext+0xc2>
+    83c2:	mov    0x18(%edi),%eax
+    83c5:	xor    %esi,%esi
+    83c7:	test   %eax,%eax
+    83c9:	jne    8450 <clWriteContext+0xe0>
+    83cf:	mov    $0x1,%edx
+    83d4:	lea    -0xc(%ebp),%esp
+    83d7:	pop    %ebx
+    83d8:	pop    %esi
+    83d9:	mov    %edx,%eax
+    83db:	pop    %edi
+    83dc:	leave
+    83dd:	ret
+    83de:	mov    %esi,%esi
+    83e0:	sub    $0x8,%esp
+    83e3:	push   0xc(%ebp)
+    83e6:	mov    0x4(%edi),%edx
+    83e9:	push   (%edx,%esi,4)
+    83ec:	call   28a8 <clWriteMaterial@plt>
+    83f1:	add    $0x10,%esp
+    83f4:	test   %al,%al
+    83f6:	je     841e <clWriteContext+0xae>
+    83f8:	inc    %esi
+    83f9:	cmp    %esi,(%edi)
+    83fb:	ja     83e0 <clWriteContext+0x70>
+    83fd:	jmp    83b0 <clWriteContext+0x40>
+    83ff:	nop
+    8400:	inc    %esi
+    8401:	cmp    %esi,0x8(%edi)
+    8404:	jbe    83b9 <clWriteContext+0x49>
+    8406:	sub    $0x8,%esp
+    8409:	push   0xc(%ebp)
+    840c:	mov    0xc(%edi),%eax
+    840f:	push   (%eax,%esi,4)
+    8412:	call   2bf8 <clWriteTexture@plt>
+    8417:	add    $0x10,%esp
+    841a:	test   %al,%al
+    841c:	jne    8400 <clWriteContext+0x90>
+    841e:	xor    %edx,%edx
+    8420:	lea    -0xc(%ebp),%esp
+    8423:	pop    %ebx
+    8424:	pop    %esi
+    8425:	mov    %edx,%eax
+    8427:	pop    %edi
+    8428:	leave
+    8429:	ret
+    842a:	mov    %esi,%esi
+    842c:	inc    %esi
+    842d:	cmp    %esi,0x10(%edi)
+    8430:	jbe    83c2 <clWriteContext+0x52>
+    8432:	sub    $0x8,%esp
+    8435:	push   0xc(%ebp)
+    8438:	mov    0x14(%edi),%ecx
+    843b:	push   (%ecx,%esi,4)
+    843e:	call   2d58 <clWriteLight@plt>
+    8443:	add    $0x10,%esp
+    8446:	test   %al,%al
+    8448:	jne    842c <clWriteContext+0xbc>
+    844a:	xor    %edx,%edx
+    844c:	jmp    8420 <clWriteContext+0xb0>
+    844e:	mov    %esi,%esi
+    8450:	sub    $0x8,%esp
+    8453:	push   0xc(%ebp)
+    8456:	mov    0x1c(%edi),%edx
+    8459:	push   (%edx,%esi,4)
+    845c:	call   26b8 <clWriteModel@plt>
+    8461:	add    $0x10,%esp
+    8464:	test   %al,%al
+    8466:	je     841e <clWriteContext+0xae>
+    8468:	inc    %esi
+    8469:	cmp    %esi,0x18(%edi)
+    846c:	ja     8450 <clWriteContext+0xe0>
+    846e:	mov    $0x1,%edx
+    8473:	jmp    83d4 <clWriteContext+0x64>
+
+00006e10 <clReadContext>:
+    6e10:	push   %ebp
+    6e11:	mov    %esp,%ebp
+    6e13:	push   %edi
+    6e14:	push   %esi
+    6e15:	push   %ebx
+    6e16:	sub    $0xc,%esp
+    6e19:	mov    0x8(%ebp),%edi
+    6e1c:	call   6e21 <clReadContext+0x11>
+    6e21:	pop    %ebx
+    6e22:	add    $0x2f2f,%ebx
+    6e28:	xor    %edx,%edx
+    6e2a:	test   %edi,%edi
+    6e2c:	je     6f94 <clReadContext+0x184>
+    6e32:	push   0xc(%ebp)
+    6e35:	push   $0x1
+    6e37:	push   $0x20
+    6e39:	push   %edi
+    6e3a:	call   28e8 <fread@plt>
+    6e3f:	shl    $0x5,%eax
+    6e42:	add    $0x10,%esp
+    6e45:	xor    %edx,%edx
+    6e47:	cmp    $0x1f,%eax
+    6e4a:	jbe    6f94 <clReadContext+0x184>
+    6e50:	mov    (%edi),%edx
+    6e52:	mov    %edx,%ecx
+    6e54:	xor    %eax,%eax
+    6e56:	shl    $0x2,%ecx
+    6e59:	jne    6fbe <clReadContext+0x1ae>
+    6e5f:	xor    %esi,%esi
+    6e61:	cmp    $0x0,%edx
+    6e64:	mov    %eax,0x4(%edi)
+    6e67:	jbe    6e93 <clReadContext+0x83>
+    6e69:	lea    0x0(%esi),%esi
+    6e6c:	call   2748 <clNewMaterial@plt>
+    6e71:	sub    $0x8,%esp
+    6e74:	mov    0x4(%edi),%edx
+    6e77:	mov    %eax,(%edx,%esi,4)
+    6e7a:	push   0xc(%ebp)
+    6e7d:	push   %eax
+    6e7e:	call   2d38 <clReadMaterial@plt>
+    6e83:	add    $0x10,%esp
+    6e86:	test   %al,%al
+    6e88:	je     6fb2 <clReadContext+0x1a2>
+    6e8e:	inc    %esi
+    6e8f:	cmp    %esi,(%edi)
+    6e91:	ja     6e6c <clReadContext+0x5c>
+    6e93:	mov    0x8(%edi),%edx
+    6e96:	mov    %edx,%ecx
+    6e98:	xor    %eax,%eax
+    6e9a:	shl    $0x2,%ecx
+    6e9d:	jne    6f9e <clReadContext+0x18e>
+    6ea3:	xor    %esi,%esi
+    6ea5:	cmp    $0x0,%edx
+    6ea8:	mov    %eax,0xc(%edi)
+    6eab:	jbe    6ed8 <clReadContext+0xc8>
+    6ead:	lea    0x0(%esi),%esi
+    6eb0:	call   2b38 <clNewTexture@plt>
+    6eb5:	sub    $0x8,%esp
+    6eb8:	mov    0xc(%edi),%ecx
+    6ebb:	mov    %eax,(%ecx,%esi,4)
+    6ebe:	push   0xc(%ebp)
+    6ec1:	push   %eax
+    6ec2:	call   2a98 <clReadTexture@plt>
+    6ec7:	add    $0x10,%esp
+    6eca:	test   %al,%al
+    6ecc:	je     6fb2 <clReadContext+0x1a2>
+    6ed2:	inc    %esi
+    6ed3:	cmp    %esi,0x8(%edi)
+    6ed6:	ja     6eb0 <clReadContext+0xa0>
+    6ed8:	mov    0x10(%edi),%edx
+    6edb:	mov    %edx,%ecx
+    6edd:	xor    %eax,%eax
+    6edf:	shl    $0x2,%ecx
+    6ee2:	jne    6fd1 <clReadContext+0x1c1>
+    6ee8:	xor    %esi,%esi
+    6eea:	cmp    $0x0,%edx
+    6eed:	mov    %eax,0x14(%edi)
+    6ef0:	jbe    6f1c <clReadContext+0x10c>
+    6ef2:	mov    %esi,%esi
+    6ef4:	call   27b8 <clNewLight@plt>
+    6ef9:	sub    $0x8,%esp
+    6efc:	mov    0x14(%edi),%edx
+    6eff:	mov    %eax,(%edx,%esi,4)
+    6f02:	push   0xc(%ebp)
+    6f05:	push   %eax
+    6f06:	call   2aa8 <clReadLight@plt>
+    6f0b:	add    $0x10,%esp
+    6f0e:	test   %al,%al
+    6f10:	je     6fb2 <clReadContext+0x1a2>
+    6f16:	inc    %esi
+    6f17:	cmp    %esi,0x10(%edi)
+    6f1a:	ja     6ef4 <clReadContext+0xe4>
+    6f1c:	mov    0x18(%edi),%edx
+    6f1f:	mov    %edx,%ecx
+    6f21:	xor    %eax,%eax
+    6f23:	shl    $0x2,%ecx
+    6f26:	jne    6fe5 <clReadContext+0x1d5>
+    6f2c:	cmp    $0x0,%edx
+    6f2f:	mov    %eax,0x1c(%edi)
+    6f32:	movl   $0x0,-0x10(%ebp)
+    6f39:	jbe    6f8d <clReadContext+0x17d>
+    6f3b:	nop
+    6f3c:	call   29b8 <clNewModel@plt>
+    6f41:	sub    $0x8,%esp
+    6f44:	mov    0x1c(%edi),%esi
+    6f47:	mov    -0x10(%ebp),%ecx
+    6f4a:	mov    %eax,(%esi,%ecx,4)
+    6f4d:	push   0xc(%ebp)
+    6f50:	push   (%esi,%ecx,4)
+    6f53:	call   2d68 <clReadModel@plt>
+    6f58:	add    $0x10,%esp
+    6f5b:	test   %al,%al
+    6f5d:	je     6fb2 <clReadContext+0x1a2>
+    6f5f:	mov    -0x10(%ebp),%edx
+    6f62:	mov    0x1c(%edi),%eax
+    6f65:	mov    (%eax,%edx,4),%eax
+    6f68:	mov    0x4(%eax),%ecx
+    6f6b:	xor    %edx,%edx
+    6f6d:	cmp    $0x0,%ecx
+    6f70:	mov    %edi,(%eax)
+    6f72:	jbe    6f82 <clReadContext+0x172>
+    6f74:	mov    0x8(%eax),%esi
+    6f77:	nop
+    6f78:	mov    (%esi,%edx,4),%eax
+    6f7b:	inc    %edx
+    6f7c:	cmp    %edx,%ecx
+    6f7e:	mov    %edi,(%eax)
+    6f80:	ja     6f78 <clReadContext+0x168>
+    6f82:	incl   -0x10(%ebp)
+    6f85:	mov    -0x10(%ebp),%esi
+    6f88:	cmp    %esi,0x18(%edi)
+    6f8b:	ja     6f3c <clReadContext+0x12c>
+    6f8d:	mov    $0x1,%edx
+    6f92:	mov    %esi,%esi
+    6f94:	lea    -0xc(%ebp),%esp
+    6f97:	pop    %ebx
+    6f98:	pop    %esi
+    6f99:	mov    %edx,%eax
+    6f9b:	pop    %edi
+    6f9c:	leave
+    6f9d:	ret
+00006e10 <clReadContext>:
+    6e10:	push   %ebp
+    6e11:	mov    %esp,%ebp
+    6e13:	push   %edi
+    6e14:	push   %esi
+    6e15:	push   %ebx
+    6e16:	sub    $0xc,%esp
+    6e19:	mov    0x8(%ebp),%edi
+    6e1c:	call   6e21 <clReadContext+0x11>
+    6e21:	pop    %ebx
+    6e22:	add    $0x2f2f,%ebx
+    6e28:	xor    %edx,%edx
+    6e2a:	test   %edi,%edi
+    6e2c:	je     6f94 <clReadContext+0x184>
+    6e32:	push   0xc(%ebp)
+    6e35:	push   $0x1
+    6e37:	push   $0x20
+    6e39:	push   %edi
+    6e3a:	call   28e8 <fread@plt>
+    6e3f:	shl    $0x5,%eax
+    6e42:	add    $0x10,%esp
+    6e45:	xor    %edx,%edx
+    6e47:	cmp    $0x1f,%eax
+    6e4a:	jbe    6f94 <clReadContext+0x184>
+    6e50:	mov    (%edi),%edx
+    6e52:	mov    %edx,%ecx
+    6e54:	xor    %eax,%eax
+    6e56:	shl    $0x2,%ecx
+    6e59:	jne    6fbe <clReadContext+0x1ae>
+    6e5f:	xor    %esi,%esi
+    6e61:	cmp    $0x0,%edx
+    6e64:	mov    %eax,0x4(%edi)
+    6e67:	jbe    6e93 <clReadContext+0x83>
+    6e69:	lea    0x0(%esi),%esi
+    6e6c:	call   2748 <clNewMaterial@plt>
+    6e71:	sub    $0x8,%esp
+    6e74:	mov    0x4(%edi),%edx
+    6e77:	mov    %eax,(%edx,%esi,4)
+    6e7a:	push   0xc(%ebp)
+    6e7d:	push   %eax
+    6e7e:	call   2d38 <clReadMaterial@plt>
+    6e83:	add    $0x10,%esp
+    6e86:	test   %al,%al
+    6e88:	je     6fb2 <clReadContext+0x1a2>
+    6e8e:	inc    %esi
+    6e8f:	cmp    %esi,(%edi)
+    6e91:	ja     6e6c <clReadContext+0x5c>
+    6e93:	mov    0x8(%edi),%edx
+    6e96:	mov    %edx,%ecx
+    6e98:	xor    %eax,%eax
+    6e9a:	shl    $0x2,%ecx
+    6e9d:	jne    6f9e <clReadContext+0x18e>
+    6ea3:	xor    %esi,%esi
+    6ea5:	cmp    $0x0,%edx
+    6ea8:	mov    %eax,0xc(%edi)
+    6eab:	jbe    6ed8 <clReadContext+0xc8>
+    6ead:	lea    0x0(%esi),%esi
+    6eb0:	call   2b38 <clNewTexture@plt>
+    6eb5:	sub    $0x8,%esp
+    6eb8:	mov    0xc(%edi),%ecx
+    6ebb:	mov    %eax,(%ecx,%esi,4)
+    6ebe:	push   0xc(%ebp)
+    6ec1:	push   %eax
+    6ec2:	call   2a98 <clReadTexture@plt>
+    6ec7:	add    $0x10,%esp
+    6eca:	test   %al,%al
+    6ecc:	je     6fb2 <clReadContext+0x1a2>
+    6ed2:	inc    %esi
+    6ed3:	cmp    %esi,0x8(%edi)
+    6ed6:	ja     6eb0 <clReadContext+0xa0>
+    6ed8:	mov    0x10(%edi),%edx
+    6edb:	mov    %edx,%ecx
+    6edd:	xor    %eax,%eax
+    6edf:	shl    $0x2,%ecx
+    6ee2:	jne    6fd1 <clReadContext+0x1c1>
+    6ee8:	xor    %esi,%esi
+    6eea:	cmp    $0x0,%edx
+    6eed:	mov    %eax,0x14(%edi)
+    6ef0:	jbe    6f1c <clReadContext+0x10c>
+    6ef2:	mov    %esi,%esi
+    6ef4:	call   27b8 <clNewLight@plt>
+    6ef9:	sub    $0x8,%esp
+    6efc:	mov    0x14(%edi),%edx
+    6eff:	mov    %eax,(%edx,%esi,4)
+    6f02:	push   0xc(%ebp)
+    6f05:	push   %eax
+    6f06:	call   2aa8 <clReadLight@plt>
+    6f0b:	add    $0x10,%esp
+    6f0e:	test   %al,%al
+    6f10:	je     6fb2 <clReadContext+0x1a2>
+    6f16:	inc    %esi
+    6f17:	cmp    %esi,0x10(%edi)
+    6f1a:	ja     6ef4 <clReadContext+0xe4>
+    6f1c:	mov    0x18(%edi),%edx
+    6f1f:	mov    %edx,%ecx
+    6f21:	xor    %eax,%eax
+    6f23:	shl    $0x2,%ecx
+    6f26:	jne    6fe5 <clReadContext+0x1d5>
+    6f2c:	cmp    $0x0,%edx
+    6f2f:	mov    %eax,0x1c(%edi)
+    6f32:	movl   $0x0,-0x10(%ebp)
+    6f39:	jbe    6f8d <clReadContext+0x17d>
+    6f3b:	nop
+    6f3c:	call   29b8 <clNewModel@plt>
+    6f41:	sub    $0x8,%esp
+    6f44:	mov    0x1c(%edi),%esi
+    6f47:	mov    -0x10(%ebp),%ecx
+    6f4a:	mov    %eax,(%esi,%ecx,4)
+    6f4d:	push   0xc(%ebp)
+    6f50:	push   (%esi,%ecx,4)
+    6f53:	call   2d68 <clReadModel@plt>
+    6f58:	add    $0x10,%esp
+    6f5b:	test   %al,%al
+    6f5d:	je     6fb2 <clReadContext+0x1a2>
+    6f5f:	mov    -0x10(%ebp),%edx
+    6f62:	mov    0x1c(%edi),%eax
+    6f65:	mov    (%eax,%edx,4),%eax
+    6f68:	mov    0x4(%eax),%ecx
+    6f6b:	xor    %edx,%edx
+    6f6d:	cmp    $0x0,%ecx
+    6f70:	mov    %edi,(%eax)
+    6f72:	jbe    6f82 <clReadContext+0x172>
+    6f74:	mov    0x8(%eax),%esi
+    6f77:	nop
+    6f78:	mov    (%esi,%edx,4),%eax
+    6f7b:	inc    %edx
+    6f7c:	cmp    %edx,%ecx
+    6f7e:	mov    %edi,(%eax)
+    6f80:	ja     6f78 <clReadContext+0x168>
+    6f82:	incl   -0x10(%ebp)
+    6f85:	mov    -0x10(%ebp),%esi
+    6f88:	cmp    %esi,0x18(%edi)
+    6f8b:	ja     6f3c <clReadContext+0x12c>
+    6f8d:	mov    $0x1,%edx
+    6f92:	mov    %esi,%esi
+    6f94:	lea    -0xc(%ebp),%esp
+    6f97:	pop    %ebx
+    6f98:	pop    %esi
+    6f99:	mov    %edx,%eax
+    6f9b:	pop    %edi
+    6f9c:	leave
+    6f9d:	ret
+    6f9e:	sub    $0xc,%esp
+    6fa1:	push   %ecx
+    6fa2:	call   2888 <malloc@plt>
+    6fa7:	add    $0x10,%esp
+    6faa:	mov    0x8(%edi),%edx
+    6fad:	jmp    6ea3 <clReadContext+0x93>
+    6fb2:	lea    -0xc(%ebp),%esp
+    6fb5:	pop    %ebx
+    6fb6:	pop    %esi
+    6fb7:	xor    %edx,%edx
+    6fb9:	mov    %edx,%eax
+    6fbb:	pop    %edi
+    6fbc:	leave
+    6fbd:	ret
+    6fbe:	sub    $0xc,%esp
+    6fc1:	push   %ecx
+    6fc2:	call   2888 <malloc@plt>
+    6fc7:	add    $0x10,%esp
+    6fca:	mov    (%edi),%edx
+    6fcc:	jmp    6e5f <clReadContext+0x4f>
+    6fd1:	sub    $0xc,%esp
+    6fd4:	push   %ecx
+    6fd5:	call   2888 <malloc@plt>
+    6fda:	add    $0x10,%esp
+    6fdd:	mov    0x10(%edi),%edx
+    6fe0:	jmp    6ee8 <clReadContext+0xd8>
+    6fe5:	sub    $0xc,%esp
+    6fe8:	push   %ecx
+    6fe9:	call   2888 <malloc@plt>
+    6fee:	add    $0x10,%esp
+    6ff1:	mov    0x18(%edi),%edx
+    6ff4:	jmp    6f2c <clReadContext+0x11c>
+    6ff9:	nop
+    6ffa:	nop
+    6ffb:	nop
+
+00007f50 <clWriteImage>:
+    7f50:	push   %ebp
+    7f51:	mov    %esp,%ebp
+    7f53:	push   %edi
+    7f54:	push   %esi
+    7f55:	push   %ebx
+    7f56:	sub    $0xc,%esp
+    7f59:	mov    0x8(%ebp),%edi
+    7f5c:	call   7f61 <clWriteImage+0x11>
+    7f61:	pop    %ebx
+    7f62:	add    $0x1def,%ebx
+    7f68:	xor    %edx,%edx
+    7f6a:	test   %edi,%edi
+    7f6c:	mov    0xc(%ebp),%esi
+    7f6f:	je     7f8c <clWriteImage+0x3c>
+    7f71:	push   %esi
+    7f72:	push   $0x1
+    7f74:	push   $0x14
+    7f76:	push   %edi
+    7f77:	call   2cd8 <fwrite@plt>
+    7f7c:	lea    (%eax,%eax,4),%eax
+    7f7f:	shl    $0x2,%eax
+    7f82:	add    $0x10,%esp
+    7f85:	xor    %edx,%edx
+    7f87:	cmp    $0x13,%eax
+    7f8a:	ja     7f98 <clWriteImage+0x48>
+    7f8c:	lea    -0xc(%ebp),%esp
+    7f8f:	pop    %ebx
+    7f90:	pop    %esi
+    7f91:	mov    %edx,%eax
+    7f93:	pop    %edi
+    7f94:	leave
+    7f95:	ret
+00007f50 <clWriteImage>:
+    7f50:	push   %ebp
+    7f51:	mov    %esp,%ebp
+    7f53:	push   %edi
+    7f54:	push   %esi
+    7f55:	push   %ebx
+    7f56:	sub    $0xc,%esp
+    7f59:	mov    0x8(%ebp),%edi
+    7f5c:	call   7f61 <clWriteImage+0x11>
+    7f61:	pop    %ebx
+    7f62:	add    $0x1def,%ebx
+    7f68:	xor    %edx,%edx
+    7f6a:	test   %edi,%edi
+    7f6c:	mov    0xc(%ebp),%esi
+    7f6f:	je     7f8c <clWriteImage+0x3c>
+    7f71:	push   %esi
+    7f72:	push   $0x1
+    7f74:	push   $0x14
+    7f76:	push   %edi
+    7f77:	call   2cd8 <fwrite@plt>
+    7f7c:	lea    (%eax,%eax,4),%eax
+    7f7f:	shl    $0x2,%eax
+    7f82:	add    $0x10,%esp
+    7f85:	xor    %edx,%edx
+    7f87:	cmp    $0x13,%eax
+    7f8a:	ja     7f98 <clWriteImage+0x48>
+    7f8c:	lea    -0xc(%ebp),%esp
+    7f8f:	pop    %ebx
+    7f90:	pop    %esi
+    7f91:	mov    %edx,%eax
+    7f93:	pop    %edi
+    7f94:	leave
+    7f95:	ret
+    7f96:	mov    %esi,%esi
+    7f98:	push   %esi
+    7f99:	push   $0x1
+    7f9b:	push   %esi
+    7f9c:	push   %edi
+    7f9d:	call   2c88 <clImageDataSize@plt>
+    7fa2:	pop    %edx
+    7fa3:	pop    %ecx
+    7fa4:	push   %eax
+    7fa5:	push   0x10(%edi)
+    7fa8:	call   2cd8 <fwrite@plt>
+    7fad:	mov    %edi,(%esp)
+    7fb0:	mov    %eax,%esi
+    7fb2:	call   2c88 <clImageDataSize@plt>
+    7fb7:	mov    %edi,(%esp)
+    7fba:	imul   %eax,%esi
+    7fbd:	call   2c88 <clImageDataSize@plt>
+    7fc2:	add    $0x10,%esp
+    7fc5:	xor    %edx,%edx
+    7fc7:	cmp    %eax,%esi
+    7fc9:	setae  %dl
+    7fcc:	lea    -0xc(%ebp),%esp
+    7fcf:	pop    %ebx
+    7fd0:	pop    %esi
+    7fd1:	mov    %edx,%eax
+    7fd3:	pop    %edi
+    7fd4:	leave
+    7fd5:	ret
+    7fd6:	mov    %esi,%esi
+
+000068c8 <clReadImage>:
+    68c8:	push   %ebp
+    68c9:	mov    %esp,%ebp
+    68cb:	push   %edi
+    68cc:	push   %esi
+    68cd:	push   %ebx
+    68ce:	sub    $0xc,%esp
+    68d1:	mov    0x8(%ebp),%edi
+    68d4:	call   68d9 <clReadImage+0x11>
+    68d9:	pop    %ebx
+    68da:	add    $0x3477,%ebx
+    68e0:	xor    %edx,%edx
+    68e2:	test   %edi,%edi
+    68e4:	je     6903 <clReadImage+0x3b>
+    68e6:	push   0xc(%ebp)
+    68e9:	push   $0x1
+    68eb:	push   $0x14
+    68ed:	push   %edi
+    68ee:	call   28e8 <fread@plt>
+    68f3:	lea    (%eax,%eax,4),%eax
+    68f6:	shl    $0x2,%eax
+    68f9:	add    $0x10,%esp
+    68fc:	xor    %edx,%edx
+    68fe:	cmp    $0x13,%eax
+    6901:	ja     6910 <clReadImage+0x48>
+    6903:	lea    -0xc(%ebp),%esp
+    6906:	pop    %ebx
+    6907:	pop    %esi
+    6908:	mov    %edx,%eax
+    690a:	pop    %edi
+    690b:	leave
+    690c:	ret
+000068c8 <clReadImage>:
+    68c8:	push   %ebp
+    68c9:	mov    %esp,%ebp
+    68cb:	push   %edi
+    68cc:	push   %esi
+    68cd:	push   %ebx
+    68ce:	sub    $0xc,%esp
+    68d1:	mov    0x8(%ebp),%edi
+    68d4:	call   68d9 <clReadImage+0x11>
+    68d9:	pop    %ebx
+    68da:	add    $0x3477,%ebx
+    68e0:	xor    %edx,%edx
+    68e2:	test   %edi,%edi
+    68e4:	je     6903 <clReadImage+0x3b>
+    68e6:	push   0xc(%ebp)
+    68e9:	push   $0x1
+    68eb:	push   $0x14
+    68ed:	push   %edi
+    68ee:	call   28e8 <fread@plt>
+    68f3:	lea    (%eax,%eax,4),%eax
+    68f6:	shl    $0x2,%eax
+    68f9:	add    $0x10,%esp
+    68fc:	xor    %edx,%edx
+    68fe:	cmp    $0x13,%eax
+    6901:	ja     6910 <clReadImage+0x48>
+    6903:	lea    -0xc(%ebp),%esp
+    6906:	pop    %ebx
+    6907:	pop    %esi
+    6908:	mov    %edx,%eax
+    690a:	pop    %edi
+    690b:	leave
+    690c:	ret
+    690d:	lea    0x0(%esi),%esi
+    6910:	sub    $0xc,%esp
+    6913:	push   %edi
+    6914:	call   2c88 <clImageDataSize@plt>
+    6919:	mov    %eax,%esi
+    691b:	add    $0x10,%esp
+    691e:	xor    %eax,%eax
+    6920:	test   %esi,%esi
+    6922:	jne    694a <clReadImage+0x82>
+    6924:	mov    %eax,0x10(%edi)
+    6927:	push   0xc(%ebp)
+    692a:	push   $0x1
+    692c:	push   %esi
+    692d:	push   %eax
+    692e:	call   28e8 <fread@plt>
+    6933:	imul   %esi,%eax
+    6936:	add    $0x10,%esp
+    6939:	xor    %edx,%edx
+    693b:	cmp    %esi,%eax
+    693d:	setae  %dl
+    6940:	lea    -0xc(%ebp),%esp
+    6943:	pop    %ebx
+    6944:	pop    %esi
+    6945:	mov    %edx,%eax
+    6947:	pop    %edi
+    6948:	leave
+    6949:	ret
+    694a:	sub    $0xc,%esp
+    694d:	push   %esi
+    694e:	call   2888 <malloc@plt>
+    6953:	add    $0x10,%esp
+    6956:	jmp    6924 <clReadImage+0x5c>
+
+000080e0 <clWritePrimitiveSet>:
+    80e0:	push   %ebp
+    80e1:	mov    %esp,%ebp
+    80e3:	push   %edi
+    80e4:	push   %esi
+    80e5:	push   %ebx
+    80e6:	sub    $0xc,%esp
+    80e9:	mov    0x8(%ebp),%esi
+    80ec:	call   80f1 <clWritePrimitiveSet+0x11>
+    80f1:	pop    %ebx
+    80f2:	add    $0x1c5f,%ebx
+    80f8:	xor    %edx,%edx
+    80fa:	test   %esi,%esi
+    80fc:	mov    0xc(%ebp),%edi
+    80ff:	je     811c <clWritePrimitiveSet+0x3c>
+    8101:	push   %edi
+    8102:	push   $0x1
+    8104:	push   $0xc
+    8106:	push   %esi
+    8107:	call   2cd8 <fwrite@plt>
+    810c:	lea    (%eax,%eax,2),%eax
+    810f:	shl    $0x2,%eax
+    8112:	add    $0x10,%esp
+    8115:	xor    %edx,%edx
+    8117:	cmp    $0xb,%eax
+    811a:	ja     8128 <clWritePrimitiveSet+0x48>
+    811c:	lea    -0xc(%ebp),%esp
+    811f:	pop    %ebx
+    8120:	pop    %esi
+    8121:	mov    %edx,%eax
+    8123:	pop    %edi
+    8124:	leave
+    8125:	ret
+000080e0 <clWritePrimitiveSet>:
+    80e0:	push   %ebp
+    80e1:	mov    %esp,%ebp
+    80e3:	push   %edi
+    80e4:	push   %esi
+    80e5:	push   %ebx
+    80e6:	sub    $0xc,%esp
+    80e9:	mov    0x8(%ebp),%esi
+    80ec:	call   80f1 <clWritePrimitiveSet+0x11>
+    80f1:	pop    %ebx
+    80f2:	add    $0x1c5f,%ebx
+    80f8:	xor    %edx,%edx
+    80fa:	test   %esi,%esi
+    80fc:	mov    0xc(%ebp),%edi
+    80ff:	je     811c <clWritePrimitiveSet+0x3c>
+    8101:	push   %edi
+    8102:	push   $0x1
+    8104:	push   $0xc
+    8106:	push   %esi
+    8107:	call   2cd8 <fwrite@plt>
+    810c:	lea    (%eax,%eax,2),%eax
+    810f:	shl    $0x2,%eax
+    8112:	add    $0x10,%esp
+    8115:	xor    %edx,%edx
+    8117:	cmp    $0xb,%eax
+    811a:	ja     8128 <clWritePrimitiveSet+0x48>
+    811c:	lea    -0xc(%ebp),%esp
+    811f:	pop    %ebx
+    8120:	pop    %esi
+    8121:	mov    %edx,%eax
+    8123:	pop    %edi
+    8124:	leave
+    8125:	ret
+    8126:	mov    %esi,%esi
+    8128:	push   %edi
+    8129:	push   0x4(%esi)
+    812c:	push   $0x4
+    812e:	push   0x8(%esi)
+    8131:	call   2cd8 <fwrite@plt>
+    8136:	mov    0x4(%esi),%edx
+    8139:	shl    $0x2,%eax
+    813c:	shl    $0x2,%edx
+    813f:	add    $0x10,%esp
+    8142:	cmp    %edx,%eax
+    8144:	setae  %cl
+    8147:	lea    -0xc(%ebp),%esp
+    814a:	pop    %ebx
+    814b:	pop    %esi
+    814c:	movzbl %cl,%edx
+    814f:	mov    %edx,%eax
+    8151:	pop    %edi
+    8152:	leave
+    8153:	ret
+
+00006a80 <clReadPrimitiveSet>:
+    6a80:	push   %ebp
+    6a81:	mov    %esp,%ebp
+    6a83:	push   %edi
+    6a84:	push   %esi
+    6a85:	push   %ebx
+    6a86:	sub    $0xc,%esp
+    6a89:	mov    0x8(%ebp),%esi
+    6a8c:	call   6a91 <clReadPrimitiveSet+0x11>
+    6a91:	pop    %ebx
+    6a92:	add    $0x32bf,%ebx
+    6a98:	xor    %edx,%edx
+    6a9a:	test   %esi,%esi
+    6a9c:	mov    0xc(%ebp),%edi
+    6a9f:	je     6ae8 <clReadPrimitiveSet+0x68>
+    6aa1:	push   %edi
+    6aa2:	push   $0x1
+    6aa4:	push   $0xc
+    6aa6:	push   %esi
+    6aa7:	call   28e8 <fread@plt>
+    6aac:	lea    (%eax,%eax,2),%eax
+    6aaf:	shl    $0x2,%eax
+    6ab2:	add    $0x10,%esp
+    6ab5:	xor    %edx,%edx
+    6ab7:	cmp    $0xb,%eax
+    6aba:	jbe    6ae8 <clReadPrimitiveSet+0x68>
+    6abc:	mov    0x4(%esi),%eax
+    6abf:	shl    $0x2,%eax
+    6ac2:	jne    6af2 <clReadPrimitiveSet+0x72>
+    6ac4:	mov    %edx,0x8(%esi)
+    6ac7:	push   %edi
+    6ac8:	push   0x4(%esi)
+    6acb:	push   $0x4
+    6acd:	push   %edx
+    6ace:	call   28e8 <fread@plt>
+    6ad3:	mov    0x4(%esi),%edx
+    6ad6:	shl    $0x2,%edx
+    6ad9:	shl    $0x2,%eax
+    6adc:	add    $0x10,%esp
+    6adf:	cmp    %edx,%eax
+    6ae1:	setae  %cl
+    6ae4:	movzbl %cl,%edx
+    6ae7:	nop
+    6ae8:	lea    -0xc(%ebp),%esp
+    6aeb:	pop    %ebx
+    6aec:	pop    %esi
+    6aed:	mov    %edx,%eax
+    6aef:	pop    %edi
+    6af0:	leave
+    6af1:	ret
+00006a80 <clReadPrimitiveSet>:
+    6a80:	push   %ebp
+    6a81:	mov    %esp,%ebp
+    6a83:	push   %edi
+    6a84:	push   %esi
+    6a85:	push   %ebx
+    6a86:	sub    $0xc,%esp
+    6a89:	mov    0x8(%ebp),%esi
+    6a8c:	call   6a91 <clReadPrimitiveSet+0x11>
+    6a91:	pop    %ebx
+    6a92:	add    $0x32bf,%ebx
+    6a98:	xor    %edx,%edx
+    6a9a:	test   %esi,%esi
+    6a9c:	mov    0xc(%ebp),%edi
+    6a9f:	je     6ae8 <clReadPrimitiveSet+0x68>
+    6aa1:	push   %edi
+    6aa2:	push   $0x1
+    6aa4:	push   $0xc
+    6aa6:	push   %esi
+    6aa7:	call   28e8 <fread@plt>
+    6aac:	lea    (%eax,%eax,2),%eax
+    6aaf:	shl    $0x2,%eax
+    6ab2:	add    $0x10,%esp
+    6ab5:	xor    %edx,%edx
+    6ab7:	cmp    $0xb,%eax
+    6aba:	jbe    6ae8 <clReadPrimitiveSet+0x68>
+    6abc:	mov    0x4(%esi),%eax
+    6abf:	shl    $0x2,%eax
+    6ac2:	jne    6af2 <clReadPrimitiveSet+0x72>
+    6ac4:	mov    %edx,0x8(%esi)
+    6ac7:	push   %edi
+    6ac8:	push   0x4(%esi)
+    6acb:	push   $0x4
+    6acd:	push   %edx
+    6ace:	call   28e8 <fread@plt>
+    6ad3:	mov    0x4(%esi),%edx
+    6ad6:	shl    $0x2,%edx
+    6ad9:	shl    $0x2,%eax
+    6adc:	add    $0x10,%esp
+    6adf:	cmp    %edx,%eax
+    6ae1:	setae  %cl
+    6ae4:	movzbl %cl,%edx
+    6ae7:	nop
+    6ae8:	lea    -0xc(%ebp),%esp
+    6aeb:	pop    %ebx
+    6aec:	pop    %esi
+    6aed:	mov    %edx,%eax
+    6aef:	pop    %edi
+    6af0:	leave
+    6af1:	ret
+    6af2:	sub    $0xc,%esp
+    6af5:	push   %eax
+    6af6:	call   2888 <malloc@plt>
+    6afb:	mov    %eax,%edx
+    6afd:	add    $0x10,%esp
+    6b00:	jmp    6ac4 <clReadPrimitiveSet+0x44>
+    6b02:	mov    %esi,%esi
+
+00007fd8 <clWriteLight>:
+    7fd8:	push   %ebp
+    7fd9:	mov    %esp,%ebp
+    7fdb:	push   %ebx
+    7fdc:	push   %eax
+    7fdd:	mov    0x8(%ebp),%edx
+    7fe0:	call   7fe5 <clWriteLight+0xd>
+    7fe5:	pop    %ebx
+    7fe6:	add    $0x1d6b,%ebx
+    7fec:	xor    %eax,%eax
+    7fee:	test   %edx,%edx
+    7ff0:	je     8013 <clWriteLight+0x3b>
+    7ff2:	push   0xc(%ebp)
+    7ff5:	push   $0x1
+    7ff7:	push   $0x68
+    7ff9:	push   %edx
+    7ffa:	call   2cd8 <fwrite@plt>
+    7fff:	lea    (%eax,%eax,2),%ecx
+    8002:	lea    (%eax,%ecx,4),%edx
+    8005:	shl    $0x3,%edx
+    8008:	xor    %eax,%eax
+    800a:	add    $0x10,%esp
+    800d:	cmp    $0x67,%edx
+    8010:	seta   %al
+    8013:	mov    -0x4(%ebp),%ebx
+    8016:	leave
+    8017:	ret
+00007fd8 <clWriteLight>:
+    7fd8:	push   %ebp
+    7fd9:	mov    %esp,%ebp
+    7fdb:	push   %ebx
+    7fdc:	push   %eax
+    7fdd:	mov    0x8(%ebp),%edx
+    7fe0:	call   7fe5 <clWriteLight+0xd>
+    7fe5:	pop    %ebx
+    7fe6:	add    $0x1d6b,%ebx
+    7fec:	xor    %eax,%eax
+    7fee:	test   %edx,%edx
+    7ff0:	je     8013 <clWriteLight+0x3b>
+    7ff2:	push   0xc(%ebp)
+    7ff5:	push   $0x1
+    7ff7:	push   $0x68
+    7ff9:	push   %edx
+    7ffa:	call   2cd8 <fwrite@plt>
+    7fff:	lea    (%eax,%eax,2),%ecx
+    8002:	lea    (%eax,%ecx,4),%edx
+    8005:	shl    $0x3,%edx
+    8008:	xor    %eax,%eax
+    800a:	add    $0x10,%esp
+    800d:	cmp    $0x67,%edx
+    8010:	seta   %al
+    8013:	mov    -0x4(%ebp),%ebx
+    8016:	leave
+    8017:	ret
+
+00006958 <clReadLight>:
+    6958:	push   %ebp
+    6959:	mov    %esp,%ebp
+    695b:	push   %esi
+    695c:	mov    0x8(%ebp),%esi
+    695f:	push   %ebx
+    6960:	xor    %eax,%eax
+    6962:	call   6967 <clReadLight+0xf>
+    6967:	pop    %ebx
+    6968:	add    $0x33e9,%ebx
+    696e:	test   %esi,%esi
+    6970:	je     699c <clReadLight+0x44>
+    6972:	push   0xc(%ebp)
+    6975:	push   $0x1
+    6977:	push   $0x68
+    6979:	push   %esi
+    697a:	call   28e8 <fread@plt>
+    697f:	lea    (%eax,%eax,2),%ecx
+    6982:	lea    (%eax,%ecx,4),%edx
+    6985:	shl    $0x3,%edx
+    6988:	add    $0x10,%esp
+    698b:	xor    %eax,%eax
+    698d:	cmp    $0x67,%edx
+    6990:	jbe    699c <clReadLight+0x44>
+    6992:	movl   $0x0,0x64(%esi)
+    6999:	mov    $0x1,%al
+    699b:	nop
+    699c:	lea    -0x8(%ebp),%esp
+    699f:	pop    %ebx
+    69a0:	pop    %esi
+    69a1:	leave
+    69a2:	ret
+00006958 <clReadLight>:
+    6958:	push   %ebp
+    6959:	mov    %esp,%ebp
+    695b:	push   %esi
+    695c:	mov    0x8(%ebp),%esi
+    695f:	push   %ebx
+    6960:	xor    %eax,%eax
+    6962:	call   6967 <clReadLight+0xf>
+    6967:	pop    %ebx
+    6968:	add    $0x33e9,%ebx
+    696e:	test   %esi,%esi
+    6970:	je     699c <clReadLight+0x44>
+    6972:	push   0xc(%ebp)
+    6975:	push   $0x1
+    6977:	push   $0x68
+    6979:	push   %esi
+    697a:	call   28e8 <fread@plt>
+    697f:	lea    (%eax,%eax,2),%ecx
+    6982:	lea    (%eax,%ecx,4),%edx
+    6985:	shl    $0x3,%edx
+    6988:	add    $0x10,%esp
+    698b:	xor    %eax,%eax
+    698d:	cmp    $0x67,%edx
+    6990:	jbe    699c <clReadLight+0x44>
+    6992:	movl   $0x0,0x64(%esi)
+    6999:	mov    $0x1,%al
+    699b:	nop
+    699c:	lea    -0x8(%ebp),%esp
+    699f:	pop    %ebx
+    69a0:	pop    %esi
+    69a1:	leave
+    69a2:	ret
+    69a3:	nop
+
+00008018 <clWriteMaterial>:
+    8018:	push   %ebp
+    8019:	mov    %esp,%ebp
+    801b:	push   %ebx
+    801c:	push   %eax
+    801d:	mov    0x8(%ebp),%edx
+    8020:	call   8025 <clWriteMaterial+0xd>
+    8025:	pop    %ebx
+    8026:	add    $0x1d2b,%ebx
+    802c:	xor    %eax,%eax
+    802e:	test   %edx,%edx
+    8030:	je     8053 <clWriteMaterial+0x3b>
+    8032:	push   0xc(%ebp)
+    8035:	push   $0x1
+    8037:	push   $0x4c
+    8039:	push   %edx
+    803a:	call   2cd8 <fwrite@plt>
+    803f:	lea    (%eax,%eax,8),%ecx
+    8042:	lea    (%eax,%ecx,2),%edx
+    8045:	shl    $0x2,%edx
+    8048:	xor    %eax,%eax
+    804a:	add    $0x10,%esp
+    804d:	cmp    $0x4b,%edx
+    8050:	seta   %al
+    8053:	mov    -0x4(%ebp),%ebx
+    8056:	leave
+    8057:	ret
+00008018 <clWriteMaterial>:
+    8018:	push   %ebp
+    8019:	mov    %esp,%ebp
+    801b:	push   %ebx
+    801c:	push   %eax
+    801d:	mov    0x8(%ebp),%edx
+    8020:	call   8025 <clWriteMaterial+0xd>
+    8025:	pop    %ebx
+    8026:	add    $0x1d2b,%ebx
+    802c:	xor    %eax,%eax
+    802e:	test   %edx,%edx
+    8030:	je     8053 <clWriteMaterial+0x3b>
+    8032:	push   0xc(%ebp)
+    8035:	push   $0x1
+    8037:	push   $0x4c
+    8039:	push   %edx
+    803a:	call   2cd8 <fwrite@plt>
+    803f:	lea    (%eax,%eax,8),%ecx
+    8042:	lea    (%eax,%ecx,2),%edx
+    8045:	shl    $0x2,%edx
+    8048:	xor    %eax,%eax
+    804a:	add    $0x10,%esp
+    804d:	cmp    $0x4b,%edx
+    8050:	seta   %al
+    8053:	mov    -0x4(%ebp),%ebx
+    8056:	leave
+    8057:	ret
+
+000069a4 <clReadMaterial>:
+    69a4:	push   %ebp
+    69a5:	mov    %esp,%ebp
+    69a7:	push   %esi
+    69a8:	mov    0x8(%ebp),%esi
+    69ab:	push   %ebx
+    69ac:	xor    %eax,%eax
+    69ae:	call   69b3 <clReadMaterial+0xf>
+    69b3:	pop    %ebx
+    69b4:	add    $0x339d,%ebx
+    69ba:	test   %esi,%esi
+    69bc:	je     69e8 <clReadMaterial+0x44>
+    69be:	push   0xc(%ebp)
+    69c1:	push   $0x1
+    69c3:	push   $0x4c
+    69c5:	push   %esi
+    69c6:	call   28e8 <fread@plt>
+    69cb:	lea    (%eax,%eax,8),%ecx
+    69ce:	lea    (%eax,%ecx,2),%edx
+    69d1:	shl    $0x2,%edx
+    69d4:	add    $0x10,%esp
+    69d7:	xor    %eax,%eax
+    69d9:	cmp    $0x4b,%edx
+    69dc:	jbe    69e8 <clReadMaterial+0x44>
+    69de:	movl   $0x0,0x48(%esi)
+    69e5:	mov    $0x1,%al
+    69e7:	nop
+    69e8:	lea    -0x8(%ebp),%esp
+    69eb:	pop    %ebx
+    69ec:	pop    %esi
+    69ed:	leave
+    69ee:	ret
+000069a4 <clReadMaterial>:
+    69a4:	push   %ebp
+    69a5:	mov    %esp,%ebp
+    69a7:	push   %esi
+    69a8:	mov    0x8(%ebp),%esi
+    69ab:	push   %ebx
+    69ac:	xor    %eax,%eax
+    69ae:	call   69b3 <clReadMaterial+0xf>
+    69b3:	pop    %ebx
+    69b4:	add    $0x339d,%ebx
+    69ba:	test   %esi,%esi
+    69bc:	je     69e8 <clReadMaterial+0x44>
+    69be:	push   0xc(%ebp)
+    69c1:	push   $0x1
+    69c3:	push   $0x4c
+    69c5:	push   %esi
+    69c6:	call   28e8 <fread@plt>
+    69cb:	lea    (%eax,%eax,8),%ecx
+    69ce:	lea    (%eax,%ecx,2),%edx
+    69d1:	shl    $0x2,%edx
+    69d4:	add    $0x10,%esp
+    69d7:	xor    %eax,%eax
+    69d9:	cmp    $0x4b,%edx
+    69dc:	jbe    69e8 <clReadMaterial+0x44>
+    69de:	movl   $0x0,0x48(%esi)
+    69e5:	mov    $0x1,%al
+    69e7:	nop
+    69e8:	lea    -0x8(%ebp),%esp
+    69eb:	pop    %ebx
+    69ec:	pop    %esi
+    69ed:	leave
+    69ee:	ret
+    69ef:	nop
+
