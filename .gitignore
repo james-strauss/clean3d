@@ -1,0 +1,7 @@
+lib/
+*.o
+tests/equiv_oracle
+tests/equiv_new
+tests/test_ref_*
+tests/probe_*
+!tests/*.c

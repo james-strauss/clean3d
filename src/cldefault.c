@@ -1,0 +1,176 @@
+/*
+ * cldefault.c - default initialisation (reconstructed)
+ *
+ * Verified semantics: for resource types, clDefaultX first calls
+ * clClearX (releasing previously owned memory!), then installs the
+ * default field values.  Default values recovered by runtime probe.
+ * Notable originals: normal default (0,0,1), edgeflag default 0,
+ * light position default (0,0,1,0) [w=0], image default 2x2 RGBA bytes
+ * with freshly malloc'd data.
+ */
+#include <stdlib.h>
+#include <GL/gl.h>
+#include <cl.h>
+
+void clDefaultColour(CLcolour* c)
+{
+    c->r = 1.0f; c->g = 1.0f; c->b = 1.0f; c->a = 1.0f;
+}
+
+void clDefaultVertex(CLvertex* v)
+{
+    v->x = 0.0f; v->y = 0.0f; v->z = 0.0f;
+}
+
+void clDefaultNormal(CLnormal* n)
+{
+    n->i = 0.0f; n->j = 0.0f; n->k = 1.0f;
+}
+
+void clDefaultTexCoord(CLtexcoord* t)
+{
+    t->s = 0.0f; t->t = 0.0f;
+}
+
+void clDefaultEdgeFlag(CLedgeflag* e)
+{
+    *e = 0;
+}
+
+void clDefaultMatrix(CLmatrix* m)
+{
+    m->m00 = 1.0f; m->m01 = 0.0f; m->m02 = 0.0f; m->m03 = 0.0f;
+    m->m10 = 0.0f; m->m11 = 1.0f; m->m12 = 0.0f; m->m13 = 0.0f;
+    m->m20 = 0.0f; m->m21 = 0.0f; m->m22 = 1.0f; m->m23 = 0.0f;
+    m->m30 = 0.0f; m->m31 = 0.0f; m->m32 = 0.0f; m->m33 = 1.0f;
+}
+
+void clDefaultImage(CLimage* image)
+{
+    clClearImage(image);
+
+    image->width  = 2;
+    image->height = 2;
+    image->format = GL_RGBA;
+    image->type   = GL_UNSIGNED_BYTE;
+    image->data   = malloc(clImageDataSize(image));
+}
+
+void clDefaultTexture(CLtexture* texture)
+{
+    clClearTexture(texture);
+
+    clDefaultImage(&texture->image);
+    texture->min_filter     = GL_NEAREST;
+    texture->mag_filter     = GL_NEAREST;
+    texture->wrap_s         = GL_REPEAT;
+    texture->wrap_t         = GL_REPEAT;
+    texture->texture_object = 0;
+}
+
+void clDefaultLight(CLlight* light)
+{
+    clClearLight(light);
+
+    clDefaultColour(&light->ambient);   light->ambient.r = 0.0f;
+                                        light->ambient.g = 0.0f;
+                                        light->ambient.b = 0.0f;
+    clDefaultColour(&light->diffuse);
+    clDefaultColour(&light->specular);
+
+    light->position[0] = 0.0f;
+    light->position[1] = 0.0f;
+    light->position[2] = 1.0f;
+    light->position[3] = 0.0f;
+
+    clDefaultNormal(&light->spot_direction);
+    light->spot_direction.k = -1.0f;
+
+    light->spot_exponent  = 0.0f;
+    light->spot_cutoff    = 180.0f;
+    light->constant_attenuation  = 1.0f;
+    light->linear_attenuation    = 0.0f;
+    light->quadratic_attenuation = 0.0f;
+
+    light->id           = GL_LIGHT0;
+    light->display_list = 0;
+}
+
+void clDefaultMaterial(CLmaterial* material)
+{
+    clClearMaterial(material);
+
+    material->face = GL_FRONT;   /* the original's default is GL_FRONT (1028),
+                                  * NOT GL_FRONT_AND_BACK (1032) */
+
+    clDefaultColour(&material->ambient);
+    material->ambient.r = 0.2f;
+    material->ambient.g = 0.2f;
+    material->ambient.b = 0.2f;
+
+    clDefaultColour(&material->diffuse);
+    material->diffuse.r = 0.8f;
+    material->diffuse.g = 0.8f;
+    material->diffuse.b = 0.8f;
+
+    clDefaultColour(&material->specular);
+    material->specular.r = 0.0f;
+    material->specular.g = 0.0f;
+    material->specular.b = 0.0f;
+
+    clDefaultColour(&material->emission);
+    material->emission.r = 0.0f;
+    material->emission.g = 0.0f;
+    material->emission.b = 0.0f;
+
+    material->shininess   = 0.0f;
+    material->display_list = 0;
+}
+
+void clDefaultPrimitiveSet(CLprimitiveSet* ps)
+{
+    clClearPrimitiveSet(ps);
+
+    ps->mode        = GL_TRIANGLES;
+    ps->num_indices = 0;
+    ps->indices     = NULL;
+}
+
+void clDefaultMesh(CLmesh* mesh)
+{
+    clClearMesh(mesh);
+
+    mesh->context          = NULL;
+    mesh->colour           = NULL;
+    mesh->material_index   = 0xffffffff;
+    mesh->texture_index    = 0xffffffff;
+    mesh->texture_env_mode = GL_MODULATE;
+    mesh->num_vertices     = 0;
+    mesh->vertices         = NULL;
+    mesh->colours          = NULL;
+    mesh->normals          = NULL;
+    mesh->texcoords        = NULL;
+    mesh->edgeflags        = NULL;
+    mesh->num_primitivesets = 0;
+    mesh->primitivesets    = NULL;
+    mesh->display_list     = 0;
+}
+
+void clDefaultModel(CLmodel* model)
+{
+    clClearModel(model);
+
+    model->context    = NULL;
+    model->num_meshes = 0;
+    model->meshes     = NULL;
+}
+
+void clDefaultContext(CLcontext* context)
+{
+    clClearContext(context);
+
+    context->num_materials = 0; context->materials = NULL;
+    context->num_textures  = 0; context->textures  = NULL;
+    context->num_lights    = 0; context->lights    = NULL;
+    context->num_models    = 0; context->models    = NULL;
+}

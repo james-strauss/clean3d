@@ -1,0 +1,59 @@
+# Makefile for reconstruction tests.
+#   1. Oracle tests: 32-bit, linked against the ORIGINAL libraries in
+#      ~/working/zf_new — validate recovered layouts/ABI against the real thing.
+#   2. Header tests: compile-only layout assertions (test_header_sizes.c).
+#
+# (Before gcc-multilib/libc6-dev-i386 were installed, these needed a
+#  -nostdlib + crt32.S workaround; see git history / FINDINGS.md. Plain
+#  -m32 links work now.)
+
+ZFORIG   ?= $(HOME)/working/zf_new
+ORIGLIBS := $(ZFORIG)/libCL.so $(ZFORIG)/libCLU.so
+GL32     ?= /usr/lib/i386-linux-gnu/libGL.so.1
+OURLIBS  := ../lib/libCL.so ../lib/libCLU.so
+LD32     := -m32 -Wl,--allow-shlib-undefined -Wl,-z,lazy
+
+.PHONY: all test clean equiv equiv-check
+
+equiv: equiv_oracle equiv_new
+
+equiv_oracle: equiv_values.c
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
+
+equiv_new: equiv_values.c ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(GL32) -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+../lib/libCL.so:
+	$(MAKE) -C .. all
+
+equiv-check: equiv
+	./equiv_oracle > /tmp/equiv_oracle.out 2>/dev/null; rc1=$$?; \
+	./equiv_new      > /tmp/equiv_new.out    2>/dev/null; rc2=$$?; \
+	echo "oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_oracle.out /tmp/equiv_new.out && echo "EQUIV OK (stdout identical)"
+
+all: test_ref_math test_ref_layouts test_ref_defaults test_ref_containers header-sizes
+
+test_ref_math: test_ref_math.c
+	gcc $(LD32) $< $(ORIGLIBS) -o $@
+
+test_ref_layouts: test_ref_layouts.c
+	gcc $(LD32) $< $(ORIGLIBS) -o $@
+
+test_ref_defaults: test_ref_defaults.c
+	gcc $(LD32) -Wl,--export-dynamic $< $(ORIGLIBS) -o $@
+
+test_ref_containers: test_ref_containers.c
+	gcc $(LD32) -Wl,--export-dynamic $< $(ORIGLIBS) -o $@
+
+header-sizes:
+	gcc -m32 -Wall -I../include -c test_header_sizes.c -o /dev/null
+	@echo "header-sizes OK"
+
+test: all
+	./test_ref_math && echo "ORACLE MATH OK"
+	@echo "run ./test_ref_layouts, ./test_ref_defaults, ./test_ref_containers manually (diagnostic dumps)"
+
+clean:
+	rm -f test_ref_math test_ref_layouts test_ref_defaults test_ref_containers \
+	      equiv_oracle equiv_new

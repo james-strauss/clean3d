@@ -1,0 +1,364 @@
+/*
+ * cl.h - Clean3D core library (reconstructed)
+ *
+ * Recovered from: libCL.so (2007-03-28, 32-bit x86), call sites in
+ * zf_new/ and xg/, and runtime layout probes against the original
+ * binaries.  See docs/FINDINGS.md.
+ *
+ * NOTE: this is a reconstruction, not the original Clean3D header.
+ */
+#ifndef __CL_H
+#define __CL_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* GL types are used directly by the library interface. */
+#ifdef USE_SDL_OPENGL
+#include <SDL/SDL_opengl.h>
+#else
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
+#endif
+
+#include <stdio.h>
+
+/* ------------------------------------------------------------------ */
+/* Scalar-ish value types                                              */
+/* ------------------------------------------------------------------ */
+
+typedef struct CLvertex      CLvertex;
+typedef struct CLnormal      CLnormal;
+typedef struct CLtexcoord    CLtexcoord;
+typedef struct CLcolour      CLcolour;
+typedef struct CLmatrix      CLmatrix;
+typedef unsigned char        CLedgeflag;
+
+struct CLvertex        { float x, y, z; };
+struct CLnormal        { float i, j, k; };
+struct CLtexcoord      { float s, t; };
+struct CLcolour        { float r, g, b, a; };
+
+/* Memory order verified by probe: m00,m01,m02,m03, m10,m11,m12,m13, ...
+ * (clPrintMatrix walks columns, so this is row-m<row><col> storage.) */
+struct CLmatrix
+{
+    float m00, m01, m02, m03;
+    float m10, m11, m12, m13;
+    float m20, m21, m22, m23;
+    float m30, m31, m32, m33;
+};
+
+/* ------------------------------------------------------------------ */
+/* Resource types (layout verified by runtime probe, 28-mar-2007 ABI)  */
+/* ------------------------------------------------------------------ */
+
+typedef struct CLimage      CLimage;
+typedef struct CLlight      CLlight;
+typedef struct CLmaterial   CLmaterial;
+typedef struct CLtexture    CLtexture;
+typedef struct CLprimitiveSet CLprimitiveSet;
+typedef struct CLmesh       CLmesh;
+typedef struct CLmodel      CLmodel;
+typedef struct CLcontext    CLcontext;
+
+/* 20 bytes */
+struct CLimage
+{
+    GLuint width;
+    GLuint height;
+    GLenum format;
+    GLenum type;
+    void*  data;
+};
+
+/* 104 bytes - embedded by value in zf_new code, layout must match */
+struct CLlight
+{
+    GLuint    id;
+    CLcolour  ambient;
+    CLcolour  diffuse;
+    CLcolour  specular;
+    GLfloat   position[4];
+    CLnormal  spot_direction;
+    GLfloat   spot_exponent;
+    GLfloat   spot_cutoff;
+    GLfloat   constant_attenuation;
+    GLfloat   linear_attenuation;
+    GLfloat   quadratic_attenuation;
+    GLuint    display_list;
+};
+
+/* 76 bytes */
+struct CLmaterial
+{
+    GLuint   face;
+    CLcolour ambient;
+    CLcolour diffuse;
+    CLcolour specular;
+    CLcolour emission;
+    GLfloat  shininess;
+    GLuint   display_list;
+};
+
+/* 40 bytes */
+struct CLtexture
+{
+    CLimage image;
+    GLenum  min_filter;
+    GLenum  mag_filter;
+    GLenum  wrap_s;
+    GLenum  wrap_t;
+    GLuint  texture_object;
+};
+
+/* ------------------------------------------------------------------ */
+/* Container types: clients only use pointers, but layouts are also    */
+/* fully recovered (probe of clDefault*+clPrint*) and given below.     */
+/* ------------------------------------------------------------------ */
+
+struct CLprimitiveSet
+{
+    GLenum  mode;            /* default GL_TRIANGLES */
+    GLuint  num_indices;
+    GLuint* indices;
+};
+
+struct CLmesh
+{
+    CLcontext*      context;
+    CLcolour*       colour;              /* print name "colour"; TODO semantics */
+    GLuint          material_index;      /* default 0xffffffff (none) */
+    GLuint          texture_index;       /* default 0xffffffff (none) */
+    GLenum          texture_env_mode;    /* default GL_MODULATE */
+    GLuint          num_vertices;
+    CLvertex*       vertices;
+    CLcolour*       colours;
+    CLnormal*       normals;
+    CLtexcoord*     texcoords;
+    CLedgeflag*     edgeflags;
+    GLuint          num_primitivesets;
+    CLprimitiveSet** primitivesets;
+    GLuint          display_list;
+};
+
+struct CLmodel
+{
+    CLcontext* context;
+    GLuint     num_meshes;
+    CLmesh**   meshes;
+};
+
+struct CLcontext
+{
+    GLuint       num_materials;  CLmaterial** materials;
+    GLuint       num_textures;   CLtexture**  textures;
+    GLuint       num_lights;     CLlight**    lights;
+    GLuint       num_models;     CLmodel**    models;
+};
+
+/* ------------------------------------------------------------------ */
+/* Clear (resource types only; frees owned memory, does NOT re-default)
+ * NOTE: no clClear* exists for the scalar value types.                */
+/* ------------------------------------------------------------------ */
+void clClearImage      (CLimage* i);
+void clClearTexture    (CLtexture* t);
+void clClearLight      (CLlight* l);
+void clClearMaterial   (CLmaterial* m);
+void clClearPrimitiveSet(CLprimitiveSet* ps);
+void clClearMesh       (CLmesh* mesh);
+void clClearModel      (CLmodel* model);
+void clClearContext    (CLcontext* context);
+
+/* ------------------------------------------------------------------ */
+/* Copy (dst first, returns dst)                                       */
+/* ------------------------------------------------------------------ */
+CLcolour*       clCopyColour      (CLcolour* dst, const CLcolour* src);
+CLvertex*       clCopyVertex      (CLvertex* dst, const CLvertex* src);
+CLnormal*       clCopyNormal      (CLnormal* dst, const CLnormal* src);
+CLtexcoord*     clCopyTexCoord    (CLtexcoord* dst, const CLtexcoord* src);
+CLedgeflag*     clCopyEdgeFlag    (CLedgeflag* dst, const CLedgeflag* src);
+CLmatrix*       clCopyMatrix      (CLmatrix* dst, const CLmatrix* src);
+CLimage*        clCopyImage       (CLimage* dst, const CLimage* src);
+CLtexture*      clCopyTexture     (CLtexture* dst, const CLtexture* src);
+CLlight*        clCopyLight       (CLlight* dst, const CLlight* src);
+CLmaterial*     clCopyMaterial    (CLmaterial* dst, const CLmaterial* src);
+CLprimitiveSet* clCopyPrimitiveSet(CLprimitiveSet* dst, const CLprimitiveSet* src);
+CLmesh*         clCopyMesh        (CLmesh* dst, const CLmesh* src);
+CLmodel*        clCopyModel       (CLmodel* dst, const CLmodel* src);
+CLcontext*      clCopyContext     (CLcontext* dst, const CLcontext* src);
+
+/* ------------------------------------------------------------------ */
+/* Defaults (constructors writing into caller memory)                  */
+/* ------------------------------------------------------------------ */
+void clDefaultColour     (CLcolour* c);
+void clDefaultVertex     (CLvertex* v);
+void clDefaultNormal     (CLnormal* n);
+void clDefaultTexCoord   (CLtexcoord* t);
+void clDefaultEdgeFlag   (CLedgeflag* e);
+void clDefaultMatrix     (CLmatrix* m);
+void clDefaultImage      (CLimage* i);
+void clDefaultTexture    (CLtexture* t);
+void clDefaultLight      (CLlight* l);
+void clDefaultMaterial   (CLmaterial* m);
+void clDefaultPrimitiveSet(CLprimitiveSet* ps);
+void clDefaultMesh       (CLmesh* mesh);
+void clDefaultModel      (CLmodel* model);
+void clDefaultContext    (CLcontext* context);
+
+/* ------------------------------------------------------------------ */
+/* Delete (scalars: free(); resources: clClearX() then free())         */
+/* ------------------------------------------------------------------ */
+void clDeleteColour     (CLcolour* c);
+void clDeleteVertex     (CLvertex* v);
+void clDeleteNormal     (CLnormal* n);
+void clDeleteTexCoord   (CLtexcoord* t);
+void clDeleteEdgeFlag   (CLedgeflag* e);
+void clDeleteMatrix     (CLmatrix* m);
+void clDeleteImage      (CLimage* i);
+void clDeleteTexture    (CLtexture* t);
+void clDeleteLight      (CLlight* l);
+void clDeleteMaterial   (CLmaterial* m);
+void clDeletePrimitiveSet(CLprimitiveSet* ps);
+void clDeleteMesh       (CLmesh* mesh);
+void clDeleteModel      (CLmodel* model);
+void clDeleteContext    (CLcontext* context);
+
+/* ------------------------------------------------------------------ */
+/* New (allocate + default; the only malloc of the object)             */
+/* ------------------------------------------------------------------ */
+CLcolour*       clNewColour     (void);
+CLvertex*       clNewVertex     (void);
+CLnormal*       clNewNormal     (void);
+CLtexcoord*     clNewTexCoord   (void);
+CLedgeflag*     clNewEdgeFlag   (void);
+CLmatrix*       clNewMatrix     (void);
+CLimage*        clNewImage      (void);
+CLtexture*      clNewTexture    (void);
+CLlight*        clNewLight      (void);
+CLmaterial*     clNewMaterial   (void);
+CLprimitiveSet* clNewPrimitiveSet(void);
+CLmesh*         clNewMesh       (void);
+CLmodel*        clNewModel      (void);
+CLcontext*      clNewContext    (void);
+
+/* ------------------------------------------------------------------ */
+/* Init (safe constructor for zeroed plain structs; NOT for garbage    */
+/* memory: init neither frees nor allocates)                           */
+/* ------------------------------------------------------------------ */
+void clInitImage      (CLimage* i);
+void clInitTexture    (CLtexture* t);
+void clInitLight      (CLlight* l);
+void clInitMaterial   (CLmaterial* m);
+void clInitPrimitiveSet(CLprimitiveSet* ps);
+void clInitMesh       (CLmesh* mesh);
+void clInitModel      (CLmodel* model);
+void clInitContext    (CLcontext* context);
+
+/* ------------------------------------------------------------------ */
+/* Mesh / model / context manipulation                                 */
+/* ------------------------------------------------------------------ */
+int  clMeshOpaque (CLmesh* mesh);
+void clMeshTranslucent(CLmesh* mesh);
+int  clMeshAddVertex(CLmesh* mesh, const CLvertex* v);
+void clMeshRemoveVertex(CLmesh* mesh, unsigned int index);
+void clMeshAddPrimitiveSet(CLmesh* mesh, const CLprimitiveSet* ps);
+void clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index);
+void clModelAddMesh(CLmodel* model, CLmesh* mesh);
+void clContextAddMaterial(CLcontext* context, CLmaterial* material);
+void clContextAddTexture (CLcontext* context, CLtexture* texture);
+void clContextAddLight   (CLcontext* context, CLlight* light);
+void clContextAddModel   (CLcontext* context, CLmodel* model);
+
+/* ------------------------------------------------------------------ */
+/* Image queries                                                       */
+/* ------------------------------------------------------------------ */
+unsigned int clImageNumPixels   (const CLimage* image);
+unsigned int clImagePixelSize   (const CLimage* image);
+unsigned int clImageNumElements (const CLimage* image);
+unsigned int clImageElementSize (const CLimage* image);
+unsigned int clImageDataSize    (const CLimage* image);
+
+/* ------------------------------------------------------------------ */
+/* Print / read / write                                                */
+/* ------------------------------------------------------------------ */
+void clPrintColour     (const CLcolour* c);
+void clPrintVertex     (const CLvertex* v);
+void clPrintNormal     (const CLnormal* n);
+void clPrintTexCoord   (const CLtexcoord* t);
+void clPrintEdgeFlag   (const CLedgeflag* e);
+void clPrintMatrix     (const CLmatrix* m);
+void clPrintImage      (const CLimage* i);
+void clPrintTexture    (const CLtexture* t);
+void clPrintLight      (const CLlight* l);
+void clPrintMaterial   (const CLmaterial* m);
+void clPrintPrimitiveSet(const CLprimitiveSet* ps);
+void clPrintMesh       (const CLmesh* mesh);
+void clPrintModel      (const CLmodel* model);
+void clPrintModelSummary(const CLmodel* model);
+void clPrintContext    (const CLcontext* context);
+void clPrintContextSummary(const CLcontext* context);
+
+void clReadVertex      (CLvertex* v, FILE* fp);
+void clReadNormal      (CLnormal* n, FILE* fp);
+void clReadColour      (CLcolour* c, FILE* fp);
+void clReadTexCoord    (CLtexcoord* t, FILE* fp);
+void clReadEdgeFlag    (CLedgeflag* e, FILE* fp);
+void clReadMatrix      (CLmatrix* m, FILE* fp);
+void clReadImage       (CLimage* i, FILE* fp);
+void clReadTexture     (CLtexture* t, FILE* fp);
+void clReadLight       (CLlight* l, FILE* fp);
+void clReadMaterial    (CLmaterial* m, FILE* fp);
+void clReadPrimitiveSet(CLprimitiveSet* ps, FILE* fp);
+void clReadMesh        (CLmesh* mesh, FILE* fp);
+void clReadModel       (CLmodel* model, FILE* fp);
+void clReadContext     (CLcontext* context, FILE* fp);
+/* print helpers used by read code paths (see xg call sites) */
+void clPrintEnum       (unsigned int e);
+
+void clWriteVertex     (const CLvertex* v, FILE* fp);
+void clWriteNormal     (const CLnormal* n, FILE* fp);
+void clWriteColour     (const CLcolour* c, FILE* fp);
+void clWriteTexCoord   (const CLtexcoord* t, FILE* fp);
+void clWriteEdgeFlag   (const CLedgeflag* e, FILE* fp);
+void clWriteMatrix     (const CLmatrix* m, FILE* fp);
+void clWriteImage      (const CLimage* i, FILE* fp);
+void clWriteTexture    (const CLtexture* t, FILE* fp);
+void clWriteLight      (const CLlight* l, FILE* fp);
+void clWriteMaterial   (const CLmaterial* m, FILE* fp);
+void clWritePrimitiveSet(const CLprimitiveSet* ps, FILE* fp);
+void clWriteMesh       (const CLmesh* mesh, FILE* fp);
+void clWriteModel      (const CLmodel* model, FILE* fp);
+void clWriteContext    (const CLcontext* context, FILE* fp);
+
+/* ------------------------------------------------------------------ */
+/* OpenGL loading / rendering / state                                  */
+/* ------------------------------------------------------------------ */
+void clLoadTexture (CLtexture* texture);
+void clLoadMaterial(CLmaterial* material);
+void clLoadLight   (CLlight* light);
+
+void clDrawImage   (const CLimage* image);
+void clRenderMesh  (const CLmesh* mesh);
+void clRenderMeshVisible(const CLmesh* mesh, int mode);
+void clRenderModel (const CLmodel* model);
+void clUpdateContext(CLcontext* context);
+void clUpdateTexture(CLtexture* texture);
+void clUpdateLight  (CLlight* light);
+void clUpdateMaterial(CLmaterial* material);
+void clUpdateMesh   (CLmesh* mesh);
+void clUpdateModel  (CLmodel* model);
+
+void clEnable  (void);
+void clDisable (void);
+int  clIsEnabled(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __CL_H */
