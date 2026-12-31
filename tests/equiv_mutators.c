@@ -222,6 +222,178 @@ static void predicates(void)
     clClearMesh(&mesh);
 }
 
+static void copies(void)
+{
+    CLvertex v, w;
+    CLimage* im;
+    CLimage im2;
+    CLprimitiveSet* ps;
+    CLprimitiveSet ps2;
+    CLmesh* m;
+    CLmesh* mc;
+    CLmodel* mod;
+    CLmodel* modc;
+    CLlight* li;
+    CLlight li2;
+    CLmaterial* ma;
+    CLmaterial ma2;
+    CLtexture* tx;
+    CLtexture tx2;
+    CLcontext* ctxA;
+    CLcontext ctxB;
+    CLcontext* ctxC;
+
+    /* scalar copy NULL semantics (return value!) */
+    cluSetVertex(&v, 1.0f, 2.0f, 3.0f);
+    printf("copy ok: %d\n", clCopyVertex(&w, &v) == &w);
+    printf("null dst: %d\n", clCopyVertex(NULL, &v) == NULL);
+    printf("null src: %d\n", clCopyVertex(&w, NULL) == NULL);
+    clPrintVertex(&w);
+
+    /* image deep copy */
+    im = clNewImage();
+    im->width = 2; im->height = 2;
+    im->format = GL_RGBA; im->type = GL_UNSIGNED_BYTE;
+    im->data = malloc(clImageDataSize(im));
+    memset(im->data, 0xAB, clImageDataSize(im));
+    printf("imgsize: %u\n", clImageDataSize(im));
+    memset(&im2, 0, sizeof(im2));
+    clInitImage(&im2);
+    clCopyImage(&im2, im);
+    clPrintImage(&im2);
+    printf("imgdata: %02x %02x\n",
+           ((unsigned char*) im2.data)[0],
+           ((unsigned char*) im2.data)[clImageDataSize(im) - 1]);
+    free(im2.data); im2.data = NULL;
+    clDeleteImage(im);
+
+    /* primitiveset deep copy */
+    ps = clNewPrimitiveSet();
+    ps->mode = GL_TRIANGLES;
+    ps->num_indices = 3;
+    ps->indices = (unsigned int*) malloc(3 * sizeof(unsigned int));
+    ps->indices[0] = 7; ps->indices[1] = 8; ps->indices[2] = 9;
+    memset(&ps2, 0, sizeof(ps2));
+    clInitPrimitiveSet(&ps2);
+    clCopyPrimitiveSet(&ps2, ps);
+    clPrintPrimitiveSet(&ps2);
+    printf("ps arrays differ: %d\n", ps2.indices != ps->indices);
+    free(ps->indices);
+    ps->indices = NULL;   /* our copy owns its own array; avoid double free */
+    free(ps2.indices);
+    clDeletePrimitiveSet(ps);
+
+    /* mesh deep copy (display_list must reset to 0).
+     * NOTE: we deliberately pass edgeflag = NULL here. The original
+     * clCopyMesh memcpy's num_vertices * 16 bytes into its
+     * malloc(num_vertices) edgeflags buffer (faithfully reproduced in
+     * src/clcopy.c); exercising that path corrupts the heap in ways
+     * whose downstream malloc behaviour is not stably comparable. */
+    m = clNewMesh();
+    {
+        CLcolour c; CLnormal n; CLtexcoord t;
+        int i;
+        for (i = 0; i < 2; i++)
+        {
+            cluSetVertex(&v, (float) i, 0.0f, 0.0f);
+            cluSetColour(&c, 1.0f, 0.0f, 0.0f, 1.0f);
+            cluSetNormal(&n, 0.0f, 1.0f, 0.0f);
+            t.s = 0.25f; t.t = 0.75f;
+            clMeshAddVertex(m, &v, &c, &n, &t, NULL);
+        }
+    }
+    m->colour = (CLcolour*) malloc(sizeof(CLcolour));
+    cluSetColour(m->colour, 0.5f, 0.5f, 0.5f, 1.0f);
+    m->material_index = 7;
+    m->display_list = 999;
+    mc = clNewMesh();
+    clCopyMesh(mc, m);
+    clPrintMesh(mc);
+    printf("colour ptrs differ: %d\n", mc->colour != m->colour);
+    printf("delta mc-colour vs m-colour: %ld\n",
+           (long)((char*) mc->colour - (char*) m->colour));
+    printf("delta mc-colour vs mc-colours0: %ld\n",
+           (long)((char*) mc->colour - (char*) mc->colours));
+    printf("delta mc-colours vs m-colours: %ld\n",
+           (long)((char*) mc->colours - (char*) m->colours));
+    clDeleteMesh(mc);
+    clDeleteMesh(m);
+
+    /* model deep copy */
+    mod = clNewModel();
+    modc = clNewModel();
+    clModelAddMesh(mod, m ? clNewMesh() : NULL);
+    {
+        CLmesh* mm = clNewMesh();
+        cluSetVertex(&v, 4.0f, 5.0f, 6.0f);
+        clMeshAddVertex(mm, &v, NULL, NULL, NULL, NULL);
+        /* reuse: add a fresh mesh with content */
+        clModelAddMesh(mod, mm);
+    }
+    clCopyModel(modc, mod);
+    clPrintModelSummary(modc);
+    printf("modc num_meshes=%u differ=%d\n", modc->num_meshes,
+           modc->meshes != mod->meshes);
+    clDeleteModel(modc);
+    clDeleteModel(mod);
+
+    /* light/material copy: display_list must reset to 0.
+     * (clDefault* applied so the copy sources are FULLY defined -
+     * clNew* is zero-init but the heap chunk may carry unreferenced
+     * leftovers from libGL/Mesa allocations in full-run heap state) */
+    li = clNewLight();
+    clDefaultLight(li);
+    li->id = 3;
+    li->display_list = 123;
+    li->position[3] = 1.0f;
+    memset(&li2, 0, sizeof(li2));
+    clInitLight(&li2);
+    clCopyLight(&li2, li);
+    clPrintLight(&li2);
+    clDeleteLight(li);
+
+    ma = clNewMaterial();
+    clDefaultMaterial(ma);
+    ma->display_list = 55;
+    memset(&ma2, 0, sizeof(ma2));
+    clInitMaterial(&ma2);
+    clCopyMaterial(&ma2, ma);
+    clPrintMaterial(&ma2);
+    clDeleteMaterial(ma);
+
+    /* texture copy (with the original's shared-pointer handling; src->data
+     * is nulled after the copy since the inner clCopyImage frees it) */
+    tx = clNewTexture();
+    tx->image.width = 2; tx->image.height = 2;
+    tx->image.format = GL_RGBA; tx->image.type = GL_UNSIGNED_BYTE;
+    tx->image.data = malloc(16);
+    memset(tx->image.data, 0xCD, 16);
+    tx->texture_object = 42;
+    memset(&tx2, 0, sizeof(tx2));
+    clInitTexture(&tx2);
+    clCopyTexture(&tx2, tx);
+    printf("tx obj reset: %u\n", tx2.texture_object);
+    tx->image.data = NULL;   /* freed by the copy's inner clear (quirk) */
+    free(tx2.image.data); tx2.image.data = NULL;
+    clDeleteTexture(tx);
+
+    /* context copy: dst only CLEARED; new context returned */
+    ctxA = clNewContext();
+    clContextAddMaterial(ctxA, clNewMaterial());
+    clContextAddLight(ctxA, clNewLight());
+    memset(&ctxB, 0, sizeof(ctxB));
+    clInitContext(&ctxB);
+    clContextAddMaterial(&ctxB, clNewMaterial());   /* to be cleared away */
+    ctxC = clCopyContext(&ctxB, ctxA);
+    printf("ctxC != &ctxB: %d\n", ctxC != &ctxB);
+    printf("ctxB emptied: %u\n", ctxB.num_materials);
+    printf("ctxC counts: %u %u\n", ctxC->num_materials, ctxC->num_lights);
+    clPrintContextSummary(ctxC);
+    clDeleteContext(ctxC);
+    clDeleteContext(ctxA);
+    /* ctxB already cleared; nothing owned */
+}
+
 int main(int argc, char** argv)
 {
     /* section selector: any of states verts ps cont pred, default all */
@@ -244,6 +416,8 @@ int main(int argc, char** argv)
     { printf("== mesh ps ==\n");       mesh_primitivesets(); }
     if (want("cont"))
     { printf("== containers ==\n");    containers(); }
+    if (want("copies"))
+    { printf("== copies ==\n");        copies(); }
     if (want("pred"))
     { printf("== predicates ==\n");    predicates(); }
     printf("== done ==\n");

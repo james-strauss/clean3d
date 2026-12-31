@@ -199,3 +199,36 @@ diff with `%p` pointers masked; both batteries green as of this commit):
 - `clDelete*` frees the struct itself: never call on stack objects
   (use clClear*). This bit us once ("free(): invalid pointer" in BOTH
   oracle and reconstruction - identical wrong-use, identical crash).
+
+## Phase 2b findings (deep copies) — including a real 2007 bug
+
+- Whole clCopy* family: NULL in either argument -> NO writes, return
+  NULL (yes, NULL - also for the scalar copies; phase 1 had this
+  wrong and was corrected).
+- Compound copies call clClear*(dst) first, then deep-copy, return dst
+  (except clCopyContext: it only CLEARS dst, allocates a NEW context,
+  deep-copies src into it, and returns the new one).
+- Array copies allocate by COUNT regardless of the source pointer;
+  if the allocation succeeds but the source array is NULL, the fresh
+  buffer is LEAKED and the destination field is set to NULL.
+- display_list is reset to 0 by mesh/light/material copies;
+  texture_object reset to 0 by texture copy; clCopyTexture additionally
+  re-runs clCopyImage over the already word-copied embedded image -
+  freeing the aliased source buffer via the inner clClearImage and
+  then memcpy-ing from the freed pointer (2007 use-after-free, kept).
+- **REAL ORIGINAL BUG (proven, reproduced faithfully):** clCopyMesh
+  allocates edgeflags with malloc(num_vertices * sizeof(CLedgeflag))
+  but fills it with memcpy(dst, src, num_vertices * sizeof(CLcolour))
+  - a 16x heap overflow. The original aborts inside malloc
+  ("assertion failed: old_top...") when this is exercised; the
+  reconstruction reproduces the exact same overflow (see
+  src/clcopy.c). Client programs copying meshes with edgeflags on
+  2007-era glibc lived with silent heap corruption.
+- clInit* family is all-ZERO (probe-confirmed against originals,
+  closing a phase-1 TODO). Apparent "default values" observed in
+  oracle heap chunks were Mesa's own malloc'd gl_light default
+  structs being recycled by clNew* - cross-library heap roulette;
+  batteries must fully initialise copy sources via clDefault*.
+- clCopyModel deep-copies meshes (clNewMesh + clCopyMesh per item);
+  clCopyContext deep-copies materials/textures/lights/models the same
+  way.
