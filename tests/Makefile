@@ -15,7 +15,7 @@ LD32     := -m32 -Wl,--allow-shlib-undefined -Wl,-z,lazy
 
 .PHONY: all test clean equiv equiv-check
 
-equiv: equiv_oracle equiv_new equiv_m_oracle equiv_m_new
+equiv: equiv_oracle equiv_new equiv_m_oracle equiv_m_new equiv_gl_oracle equiv_gl_new
 
 equiv_oracle: equiv_values.c
 	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
@@ -28,6 +28,31 @@ equiv_m_oracle: equiv_mutators.c
 
 equiv_m_new: equiv_mutators.c ../lib/libCL.so ../lib/libCLU.so
 	gcc $(LD32) -I../include $< $(OURLIBS) $(GL32) -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+MOCKDIR := ../mock
+
+mock: $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1
+
+$(MOCKDIR)/libGL.so.1: mockgl.c
+	@mkdir -p $(MOCKDIR)
+	gcc -m32 -shared -fPIC -o $@ $< -Wl,-soname,libGL.so.1
+
+$(MOCKDIR)/libGLU.so.1: mockglu.c
+	@mkdir -p $(MOCKDIR)
+	gcc -m32 -shared -fPIC -o $@ $< -Wl,-soname,libGLU.so.1
+
+equiv_gl_oracle: equiv_gl.c mock
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -o $@
+
+equiv_gl_new: equiv_gl.c mock ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+equiv-gl: equiv_gl_oracle equiv_gl_new
+	./equiv_gl_oracle > /tmp/equiv_gl_oracle.out 2>/tmp/equiv_gl_oracle.err; rc1=$$?; \
+	./equiv_gl_new    > /tmp/equiv_gl_new.out    2>/tmp/equiv_gl_new.err;    rc2=$$?; \
+	echo "gl: oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_gl_oracle.out /tmp/equiv_gl_new.out && echo "EQUIV OK (gl)"; \
+	diff /tmp/equiv_gl_oracle.err /tmp/equiv_gl_new.err && echo "STDERR OK (gl)"
 
 ../lib/libCL.so:
 	$(MAKE) -C .. all
@@ -42,7 +67,8 @@ equiv-check: equiv
 	echo "mutators: oracle rc=$$rc3 new rc=$$rc4"; \
 	sed 's/0x[0-9a-f]*/0xPTR/g' /tmp/equiv_m_oracle.out > /tmp/equiv_m_oracle.mask; \
 	sed 's/0x[0-9a-f]*/0xPTR/g' /tmp/equiv_m_new.out    > /tmp/equiv_m_new.mask; \
-	diff /tmp/equiv_m_oracle.mask /tmp/equiv_m_new.mask && echo "EQUIV OK (mutators)"
+	diff /tmp/equiv_m_oracle.mask /tmp/equiv_m_new.mask && echo "EQUIV OK (mutators)"; \
+	$(MAKE) equiv-gl
 
 all: test_ref_math test_ref_layouts test_ref_defaults test_ref_containers header-sizes
 

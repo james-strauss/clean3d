@@ -8,6 +8,7 @@
  * light position default (0,0,1,0) [w=0], image default 2x2 RGBA bytes
  * with freshly malloc'd data.
  */
+#include <string.h>
 #include <stdlib.h>
 #include <GL/gl.h>
 #include <cl.h>
@@ -53,7 +54,19 @@ void clDefaultImage(CLimage* image)
     image->height = 2;
     image->format = GL_RGBA;
     image->type   = GL_UNSIGNED_BYTE;
-    image->data   = malloc(clImageDataSize(image));
+    image->data   = malloc(0x10);
+    if (image->data != NULL)
+    {
+        /* the original's 2x2 white/red/green/blue checker, verbatim */
+        static unsigned char const checker[16] =
+        {
+            0xff, 0xff, 0xff, 0xff,   /* white */
+            0xff, 0x00, 0x00, 0xff,   /* red   */
+            0x00, 0xff, 0x00, 0xff,   /* green */
+            0x00, 0x00, 0xff, 0xff    /* blue  */
+        };
+        memcpy(image->data, checker, 16);
+    }
 }
 
 void clDefaultTexture(CLtexture* texture)

@@ -346,7 +346,7 @@ int  clReadMesh        (CLmesh* mesh, FILE* fp);
 int  clReadModel       (CLmodel* model, FILE* fp);
 int  clReadContext     (CLcontext* context, FILE* fp);
 /* print helpers used by read code paths (see xg call sites) */
-void clPrintEnum       (unsigned int e);
+int  clPrintEnum       (const void* value);
 
 int  clWriteVertex     (const CLvertex* v, FILE* fp);
 int  clWriteNormal     (const CLnormal* n, FILE* fp);
@@ -372,7 +372,7 @@ void clLoadLight   (CLlight* light);
 
 void clDrawImage   (const CLimage* image);
 void clRenderMesh  (const CLmesh* mesh);
-void clRenderMeshVisible(const CLmesh* mesh, int mode);
+void clRenderMeshVisible(const CLmesh* mesh, const GLboolean* const* visible);
 void clRenderModel (const CLmodel* model);
 void clUpdateContext(CLcontext* context);
 void clUpdateTexture(CLtexture* texture);

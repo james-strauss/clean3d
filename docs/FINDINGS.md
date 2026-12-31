@@ -285,3 +285,57 @@ position(0,0,1,0), spot_dir(0,0,-1), exponent 0, cutoff 180,
 attenuation (1,0,0), display_list 0}.
 
 Battery status: values OK; mutators OK (states verts ps cont pred copies io).
+
+## Phase 3: GL-bound libCL complete (mock-GL trace equivalence) ✅
+
+All 14 remaining libCL functions implemented; libCL now exports every
+symbol of the original (only _init/_fini stubs excluded).
+
+Verification: tests/mockgl.c + tests/mockglu.c build a recording mock
+libGL.so.1/libGLU.so.1 (deterministic FNV hashes of buffer contents,
+counter-based glGen* ids). The same battery (tests/equiv_gl.c) is linked
+against original vs reconstructed libCL; GL call traces diff CLEAN
+(incl. stderr), rc 0/0. make -C tests equiv-gl.
+
+Semantics + quirks transcribed from disassembly:
+* clUpdateLight/Material: display-list compile (GL_COMPILE) when feature
+  on (lazy glGenLists); when off glDeleteLists(dl,1) UNCONDITIONALLY
+  (even dl==0) then clear.
+* clLoadLight: glCallList if dl else direct glLightfv x10.
+* clLoadMaterial/glMaterialfv x4 + glMaterialf(SHININESS), face field as
+  target; clUpdateMaterial compiles the same 5 calls.
+* clUpdateTexture: genTextures lazily, bind, push CLIENT_PIXEL_STORE,
+  glPixelStorei(0xcf5,1)  <-- original uses 0xcf5, NOT
+  GL_UNPACK_ROW_LENGTH (0xcf2) - reproduced literally;
+  4x texparam; upload: (min_filter - GL_NEAREST) <= 1 unsigned ->
+  glTexImage2D(target,0,GL_RGBA hardwired,w,h,0,format,type,data),
+  else gluBuild2DMipmaps(...); pop. Feature off:
+  glDeleteTextures(1,&obj); obj=0.
+* clLoadTexture: obj!=0 -> glBindTexture(obj); else bind 0 + upload
+  (object stays 0).
+* clDrawImage: glDrawPixels(w,h,format,type,data).
+* clRawSetupMesh: per feature bit AND array non-NULL:
+  0x80->GL_VERTEX_ARRAY glVertexPointer(3,FLOAT,0);
+  0x200->COLOR(4); 0x100->NORMAL; 0x400->TEXCOORD(2);
+  0x800->EDGE_FLAG; else glDisableClientState.
+* clRawRenderMesh: glPushAttrib(GL_CURRENT_BIT); colour->glColor4fv;
+  material/texture via context arrays (index!=-1, no bounds check);
+  glTexEnvf(2200,2300,(float)texture_env_mode); glDrawElements per ps;
+  glPopAttrib.
+* clRenderMesh: dl ? glCallList : pushClientAttrib(2)+setup+render+pop.
+* clRenderMeshVisible(mesh, visible): same state upload, then per ps
+  visibility grouping with jump-table groups: LINES=2, TRIANGLES=3,
+  QUADS=4, POINTS/LINE_LOOP/LINE_STRIP/T_STRIP/T_FAN/QUAD_STRIP=1,
+  mode>8 = whole draw if visible[i][J] where J is the LEFTOVER group
+  counter from the previous ps's loop (faithful uninitialised-carry
+  quirk - confirmed by trace diff!). Group j drawn iff visible[i][j].
+* clUpdateMesh: feature 0x1000; pushClientAttrib(2)+setup OUTSIDE the
+  list compile (pointers baked into the list), glEndList, pop.
+  Off: glDeleteLists unconditional + clear.
+* clUpdateModel/clRenderModel: per mesh; clUpdateContext: materials,
+  textures, lights, models in that order (count-gated).
+* clPrintEnum(value): prints the BYTE at the address four times
+  (labelled 0..3, LSB-first binary, tab separated) - the original never
+  indexes past byte 0; returns 1.
+* clDefaultImage: 2x2 RGBA white/red/green/blue checker (was missing
+  the pixel data entirely - fixed, hash-verified).
