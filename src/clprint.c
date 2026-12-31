@@ -1,242 +1,423 @@
 /*
  * clprint.c - diagnostics printing (reconstructed)
  *
- * All format strings recovered byte-exactly from the original .rodata.
- * Container (mesh/model/context) printing of NON-empty arrays is not yet
- * recovered (loop item formats unknown); those paths are marked TODO and
- * must not be exercised by the equivalence battery yet.
+ * All format strings and loop structures recovered byte-exactly from
+ * the original .rodata and print-function disassembly, including:
+ *  - print functions return int (1 success, 0 if a printf returned <0);
+ *  - list items joined by ", " printed BEFORE each item after the
+ *    first (the original prints header, item0, then (", ", item)*);
+ *  - clPrintModel omits the closing brace;
+ *  - array emptiness keyed on NULL pointers (colours/normals/texcoords/
+ *    edgeflags) but num_vertices for the vertex array;
+ *  - array item counts follow num_vertices / num_primitivesets.
  */
 #include <stdio.h>
 #include <GL/gl.h>
 #include <cl.h>
 
-void clPrintColour(const CLcolour* c)
+int clPrintColour(const CLcolour* c)
 {
-    printf("CLcolour{r = %f, g = %f, b = %f, a = %f}\n", c->r, c->g, c->b, c->a);
+    return printf("CLcolour{r = %f, g = %f, b = %f, a = %f}\n", c->r, c->g, c->b, c->a) >= 0;
 }
 
-void clPrintVertex(const CLvertex* v)
+int clPrintVertex(const CLvertex* v)
 {
-    printf("CLvertex{x = %f, y = %f, z = %f}\n", v->x, v->y, v->z);
+    return printf("CLvertex{x = %f, y = %f, z = %f}\n", v->x, v->y, v->z) >= 0;
 }
 
-void clPrintNormal(const CLnormal* n)
+int clPrintNormal(const CLnormal* n)
 {
-    printf("CLnormal{i = %f, j = %f, k = %f}\n", n->i, n->j, n->k);
+    return printf("CLnormal{i = %f, j = %f, k = %f}\n", n->i, n->j, n->k) >= 0;
 }
 
-void clPrintTexCoord(const CLtexcoord* t)
+int clPrintTexCoord(const CLtexcoord* t)
 {
-    printf("CLtexcoord{s = %f, t = %f}\n", t->s, t->t);
+    return printf("CLtexcoord{s = %f, t = %f}\n", t->s, t->t) >= 0;
 }
 
-void clPrintEdgeFlag(const CLedgeflag* e)
+int clPrintEdgeFlag(const CLedgeflag* e)
 {
-    printf("CLedgeflag{%u}\n", (unsigned int) *e);
+    return printf("CLedgeflag{%u}\n", (unsigned int) *e) >= 0;
 }
 
-void clPrintMatrix(const CLmatrix* m)
+int clPrintMatrix(const CLmatrix* m)
 {
-    printf("CLmatrix{m00 = %f, m10 = %f, m20 = %f, m30 = %f,\n",
-           m->m00, m->m10, m->m20, m->m30);
-    printf("         m01 = %f, m11 = %f, m21 = %f, m31 = %f,\n",
-           m->m01, m->m11, m->m21, m->m31);
-    printf("         m02 = %f, m12 = %f, m22 = %f, m32 = %f,\n",
-           m->m02, m->m12, m->m22, m->m32);
-    printf("         m03 = %f, m13 = %f, m23 = %f, m33 = %f}\n",
-           m->m03, m->m13, m->m23, m->m33);
+    if (printf("CLmatrix{m00 = %f, m10 = %f, m20 = %f, m30 = %f,\n",
+               m->m00, m->m10, m->m20, m->m30) < 0) return 0;
+    if (printf("         m01 = %f, m11 = %f, m21 = %f, m31 = %f,\n",
+               m->m01, m->m11, m->m21, m->m31) < 0) return 0;
+    if (printf("         m02 = %f, m12 = %f, m22 = %f, m32 = %f,\n",
+               m->m02, m->m12, m->m22, m->m32) < 0) return 0;
+    return printf("         m03 = %f, m13 = %f, m23 = %f, m33 = %f}\n",
+                  m->m03, m->m13, m->m23, m->m33) >= 0;
 }
 
-void clPrintImage(const CLimage* image)
+int clPrintImage(const CLimage* image)
 {
-    printf("CLimage\n{\n");
-    printf("width = %u\n", image->width);
-    printf("height = %u,\n", image->height);
-    printf("format = 0x%x,\n", image->format);
-    printf("type = 0x%x,\n", image->type);
-    printf("data = (not listed)\n}\n");
+    if (printf("CLimage\n{\n") < 0) return 0;
+    if (printf("width = %u\n", image->width) < 0) return 0;
+    if (printf("height = %u,\n", image->height) < 0) return 0;
+    if (printf("format = 0x%x,\n", image->format) < 0) return 0;
+    if (printf("type = 0x%x,\n", image->type) < 0) return 0;
+    return printf("data = (not listed)\n}\n") >= 0;
 }
 
-void clPrintTexture(const CLtexture* texture)
+int clPrintTexture(const CLtexture* texture)
 {
-    printf("CLtexture{\n");
-    printf("image = ");
+    if (printf("CLtexture{\n") < 0) return 0;
+    if (printf("image = ") < 0) return 0;
     clPrintImage(&texture->image);
-    printf("min_filter = 0x%x\n", texture->min_filter);
-    printf("mag_filter = 0x%x\n", texture->mag_filter);
-    printf("wrap_s = 0x%x\n", texture->wrap_s);
-    printf("wrap_t = 0x%x\n", texture->wrap_t);
-    printf("texture_object = %u\n}\n", texture->texture_object);
+    if (printf("min_filter = 0x%x\n", texture->min_filter) < 0) return 0;
+    if (printf("mag_filter = 0x%x\n", texture->mag_filter) < 0) return 0;
+    if (printf("wrap_s = 0x%x\n", texture->wrap_s) < 0) return 0;
+    if (printf("wrap_t = 0x%x\n", texture->wrap_t) < 0) return 0;
+    return printf("texture_object = %u\n}\n", texture->texture_object) >= 0;
 }
 
-void clPrintLight(const CLlight* light)
+int clPrintLight(const CLlight* light)
 {
-    printf("CLlight{\n");
-    printf("id = %u\n", light->id);
-    printf("ambient = ");
+    if (printf("CLlight{\n") < 0) return 0;
+    if (printf("id = %u\n", light->id) < 0) return 0;
+    if (printf("ambient = ") < 0) return 0;
     clPrintColour(&light->ambient);
-    printf("diffuse = ");
+    if (printf("diffuse = ") < 0) return 0;
     clPrintColour(&light->diffuse);
-    printf("specular = ");
+    if (printf("specular = ") < 0) return 0;
     clPrintColour(&light->specular);
-    printf("position = [%f %f %f %f]\n",
-           light->position[0], light->position[1],
-           light->position[2], light->position[3]);
-    printf("spot_direction = ");
+    if (printf("position = [%f %f %f %f]\n",
+               light->position[0], light->position[1],
+               light->position[2], light->position[3]) < 0) return 0;
+    if (printf("spot_direction = ") < 0) return 0;
     clPrintNormal(&light->spot_direction);
-    printf("spot_exponent = %f\n", light->spot_exponent);
-    printf("spot_cutoff = %f\n", light->spot_cutoff);
-    printf("constant_attenuation = %f\n", light->constant_attenuation);
-    printf("linear_attenuation = %f\n", light->linear_attenuation);
-    printf("quadratic_attenuation = %f\n", light->quadratic_attenuation);
-    printf("display_list = %u\n}\n", light->display_list);
+    if (printf("spot_exponent = %f\n", light->spot_exponent) < 0) return 0;
+    if (printf("spot_cutoff = %f\n", light->spot_cutoff) < 0) return 0;
+    if (printf("constant_attenuation = %f\n", light->constant_attenuation) < 0) return 0;
+    if (printf("linear_attenuation = %f\n", light->linear_attenuation) < 0) return 0;
+    if (printf("quadratic_attenuation = %f\n", light->quadratic_attenuation) < 0) return 0;
+    return printf("display_list = %u\n}\n", light->display_list) >= 0;
 }
 
-void clPrintMaterial(const CLmaterial* material)
+int clPrintMaterial(const CLmaterial* material)
 {
-    printf("CLmaterial{\n");
-    printf("face = %u\n", material->face);
-    printf("ambient = ");
+    if (printf("CLmaterial{\n") < 0) return 0;
+    if (printf("face = %u\n", material->face) < 0) return 0;
+    if (printf("ambient = ") < 0) return 0;
     clPrintColour(&material->ambient);
-    printf("diffuse = ");
+    if (printf("diffuse = ") < 0) return 0;
     clPrintColour(&material->diffuse);
-    printf("specular = ");
+    if (printf("specular = ") < 0) return 0;
     clPrintColour(&material->specular);
-    printf("emission = ");
+    if (printf("emission = ") < 0) return 0;
     clPrintColour(&material->emission);
-    printf("shininess = %f\n", material->shininess);
-    printf("display_list = %u\n}\n", material->display_list);
+    if (printf("shininess = %f\n", material->shininess) < 0) return 0;
+    return printf("display_list = %u\n}\n", material->display_list) >= 0;
 }
 
-void clPrintPrimitiveSet(const CLprimitiveSet* ps)
+int clPrintPrimitiveSet(const CLprimitiveSet* ps)
 {
-    GLuint i;
+    unsigned int i;
+    unsigned int n = ps->num_indices;
 
-    printf("CLprimitiveset{\n");
-    printf("mode = %u\n", ps->mode);
-    printf("num_indices = %u\n", ps->num_indices);
+    if (printf("CLprimitiveset{\n") < 0) return 0;
+    if (printf("mode = %u\n", ps->mode) < 0) return 0;
+    if (printf("num_indices = %u\n", n) < 0) return 0;
 
-    if (ps->num_indices == 0)
+    if (n == 0)
     {
-        printf("indices = [(empty)]\n");
+        if (printf("indices = [(empty)]\n") < 0) return 0;
     }
     else
     {
-        /* TODO: item separator format recovered as "indices = [%u, "
-         * then continuing items; exact continuation string unverified */
-        printf("indices = [%u, ", ps->indices[0]);
-        for (i = 1; i < ps->num_indices; i++)
+        if (printf("indices = [%u, ", ps->indices[0]) < 0) return 0;
+        for (i = 1; i + 1 < n; i++)
         {
-            printf("%u, ", ps->indices[i]);
+            if (printf("%u, ", ps->indices[i]) < 0) return 0;
         }
-        printf("]\n");
+        if (printf("%u]\n", ps->indices[n - 1]) < 0) return 0;
     }
+    return 1;
 }
 
-void clPrintMesh(const CLmesh* mesh)
+/* list header + "[\n ", items joined by ", ", then "]\n" */
+#define PRINT_LIST(header_str, count, base, printer)                    \
+    do {                                                                \
+        unsigned int i_;                                                \
+        if (printf(header_str) < 0) return 0;                           \
+        if (printf("\n[\n ") < 0) return 0;                             \
+        printer(&(base)[0]);                                            \
+        for (i_ = 1; i_ < (count); i_++)                                \
+        {                                                               \
+            if (printf(", ") < 0) return 0;                             \
+            printer(&(base)[i_]);                                       \
+        }                                                               \
+        if (printf("]\n") < 0) return 0;                                \
+    } while (0)
+
+int clPrintMesh(const CLmesh* mesh)
 {
-    printf("CLmesh{\n");
-    printf("context = %p\n", (void*) mesh->context);
+    if (printf("CLmesh{\n") < 0) return 0;
+    if (printf("context = %p\n", (void*) mesh->context) < 0) return 0;
 
     if (mesh->colour == NULL)
     {
-        printf("colour = [(empty)]\n");
+        if (printf("colour = [(empty)]\n") < 0) return 0;
     }
     else
     {
-        printf("colour = ");
+        if (printf("colour = ") < 0) return 0;
         clPrintColour(mesh->colour);
     }
 
-    printf("material_index = %u\n", mesh->material_index);
-    printf("texture_index = %u\n", mesh->texture_index);
-    printf("texture_env_mode = %u\n", mesh->texture_env_mode);
-    printf("num_vertices = %u\n", mesh->num_vertices);
+    if (printf("material_index = %u\n", mesh->material_index) < 0) return 0;
+    if (printf("texture_index = %u\n", mesh->texture_index) < 0) return 0;
+    if (printf("texture_env_mode = %u\n", mesh->texture_env_mode) < 0) return 0;
+    if (printf("num_vertices = %u\n", mesh->num_vertices) < 0) return 0;
 
     if (mesh->num_vertices == 0)
     {
-        printf("vertices = [(empty)]\n");
+        if (printf("vertices = [(empty)]\n") < 0) return 0;
     }
     else
     {
-        GLuint i;
-        printf("vertices =\n[\n ");
-        /* TODO: per-item format not yet recovered from original */
-        for (i = 0; i < mesh->num_vertices; i++)
+        unsigned int i;
+        if (printf("vertices =\n[\n ") < 0) return 0;
+        clPrintVertex(&mesh->vertices[0]);
+        for (i = 1; i < mesh->num_vertices; i++)
         {
+            if (printf(", ") < 0) return 0;
             clPrintVertex(&mesh->vertices[i]);
         }
-        printf("]\n");
+        if (printf("]\n") < 0) return 0;
     }
 
-    if (mesh->num_vertices == 0)
+    if (mesh->colours == NULL)
     {
-        printf("colours = [(empty)]\n");
-        printf("normals = [(empty)]\n");
-        printf("texcoords = [(empty)]\n");
-        printf("edgeflags = [(empty)]\n");
+        if (printf("colours = [(empty)]\n") < 0) return 0;
     }
     else
     {
-        /* TODO: non-empty per-array formats not yet recovered */
-        printf("colours = \n");
-        printf("normals = \n");
-        printf("texcoords = \n");
-        printf("edgeflags = \n");
+        PRINT_LIST("colours = ", mesh->num_vertices, mesh->colours, clPrintColour);
     }
 
-    printf("num_primitivesets = %u\n", mesh->num_primitivesets);
+    if (mesh->normals == NULL)
+    {
+        if (printf("normals = [(empty)]\n") < 0) return 0;
+    }
+    else
+    {
+        PRINT_LIST("normals = ", mesh->num_vertices, mesh->normals, clPrintNormal);
+    }
+
+    if (mesh->texcoords == NULL)
+    {
+        if (printf("texcoords = [(empty)]\n") < 0) return 0;
+    }
+    else
+    {
+        PRINT_LIST("texcoords = ", mesh->num_vertices, mesh->texcoords, clPrintTexCoord);
+    }
+
+    if (mesh->edgeflags == NULL)
+    {
+        if (printf("edgeflags = [(empty)]\n") < 0) return 0;
+    }
+    else
+    {
+        PRINT_LIST("edgeflags = ", mesh->num_vertices, mesh->edgeflags, clPrintEdgeFlag);
+    }
+
+    if (printf("num_primitivesets = %u\n", mesh->num_primitivesets) < 0) return 0;
     if (mesh->num_primitivesets == 0)
     {
-        printf("primitivesets = [(empty)]\n");
+        if (printf("primitivesets = [(empty)]\n") < 0) return 0;
     }
     else
     {
-        GLuint i;
-        printf("primitivesets =\n[\n ");
-        /* TODO: per-item format not yet recovered */
-        for (i = 0; i < mesh->num_primitivesets; i++)
+        unsigned int i;
+        if (printf("primitivesets =\n[\n ") < 0) return 0;
+        clPrintPrimitiveSet(mesh->primitivesets[0]);
+        for (i = 1; i < mesh->num_primitivesets; i++)
         {
+            if (printf(", ") < 0) return 0;
             clPrintPrimitiveSet(mesh->primitivesets[i]);
         }
-        printf("]\n");
+        if (printf("]\n") < 0) return 0;
     }
-    printf("display_list = %u\n}\n", mesh->display_list);
+
+    return printf("display_list = %u\n}\n", mesh->display_list) >= 0;
 }
 
-void clPrintModel(const CLmodel* model)
+int clPrintModel(const CLmodel* model)
 {
-    printf("CLmodel{\n");
-    printf("context = %p\n", (void*) model->context);
-    printf("num_meshes = %u\n", model->num_meshes);
+    if (printf("CLmodel{\n") < 0) return 0;
+    if (printf("context = %p\n", (void*) model->context) < 0) return 0;
+    if (printf("num_meshes = %u\n", model->num_meshes) < 0) return 0;
     if (model->num_meshes == 0)
     {
-        printf("meshes = [(empty)]\n");
+        /* original quirk: no closing brace on the empty path */
+        if (printf("meshes = [(empty)]\n") < 0) return 0;
     }
     else
     {
-        GLuint i;
-        printf("meshes = \n[\n ");
-        /* TODO: per-item format not yet recovered */
-        for (i = 0; i < model->num_meshes; i++)
+        unsigned int i;
+        if (printf("meshes = \n[\n ") < 0) return 0;
+        clPrintMesh(model->meshes[0]);
+        for (i = 1; i < model->num_meshes; i++)
         {
+            if (printf(", ") < 0) return 0;
             clPrintMesh(model->meshes[i]);
         }
-        printf("]\n");
+        if (printf("]\n") < 0) return 0;
+        if (printf("}\n") < 0) return 0;
     }
-    /* no closing brace: the original clPrintModel omits it */
+    return 1;
 }
 
-void clPrintContext(const CLcontext* context)
+int clPrintContext(const CLcontext* context)
 {
-    printf("CLcontext{\n");
-    printf("num_materials = %u\n", context->num_materials);
-    printf("materials = [(empty)]\n");   /* TODO non-empty */
-    printf("num_textures = %u\n", context->num_textures);
-    printf("textures = [(empty)]\n");    /* TODO non-empty */
-    printf("num_lights = %u\n", context->num_lights);
-    printf("lights = [(empty)]\n");      /* TODO non-empty */
-    printf("num_models = %u\n", context->num_models);
-    printf("models = [(empty)]\n");      /* TODO non-empty */
-    printf("}\n");
+    if (printf("CLcontext{\n") < 0) return 0;
+
+    if (printf("num_materials = %u\n", context->num_materials) < 0) return 0;
+    if (context->num_materials == 0)
+    {
+        if (printf("materials = [(empty)]\n") < 0) return 0;
+    }
+    else
+    {
+        unsigned int i;
+        if (printf("materials =\n[\n ") < 0) return 0;
+        clPrintMaterial(context->materials[0]);
+        for (i = 1; i < context->num_materials; i++)
+        {
+            if (printf(", ") < 0) return 0;
+            clPrintMaterial(context->materials[i]);
+        }
+        if (printf("]\n") < 0) return 0;
+    }
+
+    if (printf("num_textures = %u\n", context->num_textures) < 0) return 0;
+    if (context->num_textures == 0)
+    {
+        if (printf("textures = [(empty)]\n") < 0) return 0;
+    }
+    else
+    {
+        unsigned int i;
+        if (printf("textures =\n[\n ") < 0) return 0;
+        clPrintTexture(context->textures[0]);
+        for (i = 1; i < context->num_textures; i++)
+        {
+            if (printf(", ") < 0) return 0;
+            clPrintTexture(context->textures[i]);
+        }
+        if (printf("]\n") < 0) return 0;
+    }
+
+    if (printf("num_lights = %u\n", context->num_lights) < 0) return 0;
+    if (context->num_lights == 0)
+    {
+        if (printf("lights = [(empty)]\n") < 0) return 0;
+    }
+    else
+    {
+        unsigned int i;
+        if (printf("lights =\n[\n ") < 0) return 0;
+        clPrintLight(context->lights[0]);
+        for (i = 1; i < context->num_lights; i++)
+        {
+            if (printf(", ") < 0) return 0;
+            clPrintLight(context->lights[i]);
+        }
+        if (printf("]\n") < 0) return 0;
+    }
+
+    if (printf("num_models = %u\n", context->num_models) < 0) return 0;
+    if (context->num_models == 0)
+    {
+        if (printf("models = [(empty)]\n}\n") < 0) return 0;
+    }
+    else
+    {
+        unsigned int i;
+        if (printf("models =\n[\n ") < 0) return 0;
+        clPrintModel(context->models[0]);
+        for (i = 1; i < context->num_models; i++)
+        {
+            if (printf(", ") < 0) return 0;
+            clPrintModel(context->models[i]);
+        }
+        if (printf("]\n") < 0) return 0;
+        if (printf("}\n") < 0) return 0;
+    }
+    return 1;
+}
+
+int clPrintContextSummary(const CLcontext* context)
+{
+    unsigned int i;
+
+    /* original quirk: only materials are summarised */
+    if (printf("context has %u materials\n", context->num_materials) < 0) return 0;
+    for (i = 0; i < context->num_materials; i++)
+    {
+        if (printf(" - material %u : %p\n", i, (void*) context->materials[i]) < 0) return 0;
+    }
+    return 1;
+}
+
+static int iszero_f(float f) { return f == 0.0f; }
+
+int clPrintModelSummary(const CLmodel* model)
+{
+    unsigned int i;
+
+    if (printf("Model Summary\n") < 0) return 0;
+    if (printf("context = %p\n", (void*) model->context) < 0) return 0;
+    if (printf("num_meshes = %u\n", model->num_meshes) < 0) return 0;
+
+    for (i = 0; i < model->num_meshes; i++)
+    {
+        CLmesh* mesh = model->meshes[i];
+        unsigned int n = mesh->num_vertices;
+        unsigned int j;
+        unsigned int zero_verts = 0;
+        unsigned int present_cols = (mesh->colours != NULL) ? n : 0;
+        unsigned int zero_cols = 0;
+        unsigned int present_norms = (mesh->normals != NULL) ? n : 0;
+        unsigned int present_texs = (mesh->texcoords != NULL) ? n : 0;
+        unsigned int zero_texs = 0;
+
+        for (j = 0; j < n; j++)
+        {
+            if (iszero_f(mesh->vertices[j].x) && iszero_f(mesh->vertices[j].y) &&
+                iszero_f(mesh->vertices[j].z))
+            {
+                zero_verts++;
+            }
+        }
+        for (j = 0; j < present_cols; j++)
+        {
+            if (iszero_f(mesh->colours[j].r) && iszero_f(mesh->colours[j].g) &&
+                iszero_f(mesh->colours[j].b) && iszero_f(mesh->colours[j].a))
+            {
+                zero_cols++;
+            }
+        }
+        for (j = 0; j < present_texs; j++)
+        {
+            if (iszero_f(mesh->texcoords[j].s) && iszero_f(mesh->texcoords[j].t))
+            {
+                zero_texs++;
+            }
+        }
+        /* original quirk: the normals "zero" count is never computed; the
+         * present count is printed in its place (faithful reproduction) */
+        if (printf("mesh %u has %u verts (%u zero)\t%u colours(%u zero)\t%u normals (%u zero)\t%u texcoords (%u zero), tex_index %u\n",
+                   i, n, zero_verts,
+                   present_cols, zero_cols,
+                   present_norms, present_norms,
+                   present_texs, zero_texs,
+                   mesh->texture_index) < 0) return 0;
+    }
+    return 1;
 }

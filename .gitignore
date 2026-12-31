@@ -1,7 +1,14 @@
 lib/
 *.o
+
+# test binaries (sources remain tracked)
 tests/equiv_oracle
 tests/equiv_new
-tests/test_ref_*
-tests/probe_*
-!tests/*.c
+tests/equiv_m_oracle
+tests/equiv_m_new
+tests/test_ref_math
+tests/test_ref_layouts
+tests/test_ref_defaults
+tests/test_ref_containers
+tests/probe_values
+tests/probe_inits

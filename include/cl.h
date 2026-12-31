@@ -262,17 +262,42 @@ void clInitContext    (CLcontext* context);
 /* ------------------------------------------------------------------ */
 /* Mesh / model / context manipulation                                 */
 /* ------------------------------------------------------------------ */
-int  clMeshOpaque (CLmesh* mesh);
-void clMeshTranslucent(CLmesh* mesh);
-int  clMeshAddVertex(CLmesh* mesh, const CLvertex* v);
-void clMeshRemoveVertex(CLmesh* mesh, unsigned int index);
-void clMeshAddPrimitiveSet(CLmesh* mesh, const CLprimitiveSet* ps);
-void clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index);
-void clModelAddMesh(CLmodel* model, CLmesh* mesh);
-void clContextAddMaterial(CLcontext* context, CLmaterial* material);
-void clContextAddTexture (CLcontext* context, CLtexture* texture);
-void clContextAddLight   (CLcontext* context, CLlight* light);
-void clContextAddModel   (CLcontext* context, CLmodel* model);
+
+/* Feature bits used with clEnable/clDisable/clIsEnabled.  VALUES are
+ * proven from the original disassembly; NAMES are best-effort until
+ * xg/zf compile against them (xg names CL_MESH_DISPLAY_LIST CL_COLOURS;
+ * zf names CL_MATERIAL CL_VERBOSE).  See docs/FINDINGS.md. */
+#define CL_LIGHT_UPDATE      0x0001  /* clUpdateLight display lists   */
+#define CL_MATERIAL          0x0002  /* clUpdateMaterial display list */
+#define CL_TEXTURE           0x0004  /* clUpdateTexture display list  */
+#define CL_COLOURS           0x0008  /* mesh->colour glColor4fv       */
+#define CL_MATERIAL_INDEX    0x0010  /* mesh->material_index load     */
+#define CL_TEXTURE_INDEX     0x0020  /* mesh->texture_index load      */
+#define CL_TEXTURE_ENV       0x0040  /* glTexEnvf env mode per mesh   */
+#define CL_VERTEX_ARRAY      0x0080  /* vertex array render path      */
+#define CL_NORMAL_ARRAY      0x0100
+#define CL_COLOUR_ARRAY      0x0200
+#define CL_TEXCOORD_ARRAY    0x0400
+#define CL_EDGEFLAG_ARRAY    0x0800
+#define CL_MESH_DISPLAY_LIST 0x1000  /* clUpdateMesh display lists    */
+#define CL_VERBOSE           0x10000 /* loader diagnostics            */
+
+/* Phase 1: predicates, not setters (proven from disassembly). */
+int  clMeshOpaque     (CLmesh* mesh);
+int  clMeshTranslucent(CLmesh* mesh);
+
+/* Phase 2: mutators (signatures proven from disassembly). */
+int  clMeshAddVertex(CLmesh* mesh, const CLvertex* vertex,
+                     const CLcolour* colour, const CLnormal* normal,
+                     const CLtexcoord* texcoord, const CLedgeflag* edgeflag);
+int  clMeshRemoveVertex(CLmesh* mesh, unsigned int index);
+int  clMeshAddPrimitiveSet(CLmesh* mesh, CLprimitiveSet* ps);
+int  clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index);
+int  clModelAddMesh(CLmodel* model, CLmesh* mesh);
+int  clContextAddMaterial(CLcontext* context, CLmaterial* material);
+int  clContextAddTexture (CLcontext* context, CLtexture* texture);
+int  clContextAddLight   (CLcontext* context, CLlight* light);
+int  clContextAddModel   (CLcontext* context, CLmodel* model);
 
 /* ------------------------------------------------------------------ */
 /* Image queries                                                       */
@@ -285,23 +310,26 @@ unsigned int clImageDataSize    (const CLimage* image);
 
 /* ------------------------------------------------------------------ */
 /* Print / read / write                                                */
+/*                                                                     */
+/* NOTE: print functions return int in the original (1 on success, 0   */
+/* if a printf failed); proven from epilogue code in the disassembly.  */
 /* ------------------------------------------------------------------ */
-void clPrintColour     (const CLcolour* c);
-void clPrintVertex     (const CLvertex* v);
-void clPrintNormal     (const CLnormal* n);
-void clPrintTexCoord   (const CLtexcoord* t);
-void clPrintEdgeFlag   (const CLedgeflag* e);
-void clPrintMatrix     (const CLmatrix* m);
-void clPrintImage      (const CLimage* i);
-void clPrintTexture    (const CLtexture* t);
-void clPrintLight      (const CLlight* l);
-void clPrintMaterial   (const CLmaterial* m);
-void clPrintPrimitiveSet(const CLprimitiveSet* ps);
-void clPrintMesh       (const CLmesh* mesh);
-void clPrintModel      (const CLmodel* model);
-void clPrintModelSummary(const CLmodel* model);
-void clPrintContext    (const CLcontext* context);
-void clPrintContextSummary(const CLcontext* context);
+int clPrintColour     (const CLcolour* c);
+int clPrintVertex     (const CLvertex* v);
+int clPrintNormal     (const CLnormal* n);
+int clPrintTexCoord   (const CLtexcoord* t);
+int clPrintEdgeFlag   (const CLedgeflag* e);
+int clPrintMatrix     (const CLmatrix* m);
+int clPrintImage      (const CLimage* i);
+int clPrintTexture    (const CLtexture* t);
+int clPrintLight      (const CLlight* l);
+int clPrintMaterial   (const CLmaterial* m);
+int clPrintPrimitiveSet(const CLprimitiveSet* ps);
+int clPrintMesh       (const CLmesh* mesh);
+int clPrintModel      (const CLmodel* model);
+int clPrintModelSummary(const CLmodel* model);
+int clPrintContext    (const CLcontext* context);
+int clPrintContextSummary(const CLcontext* context);
 
 void clReadVertex      (CLvertex* v, FILE* fp);
 void clReadNormal      (CLnormal* n, FILE* fp);
@@ -353,9 +381,9 @@ void clUpdateMaterial(CLmaterial* material);
 void clUpdateMesh   (CLmesh* mesh);
 void clUpdateModel  (CLmodel* model);
 
-void clEnable  (void);
-void clDisable (void);
-int  clIsEnabled(void);
+void clEnable  (int feature);
+void clDisable (int feature);
+int  clIsEnabled(int feature);
 
 #ifdef __cplusplus
 }

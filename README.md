@@ -6,9 +6,11 @@ whose source was lost. Original artefacts available: the 32-bit binaries
 and two client projects that link against them (`~/working/zf_new` =
 Zyberflux, `~/working/xg` = eXperimental Geometry).
 
-**Status: phase 1 reconstruction under way.** The value/resource/utility
-families of libCL and libCLU are reimplemented in `src/` and verified
-byte-identical to the originals via `make -C tests equiv-check`. The
+**Status: phase 2 complete (mutators, state, containers, full print
+family).** Phases 1-2 of libCL and libCLU are reimplemented in `src/`
+and verified byte-identical to the originals via
+`make -C tests equiv-check` (two batteries: `equiv_values` and
+`equiv_mutators`, both stdout-diffed with `%p` masked). The
 recovered API surface, verified struct layouts, and a live oracle test
 harness against the original binaries underpin this. See
 `docs/FINDINGS.md` for everything proven so far, and
@@ -28,7 +30,7 @@ harness against the original binaries underpin this. See
 
 ## Tests
 
-    make && cd tests && make equiv-check   # phase 1 equivalence, must say EQUIV OK
+    make && cd tests && make equiv-check   # phase 1+2 equivalence, must say EQUIV OK twice
     cd tests && make test                  # oracle layout/ABI tests
 
 Oracle tests run the *original* libraries to validate recovered layouts

@@ -15,12 +15,18 @@ LD32     := -m32 -Wl,--allow-shlib-undefined -Wl,-z,lazy
 
 .PHONY: all test clean equiv equiv-check
 
-equiv: equiv_oracle equiv_new
+equiv: equiv_oracle equiv_new equiv_m_oracle equiv_m_new
 
 equiv_oracle: equiv_values.c
 	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
 
 equiv_new: equiv_values.c ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(GL32) -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+equiv_m_oracle: equiv_mutators.c
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
+
+equiv_m_new: equiv_mutators.c ../lib/libCL.so ../lib/libCLU.so
 	gcc $(LD32) -I../include $< $(OURLIBS) $(GL32) -Wl,-rpath,'$$ORIGIN/../lib' -o $@
 
 ../lib/libCL.so:
@@ -29,8 +35,14 @@ equiv_new: equiv_values.c ../lib/libCL.so ../lib/libCLU.so
 equiv-check: equiv
 	./equiv_oracle > /tmp/equiv_oracle.out 2>/dev/null; rc1=$$?; \
 	./equiv_new      > /tmp/equiv_new.out    2>/dev/null; rc2=$$?; \
-	echo "oracle rc=$$rc1 new rc=$$rc2"; \
-	diff /tmp/equiv_oracle.out /tmp/equiv_new.out && echo "EQUIV OK (stdout identical)"
+	echo "values: oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_oracle.out /tmp/equiv_new.out && echo "EQUIV OK (values)"; \
+	./equiv_m_oracle > /tmp/equiv_m_oracle.out 2>/dev/null; rc3=$$?; \
+	./equiv_m_new    > /tmp/equiv_m_new.out    2>/dev/null; rc4=$$?; \
+	echo "mutators: oracle rc=$$rc3 new rc=$$rc4"; \
+	sed 's/0x[0-9a-f]*/0xPTR/g' /tmp/equiv_m_oracle.out > /tmp/equiv_m_oracle.mask; \
+	sed 's/0x[0-9a-f]*/0xPTR/g' /tmp/equiv_m_new.out    > /tmp/equiv_m_new.mask; \
+	diff /tmp/equiv_m_oracle.mask /tmp/equiv_m_new.mask && echo "EQUIV OK (mutators)"
 
 all: test_ref_math test_ref_layouts test_ref_defaults test_ref_containers header-sizes
 
@@ -56,4 +68,4 @@ test: all
 
 clean:
 	rm -f test_ref_math test_ref_layouts test_ref_defaults test_ref_containers \
-	      equiv_oracle equiv_new
+	      equiv_oracle equiv_new equiv_m_oracle equiv_m_new

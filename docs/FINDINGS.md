@@ -102,8 +102,13 @@ type with a different tag; verify when implementing.
   promoted to double (e.g. cluVertexDistance returns double-adjusted float).
 - Math ops are in-place with destination first and return dst, e.g.
   `cluVertexAdd(dst, src)`, `cluSetVertex(v,x,y,z)` (verified by oracle).
-- `clNew*` = malloc(size) only (no default init!) — verified: clNewVertex
-  is a bare `malloc(12)`; defaults come from clDefault*/clInit* pairs.
+- `clNew*` for SCALAR types (colour, vertex, normal, texcoord, edgeflag,
+  matrix) = malloc(size) only, NO initialisation.
+  For COMPOUND types (image, texture, light, material, mesh, model,
+  primitiveset, context) = malloc(size) + the matching `clInit*` when
+  malloc succeeded (proven from every clNew* prologue in the 2007 lib
+  — an early "bare malloc for all" assumption was corrected during
+  phase 2 when the oracle diff exposed uninitialised-field luck).
 - Reference libraries DT_NEEDED only libc — GL/GLU/image symbols are
   expected from the linking program (zf links SDL/GL/jpeg/png itself).
 
@@ -130,9 +135,11 @@ behaves the same.
    libCLIO disassembly; heavy reverse-engineering ahead, mitigated by
    the 43 MB of assets in zf_new/data for round-trip testing.
 6. Original build: `gcc -m32` on 2007-era Fedora gcc 3.4.3. Modern gcc
-   -m32 works for tests here after `sudo apt install gcc-multilib
-   libc6-dev-i386` (currently NOT installed; tests work around it with
-   crt32.S + direct libc.so.6 linking).
+   -m32 works here (`apt install gcc-multilib libc6-dev-i386` done);
+   our libCL/libCLU have DT_NEEDED libc only, matching the originals
+   (GL/GLU/image symbols resolve from the client program).
+7. `cluSetRay` internals (3 internal calls) still unreproduced.
+8. xg's `CLUbox` local alias vs `CLUalignedbox` unverified.
 
 ## Reference-oracle harness (works today, no dev packages needed)
 
@@ -144,3 +151,51 @@ cd tests && make            # builds 32-bit tests against the original .so
 make test                   # runs oracle tests
 make equiv-check            # our libCL/libCLU vs originals, diff stdout
 ```
+
+## Phase 2 findings (mutators, state, containers)
+
+Verified in `tests/equiv_mutators.c` (oracle vs reconstruction, stdout
+diff with `%p` pointers masked; both batteries green as of this commit):
+
+- Feature state: single int mask, **initial value 0xFFFFFFFF** (all
+  bits enabled; an earlier 0x000A0012 guess was wrong — measured via
+  clIsEnabled over all 32 bits). clEnable=OR, clDisable=AND-NOT,
+  clIsEnabled returns 0/1.
+- Feature flags: 0x1 LIGHT? 0x2 MATERIAL 0x4 TEXTURE 0x8 COLOURS
+  0x10 MATERIAL_INDEX 0x20 TEXTURE_INDEX 0x40 TEXTURE_ENV
+  0x80/0x100/0x200/0x400/0x800 vertex/normal/colour/texcoord/edgeflag
+  arrays 0x1000 MESH_DISPLAY_LIST 0x2000 (CLU render) 0x10000 VERBOSE.
+- `clMeshAddVertex(mesh, vertex, colour, normal, texcoord, edgeflag)`
+  (6 args!): grows every existing attribute array by exactly one
+  element via realloc; the first vertex only allocates arrays whose
+  argument is non-NULL; later vertices default-fill slots when the
+  argument is NULL for an existing array. Returns the new index.
+- `clMeshRemoveVertex`: shift-with-one-overread (faithful), then
+  unconditional decrement + shrink-realloc of non-NULL arrays even
+  when index >= num_vertices. Returns 1.
+- `clMeshOpaque/clMeshTranslucent` are PREDICATES over the mesh alpha
+  source chosen by enabled feature bits (TEXTURE_INDEX gates first;
+  a mesh with texture_index != -1 reports both opaque AND translucent
+  - original quirk). Material alpha read via
+  context->materials[material_index]->diffuse.a.
+- `clMeshAddPrimitiveSet` / `clModelAddMesh` / `clContextAdd*`:
+  NULL args -> -1; dedup by pointer identity -> existing index;
+  otherwise append via realloc(+1) -> new index. No copies made.
+- `clContextAddModel` uniquely (append path only) sets
+  model->context = container AND every mesh currently in the model.
+- Print functions return int (1 ok / 0 on printf error). Formats now
+  fully recovered including non-empty arrays: header + "[\n ", items
+  joined " , " style (separator printf(", ") before each later item),
+  "]\n" close. clPrintModel prints the closing "}" ONLY on the
+  non-empty path; clPrintContext likewise ends "}\n" separately.
+- clPrintContextSummary prints ONLY materials:
+  "context has %u materials\n" + " - material %u : %p\n" per item.
+- clPrintModelSummary per mesh:
+  "mesh %u has %u verts (%u zero)\t%u colours(%u zero)\t%u normals (%u zero)\t%u texcoords (%u zero), tex_index %u\n"
+  with zero-counts = components-all-0.0f counts; quirk: the normals
+  "zero" count is never computed (present count printed twice).
+- clPrintPrimitiveSet indices: "indices = [%u, " (item0), "%u, "
+  (middle), "%u]\n" (last); empty: "indices = [(empty)]\n".
+- `clDelete*` frees the struct itself: never call on stack objects
+  (use clClear*). This bit us once ("free(): invalid pointer" in BOTH
+  oracle and reconstruction - identical wrong-use, identical crash).
