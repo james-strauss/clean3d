@@ -13,16 +13,15 @@
  * Quirks faithfully reproduced:
  *  - 'PLY version' is strtod() of the WHOLE format line => always 0.0
  *    (the type token follows 'format ').
- *  - The vertex pre-scan discards num_vertices lines with fgets; the
- *    face pre-scan then reads exactly num_faces lines to count 3/4
- *    face lines.  Everything is rewound with fseek to the header end
- *    afterwards.  A loader that assumes nothing about how many lines
- *    follow; vertex and face read loops BOTH start right after the
- *    header, so vertex lines and face lines OVERLAP (the file must be
- *    laid out exactly 'num_vertices lines then EOF', faces re-read
- *    from the top!).  Actually reading: vertices read first
- *    num_vertices lines; faces then read the NEXT num_faces lines
- *    continuing from where the vertex loop stopped.
+ *  - the vertex pre-scan discards num_vertices raw lines with fgets,
+ *    then the face pre-scan reads exactly num_faces lines to count
+ *    3/4 faces; everything is rewound with fseek to the header end
+ *    afterwards.  The MAIN read loops then run from the header end
+ *    too: vertices consume the first num_vertices lines, faces the
+ *    FOLLOWING num_faces lines - so a face-shaped vertex line
+ *    (leading token 3/4) is miscounted as a face, and files not laid
+ *    out 'all vertices then all faces' load shifted data.  Verified
+ *    with weird.ply / v3start.ply.
  *  - binary files are read with the BIG-ENDIAN readers regardless of
  *    declared endianness (binary_little_endian data gets byteswapped).
  *  - binary mode closes the 'r' handle and reopens with "rb"; if that

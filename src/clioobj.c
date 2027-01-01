@@ -8,9 +8,12 @@
  *
  * read_face(FILE* eax, CLIOModel* edx): fgets, strip \n, tokenize on
  * spaces/slashes/tabs; one strtol per token; stores in stack arr[4];
- * n==3 -> ++tris, n==4 -> ++quads, else print WARNING + exit(1);
- * if (model): mesh = model->meshes[obj_num_meshes]; for k<min(n,4):
- *   mesh->vertices[nv+k] = arr[k]-1; mesh->num_vertices += n.
+ * n==3 -> ++tris, n==4 -> ++quads (quads stored pre-triangulated as
+ * (v0,v1,v2, v0,v2,v3)); any other n prints one or two WARNINGs and is
+ * silently skipped (no exit).  exit(1) happens only on a negative face
+ * index (UNDERFLOW) and on an unknown 'vX' directive line.
+ * if (model): indices are appended to meshes[obj_num_meshes]->ps
+ * at (num_tris + 2*num_quads)*3.
  */
 
 #include <stdio.h>

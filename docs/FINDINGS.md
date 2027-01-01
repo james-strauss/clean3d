@@ -122,6 +122,10 @@ behaves the same.
 
 ## Gaps / open issues
 
+0. **Central register of original bugs/quirks reproduced faithfully:
+   see `docs/QUIRKS.md`** (IDs referenced throughout this file and the
+   source comments; fix-up strategy in QUIRKS.md section 6).
+
 1. Full signature recovery for all 364 exports (names known, types
    inferred). Next: per-family probes like the ones in `tests/`.
 2. `libCLUT` (4th lib, `clut.h`) needed by xg demos only — no binary
