@@ -35,11 +35,14 @@ Verified by nine green batteries:
 | `probe-obj`     | Wavefront OBJ: 3-pass loader, MTL, degenerate faces, 22 runs |
 | `probe-ply`     | PLY: ASCII/binary-big/little-endian + every misparse quirk |
 | `probe-zfx`     | Zyberflux text model format incl. identical-segfault case |
+| `check-xg-sources` | all 37 eXperimental Geometry demos compile vs the rebuilt headers |
 
 Loaders reconstructed so far: binary `.cl` context format, 3DS
 (76/76 byte-identical across two decode passes), OBJ, PLY, PLY2, ZFX,
-TGA, PNG, JPEG, heightmaps. Remaining: `libCLUT` (a companion lib with
-no surviving binary — reconstructable only from xg call sites).
+TGA, PNG, JPEG, heightmaps. `libCLUT` (the companion lib, no surviving
+binary) is reconstructed from its 37 consumer programs: `make -C tests
+check-xg-sources` proves they all still compile; behavioural
+verification is impossible for it by definition.
 
 `docs/QUIRKS.md` is the register of every original bug faithfully
 reproduced (heap overflows, use-after-free, PLY endianness confusion,
@@ -48,10 +51,11 @@ clean variant.
 
 ## Layout
 
-    include/   recovered headers: cl.h clu.h clio.h (struct layouts
+    include/   recovered headers: cl.h clu.h clio.h clut.h (struct layouts
                pinned by tests/test_header_sizes against the originals)
-    src/       rebuilt library sources (~8.8k lines), split by library:
-               src/cl/  src/clu/  src/clio/
+               plus minimal GL/glut.h + GL/glu.h stand-ins
+    src/       rebuilt library sources (~9.5k lines), split by library:
+               src/cl/  src/clu/  src/clio/  src/clut/
     tests/     32-bit oracle + equivalence batteries (see table above)
     mock/      sources for the recording mock libGL/libGLU and stub
                libpng/libjpeg used by the batteries (`make -C tests mock`)
