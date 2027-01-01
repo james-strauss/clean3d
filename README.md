@@ -98,3 +98,6 @@ Make variable `ZFORIG` (default `~/working/zf_new`):
 3. `docs/PHASE5.md` — the file-format reverse-engineering sessions,
    including two-pass 3DS chunk decoding with an fseek-tracing shim.
 4. The disassembly in `docs/*.asm` — the source of all truth.
+5. `docs/XG-REVIEW.md` — code review of the downstream **XG** client
+   library (the `~/working/xg` project), with reproduced crashes and a
+   ranked fix plan; probes under `tests/xg_*_probe.c`.
