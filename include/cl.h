@@ -29,6 +29,8 @@ extern "C" {
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <stdbool.h>
+#include <assert.h>
 #include <float.h>
 #include <limits.h>
 

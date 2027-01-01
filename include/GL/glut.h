@@ -99,13 +99,24 @@ void glutWireCube(double size);
 void glutSolidTorus(double inner, double outer, int nsides, int rings);
 void glutWireTorus(double inner, double outer, int nsides, int rings);
 
-/* bitmap / stroke fonts */
+/* bitmap / stroke fonts (same shape as freeglut's own header: the
+ * classic names are macros over the exported data objects) */
 typedef void *GLUTbitmapFont;
 typedef void *GLUTstrokeFont;
-extern GLUTbitmapFont GLUT_BITMAP_8_BY_13;
-extern GLUTbitmapFont GLUT_BITMAP_9_BY_15;
-extern GLUTstrokeFont GLUT_STROKE_ROMAN;
-extern GLUTstrokeFont GLUT_STROKE_MONO_ROMAN;
+extern void *glutBitmap8By13;
+extern void *glutBitmap9By15;
+extern void *glutBitmapHelvetica10;
+extern void *glutBitmapHelvetica12;
+extern void *glutBitmapHelvetica18;
+extern void *glutStrokeRoman;
+extern void *glutStrokeMonoRoman;
+#define GLUT_BITMAP_8_BY_13        (&glutBitmap8By13)
+#define GLUT_BITMAP_9_BY_15        (&glutBitmap9By15)
+#define GLUT_BITMAP_HELVETICA_10   (&glutBitmapHelvetica10)
+#define GLUT_BITMAP_HELVETICA_12   (&glutBitmapHelvetica12)
+#define GLUT_BITMAP_HELVETICA_18   (&glutBitmapHelvetica18)
+#define GLUT_STROKE_ROMAN          (&glutStrokeRoman)
+#define GLUT_STROKE_MONO_ROMAN     (&glutStrokeMonoRoman)
 void glutBitmapCharacter(void *font, int character);
 void glutStrokeCharacter(void *font, int character);
 

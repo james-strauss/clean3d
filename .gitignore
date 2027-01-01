@@ -21,3 +21,4 @@ tests/equiv_*_new.err
 
 # regenerable mock stub libraries
 mock/*.so*
+external/

@@ -541,3 +541,40 @@ macro/type layer entirely absent from the binaries:
 
 zf_new compile sweep blocked on its external 2005 deps (glib headers,
 FMOD3 SDK, SDL1) - an end-to-end-phase concern, not Clean3D's.
+
+## Session 14: xg END-TO-END — real windows on real Mesa GL
+
+32-bit runtime deps obtained by apt-get download + dpkg -x into
+external/prefix (untracked, gitignored): libglut3.12 (freeglut 3.4),
+libglu1-mesa, libglvnd0+libopengl0 (freeglut 3.4 needs libOpenGL.so.0),
+libjpeg-turbo8 (i386 libpng16 already on system). Dev symlinks made by
+hand. Link exes with -Wl,--disable-new-dtags (DT_RPATH: RUNPATH is NOT
+consulted for libglut's own libOpenGL dep!) + -Wl,--allow-shlib-undefined
+(libCLUT's glut refs + libCLIO's png refs intentionally unresolved at lib
+link time). xwd for grabs comes from the x11-apps deb (x11-utils no
+longer ships it; this ImageMagick's import lacks working X11).
+
+cl.h include chain grew again: <assert.h> (xg.c uses bare assert()).
+
+Built libXG.so from all 27 xg sources + linked ALL 35 demo binaries
+against the reconstructed libs. Smoke: no-DISPLAY runs prove the full
+ld.so chain (algorithm demos run interactive menus; param demos print
+usage; render demos die only at "failed to open display").
+
+Key discovery: xg demos consume their OWN binary format .xgm via
+xg_model_read (libXG) - NOT clio loaders. (Feeding leech.obj as xgm:
+both lib generations grind at 100% CPU on garbage identically.)
+xgheightmap (the only .xgm writer) heap-corrupts on every TGA tried
+(8bpp & 24bpp 64x64) - ORIGINALS ABORT IDENTICALLY (SIGABRT, zero
+flushed output; abort message varies run to run = 2007-era bug, new
+QUIRK XX-04). Workaround: tests/mkxgm.c builds a tetrahedron CLmodel in
+exactly the loader-output shape and xg_model_write's it (2280 bytes).
+
+FINAL PROOF: xgmrender /tmp/tetra.xgm on DISPLAY :0 maps a 600x600
+window and RENDERS (xwd capture: center-crop mean brightness 0.287 vs
+0.0 for blank; wireframe + clut stroke-font overlay alive at 3% CPU).
+xgmodeltest's segfault inside xg's own xg_list_test on small models is
+likewise identical across both lib generations (SAME-OUT up to crash).
+
+freeglut 3.4 nags "missing enum handle 257/258" from xgmrender's
+glutGet() - our minimal glut.h lacks two enums; harmless, TODO someday.

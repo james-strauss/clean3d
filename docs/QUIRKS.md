@@ -443,3 +443,12 @@ Everything else reproduces the original exactly, bugs included.
 | probe-obj (22 runs) | OBJ | IO-09..IO-13 |
 | probe-ply (22 runs) | PLY ascii/binary | IO-01..IO-08 |
 | (clioLoadModel .cl path) | binary IO | CL-12 |
+
+## XX-04 (xg client-side, observed during e2e)
+`xgheightmap <tga> <xgm>` corrupts the heap for every TGA tested
+(64x64 8bpp & 24bpp): SIGABRT from glibc (message varies: "double free
+or corruption", "malloc(): corrupted top size", "corrupted size vs
+prev_size"). The 2007 original libs abort IDENTICALLY - bug predates
+libCLUT-era rebuild, located in xg_model_build/clCopyModel interplay on
+grid meshes, NOT in our reconstruction. Kept as-is; tests/mkxgm.c is the
+workaround to produce valid .xgm test files.
