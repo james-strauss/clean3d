@@ -49,7 +49,8 @@ clean variant.
 
     include/   recovered headers: cl.h clu.h clio.h (struct layouts
                pinned by tests/test_header_sizes against the originals)
-    src/       rebuilt library sources (~8.8k lines)
+    src/       rebuilt library sources (~8.8k lines), split by library:
+               src/cl/  src/clu/  src/clio/
     tests/     32-bit oracle + equivalence batteries (see table above)
     mock/      sources for the recording mock libGL/libGLU and stub
                libpng/libjpeg used by the batteries (`make -C tests mock`)

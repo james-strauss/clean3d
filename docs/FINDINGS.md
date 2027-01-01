@@ -226,7 +226,7 @@ diff with `%p` pointers masked; both batteries green as of this commit):
   - a 16x heap overflow. The original aborts inside malloc
   ("assertion failed: old_top...") when this is exercised; the
   reconstruction reproduces the exact same overflow (see
-  src/clcopy.c). Client programs copying meshes with edgeflags on
+  src/cl/clcopy.c). Client programs copying meshes with edgeflags on
   2007-era glibc lived with silent heap corruption.
 - clInit* family is all-ZERO (probe-confirmed against originals,
   closing a phase-1 TODO). Apparent "default values" observed in
@@ -240,7 +240,7 @@ diff with `%p` pointers masked; both batteries green as of this commit):
 ## Phase 2c: binary IO (clRead*/clWrite*) + init/default corrections  ✅
 
 ### Wire format (confirmed byte-identical by battery, pointers masked)
-Raw struct blobs + owned arrays (see src/clwrite.c header comment).
+Raw struct blobs + owned arrays (see src/cl/clwrite.c header comment).
 All 48 io functions verified against oracle: file bytes match exactly
 modulo embedded raw pointer words; rc + round-trip prints identical.
 

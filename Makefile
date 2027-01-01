@@ -10,11 +10,10 @@ LDFLAGS  := $(ARCH) -shared
 SRCDIR   := src
 LIBDIR   := lib
 
-# libCL sources implemented so far (phase 1); note: cl*.c also matches clu*.c
-ALL_CL     := $(wildcard $(SRCDIR)/cl*.c)
-CLU_SRCS   := $(wildcard $(SRCDIR)/clu*.c)
-CLIO_SRCS  := $(wildcard $(SRCDIR)/clio*.c)
-CL_SRCS    := $(filter-out $(CLU_SRCS) $(CLIO_SRCS),$(ALL_CL))
+# Library sources, one directory per library.
+CL_SRCS   := $(wildcard $(SRCDIR)/cl/*.c)
+CLU_SRCS  := $(wildcard $(SRCDIR)/clu/*.c)
+CLIO_SRCS := $(wildcard $(SRCDIR)/clio/*.c)
 
 .PHONY: all clean
 

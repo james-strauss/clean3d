@@ -287,7 +287,7 @@ static void copies(void)
      * NOTE: we deliberately pass edgeflag = NULL here. The original
      * clCopyMesh memcpy's num_vertices * 16 bytes into its
      * malloc(num_vertices) edgeflags buffer (faithfully reproduced in
-     * src/clcopy.c); exercising that path corrupts the heap in ways
+     * src/cl/clcopy.c); exercising that path corrupts the heap in ways
      * whose downstream malloc behaviour is not stably comparable. */
     m = clNewMesh();
     {

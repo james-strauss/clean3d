@@ -17,32 +17,32 @@ Categories: [CRASH] [CORRUPT] [LOGIC] [PRECISION] [LEAK] [API] [FORMAT]
 ## 1. libCL
 
 ### CL-01 [CORRUPT] clCopyMesh edgeflags 16x heap overflow — PROVEN BUG
-`src/clcopy.c`. Allocates `malloc(num_vertices * sizeof(CLedgeflag))`
+`src/cl/clcopy.c`. Allocates `malloc(num_vertices * sizeof(CLedgeflag))`
 but fills with `memcpy(dst, src, num_vertices * sizeof(CLcolour))` —
 16 bytes/element into a 1-byte/element buffer. The original aborts
 inside malloc ("assertion failed: old_top...") when exercised; our
 rebuild overflows identically. Fix: memcpy the right size.
 
 ### CL-02 [CORRUPT] clCopyTexture use-after-free
-`src/clcopy.c`. After a struct word-copy aliases the embedded image
+`src/cl/clcopy.c`. After a struct word-copy aliases the embedded image
 buffer, it runs clClearImage(dst) — freeing the *source* buffer — then
 memcpy's from the freed pointer. Works on 2007 glibc by luck. Fix:
 copy image before word-copying, or clone the buffer first.
 
 ### CL-03 [CORRUPT] clClear* frees owned memory but does NOT reset fields
-`src/clclear.c`. Double-free landmine: clear twice, or clear+print
+`src/cl/clclear.c`. Double-free landmine: clear twice, or clear+print
 afterwards, reads freed pointers. (clDelete* = clear + free is fine;
 but clClear* on a reused struct is a trap.) Fix: NULL fields after
 freeing.
 
 ### CL-04 [LOGIC] clNew* for scalar types returns uninitialised memory
-`src/clnew.c`. clNewColour/Vertex/Normal/Texcoord/Edgeflag/Matrix are
+`src/cl/clnew.c`. clNewColour/Vertex/Normal/Texcoord/Edgeflag/Matrix are
 bare malloc, no init. Compound types DO clInit* — but the clInit*
 themselves are minimal stores (CL-05), so garbage propagates into
 prints and .cl files.
 
 ### CL-05 [ODDITY] clInit* are minimal stores, not zeroers
-`src/clinit.c` (disassembly truth; an early "all zeros" belief was a
+`src/cl/clinit.c` (disassembly truth; an early "all zeros" belief was a
 fresh-heap artifact).
 - clInitMaterial / clInitLight: `display_list = 0` ONLY
 - clInitPrimitiveSet: num_indices/indices; mode untouched
@@ -58,31 +58,31 @@ and the rebuild crash identically when misused. Design trap worth
 documenting in the fixed headers.
 
 ### CL-07 [LOGIC] clMeshRemoveVertex over-read + unconditional shrink
-`src/clmesh.c`. Shift loop reads one element past the end; then, even
+`src/cl/clmesh.c`. Shift loop reads one element past the end; then, even
 when `index >= num_vertices`, it decrements the count and reallocs
 smaller every attribute array (memory corruption by count
 underflow). Returns 1 unconditionally.
 
 ### CL-08 [LEAK] clMeshRemovePrimitiveSet does not delete the removed set
-`src/clmesh.c`. Shifted-out CLprimitiveSet is never freed (unless the
+`src/cl/clmesh.c`. Shifted-out CLprimitiveSet is never freed (unless the
 caller happens to own it).
 
 ### CL-09 [LOGIC] clMeshOpaque and clMeshTranslucent can BOTH be true
-`src/clmesh.c`. TEXTURE_INDEX feature gates first; a mesh with
+`src/cl/clmesh.c`. TEXTURE_INDEX feature gates first; a mesh with
 texture_index != -1 reports opaque and translucent simultaneously.
 
 ### CL-10 [ODDITY] clContextAddModel back-patches context pointers
-`src/clmodel.c`/`src/clstate.c`. Only the append path sets
+`src/cl/clmodel.c`/`src/cl/clstate.c`. Only the append path sets
 model->context AND every current mesh's context; later-added meshes do
 not get patched. Asymmetric state coupling.
 
 ### CL-11 [CORRUPT] clWriteContext: DO-WHILE over materials
-`src/clwrite.c`. With num_materials==0 it still writes materials[0]
+`src/cl/clwrite.c`. With num_materials==0 it still writes materials[0]
 (faults if materials==NULL); a header-write failure skips all stages
 yet returns 1 (success).
 
 ### CL-12 [FORMAT] .cl binary files embed raw pointer words
-`src/clwrite.c`/`src/clread.c`. The wire format is a raw struct dump;
+`src/cl/clwrite.c`/`src/cl/clread.c`. The wire format is a raw struct dump;
 pointer fields are written as garbage (readers discard them). Not
 portable across processes/architectures. A fixed format needs a header
 + version field.
@@ -92,16 +92,16 @@ Unsigned compare quirk throughout clread.c; zero-count arrays become
 NULL but are malloc'd by count.
 
 ### CL-14 [LOGIC] clImageElementSize: GL_UNSIGNED_SHORT (0x1403) -> 1
-`src/climage.c`. Should be 2. clImagePixelSize silently returns
+`src/cl/climage.c`. Should be 2. clImagePixelSize silently returns
 (unsigned)-1 for GL_DEPTH_COMPONENT (0x1a00) but hard-errors for other
 unknown enums.
 
 ### CL-15 [ODDITY] clDefaultMaterial face = GL_FRONT (0x404)
 Not GL_FRONT_AND_BACK. clDefaultLight position = (0,0,1,**0**) [sic —
-w=0 means directional, unusual default]. `src/cldefault.c`.
+w=0 means directional, unusual default]. `src/cl/cldefault.c`.
 
 ### CL-16 [ODDITY] clDefaultTexture wrap_s/wrap_t = 0x2901 = GL_MODULATE
-`src/cldefault.c`. A texture *env* enum stuffed into wrap fields
+`src/cl/cldefault.c`. A texture *env* enum stuffed into wrap fields
 (GL_REPEAT shares the value 0x2901, so it accidentally works).
 
 ### CL-17 [ODDITY] clDefault* deletes the struct's old contents first
@@ -110,29 +110,29 @@ Combined with CL-05 (garbage fields), defaulting a freshly-malloc'd
 struct is heap roulette.
 
 ### CL-18 [LEAK] clCopy* array pattern: alloc by count, leak when src NULL
-`src/clcopy.c`. If destination alloc succeeds but the source array is
+`src/cl/clcopy.c`. If destination alloc succeeds but the source array is
 NULL, the fresh buffer is leaked and the field set NULL.
 
 ### CL-19 [API] clCopyContext returns a NEW object, not dst
-`src/clcopy.c`. Every other copy returns dst. Also clCopy* return NULL
+`src/cl/clcopy.c`. Every other copy returns dst. Also clCopy* return NULL
 when EITHER argument is NULL (including the scalar copies).
 
 ### CL-20 [LOGIC] clUpdate* delete GL objects unconditionally when feature off
-`src/clglstate.c`. glDeleteLists(0,1)/glDeleteTextures(&obj) called
+`src/cl/clglstate.c`. glDeleteLists(0,1)/glDeleteTextures(&obj) called
 even when the handle is 0; then the field is cleared.
 
 ### CL-21 [ODDITY] clUpdateTexture uses glPixelStorei(0xcf5, 1)
 0xcf5 is NOT GL_UNPACK_ROW_LENGTH (0xcf2) — some other unpack enum.
 Also upload condition is the *unsigned* range test
-`(min_filter - GL_NEAREST) <= 1`. `src/clglstate.c`.
+`(min_filter - GL_NEAREST) <= 1`. `src/cl/clglstate.c`.
 
 ### CL-22 [LOGIC] clRenderMeshVisible uninitialised group-counter carry
-`src/clglrender.c`. For modes > 8 the visibility lookup uses the
+`src/cl/clglrender.c`. For modes > 8 the visibility lookup uses the
 LEFTOVER group counter from the previous primitiveset's loop (stack
 value carry); reproduced via explicit carry variable.
 
 ### CL-23 [PRINT] Printer quirks
-`src/clprint.c`.
+`src/cl/clprint.c`.
 - clPrintModel prints closing "}" only on the non-empty path
 - clPrintModelSummary prints the normals "zero" count as the present
   count (never computed)
@@ -148,7 +148,7 @@ vs 0x0 in libCLIO (IO-30): inconsistent defaults across libraries.
 ## 2. libCLU
 
 ### CU-01 [API] cluVertexDifference returns float, ignores its args
-`src/clumaths.c`. Returns the MAGNITUDE of `*dst - *a` as a float
+`src/clu/clumaths.c`. Returns the MAGNITUDE of `*dst - *a` as a float
 (x87), never writes dst, ignores b. Named like a void in-place helper.
 A header that says "CLvertex*" silently poisons the x87 stack of
 correctly-written callers (we discovered this the hard way — it
@@ -156,14 +156,14 @@ produced NaN frustum planes via leaked st(0)).
 
 ### CU-02 [PRECISION] cluNormalNormalise / cluQuaternionNormalise
 divide by a FLOAT-rounded magnitude
-`src/clumaths.c`. x87 computes sqrtl in extended precision but stores
+`src/clu/clumaths.c`. x87 computes sqrtl in extended precision but stores
 it to float memory before dividing (fstp DWORD; fdiv), so results are
 1-ULP off pure-extended computation. Also: zero magnitude -> returns
 NULL (components untouched); NaN magnitudes pass the `<=0` test and
 normalise to NaN.
 
 ### CU-03 [LOGIC] Normal-generation jump table skips/mangles modes
-`src/cluset.c` (cluModelGenerateNormals handlers):
+`src/clu/cluset.c` (cluModelGenerateNormals handlers):
 - GL_TRIANGLE_FAN: steps by TWO (half the fan never gets normals)
 - GL_QUADS: adds ONE triangle (i,i+1,i+2) to all four vertices —
   the second triangle (i,i+2,i+3) is missing
@@ -182,7 +182,7 @@ equiv-clu which compares the abort text).
 
 ### CU-06 [LOGIC] cluVertexTransform is pure affine (no w divide)
 3x3 + translation only; points "behind" the camera are not projected.
-Mislabeled as a general projective transform. `src/clumaths.c`.
+Mislabeled as a general projective transform. `src/clu/clumaths.c`.
 
 ### CU-07 [API] Helpers are 2-arg in-place (dst op src)
 cluVertexAdd/Subtract/Scale etc. mutate dst and return it; easy to
@@ -197,7 +197,7 @@ CLvertex*, not 6 floats. Minor API drift vs the natural signatures.
 ## 3. libCLIO
 
 ### IO-01 [FORMAT] PLY: version always 0.0
-`src/clioply.c`. version = strtod(whole 'format ascii 1.0' line) ->
+`src/clio/clioply.c`. version = strtod(whole 'format ascii 1.0' line) ->
 parses 'format...' -> 0.0. Every file reports "PLY version is:0.000000".
 Fix: strtod(line+13ish).
 
@@ -214,7 +214,7 @@ endian files load byteswapped garbage floats. Verified bit-identical
 (binbe.ply/binle.ply/quadle.ply).
 
 ### IO-04 [CRASH] PLY2: face data stored through NULL pointer
-`src/clioply2.c`. The parsed triples are written via an uninitialised/
+`src/clio/clioply2.c`. The parsed triples are written via an uninitialised/
 NULL face pointer — loading any PLY2 with faces segfaults; faithfully
 reproduced (same SIGSEGV in both binaries).
 
@@ -230,22 +230,22 @@ prints lack trailing '\n'.
 
 ### IO-07 [LEAK] PLY/OBJ: leaks on error paths
 model + 150-byte line buffer leak on magic/open/reopen error returns;
-OBJ MTL file handle `fd` is never closed. `src/clioply.c`,
-`src/clioobj.c`.
+OBJ MTL file handle `fd` is never closed. `src/clio/clioply.c`,
+`src/clio/clioobj.c`.
 
 ### IO-08 [ODDITY] PLY quads stored raw (mode GL_QUADS=7, 4 indices);
 PLY triangles: one mesh, mode 4; both meshes get vertices[j]=j
 identity arrays. No triangulation anywhere in PLY path.
 
 ### IO-09 [LOGIC] OBJ read_face tokenizes only after a SPACE
-`src/clioobj.c`. v/vt/vn and v//vn face notation silently contributes
+`src/clio/clioobj.c`. v/vt/vn and v//vn face notation silently contributes
 only some numbers (slash-delimited tokens skipped when previous char
 isn't a space); face indices beyond the 4th token alias the line
 buffer and can corrupt the parse (stack arr[4] overlaps line_pointer).
 Malformed lines risk strtol(NULL).
 
 ### IO-10 [CRASH] OBJ: negative face index -> exit(1) inside a loader
-`src/clioobj.c`. After `idx-- - mesh_vertex_base`, any index > 0x989680
+`src/clio/clioobj.c`. After `idx-- - mesh_vertex_base`, any index > 0x989680
 prints UNDERFLOW and exit(1); an unknown `vX` directive line also
 exit(1)s. Degenerate faces (n not 3/4) do NOT exit: they print up to
 two different WARNINGs ('num_vertices = %u' and 'degenerate primitive
@@ -261,32 +261,32 @@ specular=(0,0,1,1). Loudly wrong if anything ever renders it.
 Material persists until a blank line or EOF triggers the add;
 indented lines are silently skipped; usemtl matching keeps the LAST
 match; fixed-offset strtol (Ns->line+3, d->line+2, n->line+7) breaks
-on unusual spacing. `src/clioobj.c`.
+on unusual spacing. `src/clio/clioobj.c`.
 
 ### IO-13 [ODDITY] cliomodel_add_material: first add mallocs 0x4c bytes
 for materials, malloc(4) for name/index arrays, then realloc(num*4)
-thereafter. Sizing is inconsistent but functional. `src/cliomodel.c`.
+thereafter. Sizing is inconsistent but functional. `src/clio/cliomodel.c`.
 
 ### IO-14 [CRASH] clioLoadModel: missing '.' in filename -> crash by design
-Extension scan via strrchr without NULL check. `src/cliomodel.c`.
+Extension scan via strrchr without NULL check. `src/clio/cliomodel.c`.
 
 ### IO-15 [ODDITY] 3DS: colour_type 4 shininess = value/100*128
 magic 128 constant; type 5 scales existing shininess; type 6 inverts
 into diffuse.a; any other type prints and exit(1).
-`src/clio3ds.c` (0x0030 handler).
+`src/clio/clio3ds.c` (0x0030 handler).
 
 ### IO-16 [LOGIC] 3DS: 0x0011 RGB colour chunk resets emission alpha AND
 overwrites previously-read material state in a fixed order — colour
 chunks arriving out of canonical order produce different materials.
 Verbose-only chunk handlers (0x0002/0x0100/0x4150) consume/skip bytes
-but have no semantic effect. `src/clio3ds.c`.
+but have no semantic effect. `src/clio/clio3ds.c`.
 
 ### IO-17 [CRASH] TGA: non-square 24bpp TGA -> double-free crash
-`src/cliotga.c`. The 24bpp path's row/column handling corrupts heap
+`src/clio/cliotga.c`. The 24bpp path's row/column handling corrupts heap
 for width != height (all shipped assets are 512x512, hiding it).
 
 ### IO-18 [ODDITY] TGA: uninitialised stack residue lands in pixel data
-`src/cliotga.c`. decode_raw/rle_packet use a 4-byte pixel buffer but
+`src/clio/cliotga.c`. decode_raw/rle_packet use a 4-byte pixel buffer but
 fread only `element_size` bytes; for <3bpp the high bytes keep stale
 stack content (observed: the FILE* pointer bytes). Modelled with
 `memcpy(pixel, &file, 4)` so bytes match the original bit-for-bit
@@ -298,50 +298,50 @@ get_packet_type uses a LOGICAL shift (SHR $0x1f): negative packet
 lengths become huge positive counts instead of erroring.
 
 ### IO-20 [LOGIC] clioLoadImage ALWAYS returns the pre-made defaulted
-image, even when the format is unknown/missing. `src/clioload.c`.
+image, even when the format is unknown/missing. `src/clio/clioload.c`.
 
 ### IO-21 [ODDITY] clioLoadTexture hard-overrides 4 texture enums
 min_filter=0x2703 (GL_TEXTURE_ENV! sic), mag_filter=0x2601,
 wrap_s=wrap_t=0x2901 regardless of what clDefaultTexture set.
-`src/clioload.c`.
+`src/clio/clioload.c`.
 
 ### IO-22 [CORRUPT] clioTestMesh is type-agnostic and over-reads
 Reads raw slots (+0x0c/+0x14/+0x24/+0x2c/+0x30) of whatever object is
-passed; heap overread by design. `src/clioobjects.c`.
+passed; heap overread by design. `src/clio/clioobjects.c`.
 
 ### IO-23 [ODDITY] clio_string_substring: filename without '/' ->
 subtraction wraps to a huge unsigned length. Used by texture-path
 splitting (dirname = everything before strrchr('/')). Also
 clio_new_* texture_path derivation stores it with len+2 alloc and
 terminates at dst[len+1] (an off-by-one that allocates just enough).
-`src/cliocore.c`.
+`src/clio/cliocore.c`.
 
 ### IO-24 [ODDITY] clio_fgets caps lines at 149 chars (fgetc loop)
 Long OBJ/PLY lines split mid-token across two "lines".
-`src/cliocore.c`.
+`src/clio/cliocore.c`.
 
 ### IO-25 [CRASH] clioLoadHeightmap: width>height -> exit(1) via
-get_array_index guard. `src/clioheight.c`.
+get_array_index guard. `src/clio/clioheight.c`.
 
 ### IO-26 [LOGIC] Heightmap: swapped grid loops + wrong denominators
 Vertex grid: outer loop bound = image WIDTH, inner = HEIGHT; x uses
 `k*10/width-5` while z uses `j*10/width-4` (asymmetric constants -5/-4);
 texcoords divide by (height-1)/(width-1) crossed. Index pattern per
 cell (tl,br,tr, tl,bl,br). Static (non-reentrant) scratch storage.
-Prints bypass clioIsEnabled. `src/clioheight.c`.
+Prints bypass clioIsEnabled. `src/clio/clioheight.c`.
 
 ### IO-27 [ODDITY] libCLIO feature mask initial value 0x0
 Quiet-by-default (opposite of libCL, CL-24).
 
 ### IO-28 [LEAK] PNG loader leaks the FILE* (and image) on error paths
-`src/cliopng.c`. (Only the create_read_struct failure path is
+`src/clio/cliopng.c`. (Only the create_read_struct failure path is
 testable without 32-bit libpng-dev; the mock-lib battery matches the
 oracle byte-for-byte on it.)
 
 ### IO-29 [ODDITY] clio_translate_model passes spurious extra ignored
 arguments to clNewMaterial/clNewPrimitiveSet (K&R-era call style);
 failed translation returns NULL leaking everything. Vertex copies are
-word-wise 3x4-byte. `src/cliotranslate.c`.
+word-wise 3x4-byte. `src/clio/cliotranslate.c`.
 
 ### IO-30 [ODDITY] Error/diag prints embed hard-coded file:line strings
 (clioply.c(90/98/399), clioobj.c line numbers, etc.) — valuable
@@ -366,7 +366,7 @@ some not — see IO-06, IO-26).
 
 ## 5. Deliberate deviations from the original (NOT faithful)
 
-1. **3DS texture-path malloc** (`src/clio3ds.c`): original
+1. **3DS texture-path malloc** (`src/clio/clio3ds.c`): original
    `malloc(strlen(...))` (missing NUL byte; one-byte heap overflow)
    sizes corrected to `strlen+1` — modern glibc fortify aborts the
    original code. Behaviorally invisible except the overflow is gone.

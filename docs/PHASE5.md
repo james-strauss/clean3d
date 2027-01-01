@@ -240,11 +240,11 @@ Clients use ONLY clioLoadModel(.3DS)+clioLoadTexture(TGA/PNG)+LoadImage.
 
 ## Session 6 checkpoint (model pipeline)
 DONE since last checkpoint:
-- clio_load_PLY2 @0x86c4 -> src/clioply2.c  [oracle-verified incl. its
+- clio_load_PLY2 @0x86c4 -> src/clio/clioply2.c  [oracle-verified incl. its
   NULL face-pointer crash; .ply2 end-to-end aborts inside
   clio_delete_model on both builds (material_names NULL) - faithful]
-- clio_translate_model @0x3ac4 -> src/cliotranslate.c [ctx,inter -> CLmodel]
-- clioLoadModel @0x299c -> src/cliomodel.c  [.cl path byte-identical
+- clio_translate_model @0x3ac4 -> src/clio/cliotranslate.c [ctx,inter -> CLmodel]
+- clioLoadModel @0x299c -> src/clio/cliomodel.c  [.cl path byte-identical
   incl verbose; unknown-format path identical; verbose logging identical]
 - clioTestMesh rewritten (type-agnostic slots 0x0c/0x14/0x24/0x2c/0x30;
   two error strings swapped to correct conditions; bounds loop uses the
@@ -255,7 +255,7 @@ DONE since last checkpoint:
 - header fixes: CLIOMesh.colours inline CLcolour*; CLIOModel.vertices
   flat CLvertex*; loaders take filename only (ZFX takes ctx) and return
   CLIOModel* (ZFX returns CLmodel* straight into the post-stage)
-- src/cliostubs.c: clio_load_3DS/OBJ/PLY/ZFX = return NULL placeholders
+- src/clio/cliostubs.c: clio_load_3DS/OBJ/PLY/ZFX = return NULL placeholders
 
 NEXT SESSION - critical path (only real assets are 3DS):
 1. clio_load_3DS @0x4048 (5874B) + read_face @0x573c (549B), source file
@@ -277,7 +277,7 @@ NEXT SESSION - critical path (only real assets are 3DS):
 
 ## Session 8 checkpoint — clio_load_3DS COMPLETE (76/76 battery)
 
-`src/clio3ds.c` now passes the full model battery: 38 .3DS files x {verbose
+`src/clio/clio3ds.c` now passes the full model battery: 38 .3DS files x {verbose
 trace, quiet data dump via /tmp/tr2.c probe printing materials, context
 textures incl. image format/type, per-mesh vertices/texcoords/colours,
 primitive-set index lists} = 76/76 byte-identical vs the oracle, including
@@ -329,7 +329,7 @@ the previously failing UB files (12clearing_ring etc.).
 
 ## Session 9 checkpoint — heightmap loader + 8-bit TGA stack-residue mystery
 
-### clioLoadHeightmap / clio_build_heightmap (src/clioheight.c) — DONE
+### clioLoadHeightmap / clio_build_heightmap (src/clio/clioheight.c) — DONE
 
 Fully reconstructed from disassembly + black-box fitting:
 
@@ -356,7 +356,7 @@ Fully reconstructed from disassembly + black-box fitting:
 New battery `make probe-height`: 24 TGA assets, full vertex + index dumps
 + texcoord samples = **24/24 identical** (heap-garbage heights included!).
 
-### 8-bit TGA 'unsure' path: the 0x55 leak explained (src/cliotga.c)
+### 8-bit TGA 'unsure' path: the 0x55 leak explained (src/clio/cliotga.c)
 
 decode_raw_packet/decode_rle_packet read the per-pixel temp with
 `fread(1, element_size, local)`; for element_size < 3 the UNWRITTEN high
@@ -378,7 +378,7 @@ probe-clioload OK (94 files), probe-height OK (24 files).
 
 ## Session 10: clio_load_OBJ + the normalise-precision fix
 
-### clio_load_OBJ (src/clioobj.c) - COMPLETE, 22/22 byte-identical
+### clio_load_OBJ (src/clio/clioobj.c) - COMPLETE, 22/22 byte-identical
 
 Three-pass text loader with persistent static counters (0x228..0x248):
 face_seen, mtl_seen, mesh_vertex_base, num_vertices, num_normals,
@@ -451,7 +451,7 @@ equiv-check OK, equiv-gl OK, equiv-clu OK (fully byte-green now),
 probe-clio OK, probe-clioload OK (94 files), probe-height OK (24 files),
 probe-obj OK (22 runs: 8 crafted + 3 game models x {quiet,verbose}).
 
-## Session 11: clio_load_PLY (src/clioply.c) - COMPLETE, 22/22 byte-identical
+## Session 11: clio_load_PLY (src/clio/clioply.c) - COMPLETE, 22/22 byte-identical
 
 Third loader in the family; source file 'clioply.c' (error line numbers
 90/98/399 embedded in messages).  A 'default' material + names/mti
