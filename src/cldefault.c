@@ -83,8 +83,9 @@ CLtexture* clDefaultTexture(CLtexture* texture)
     clDefaultImage(&texture->image);
     texture->min_filter     = GL_NEAREST;
     texture->mag_filter     = GL_NEAREST;
-    texture->wrap_s         = GL_REPEAT;
-    texture->wrap_t         = GL_REPEAT;
+    texture->wrap_s         = 0x2901; /* GL_MODULATE, sic */
+
+    texture->wrap_t         = 0x2901; /* sic */
     texture->texture_object = 0;
     return texture;
 }

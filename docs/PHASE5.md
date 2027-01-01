@@ -153,3 +153,35 @@ num_COLOURS field - faithful 2007 bug) and walks a nonexistent
   exact match to the originals.
 - clio_print_model uses 'model->...' labels... NOT: it prints
   'del->...' prefixes (debug leftovers); Test fns print 'model->...'.
+
+## libpng/libjpeg dependency (clio_load_PNG/CLIJPEG)
+libCLIO imports png_create_read_struct/png_read_png/... (libpng-1.2 era)
+and jpeg_CreateDecompress/... (libjpeg-62 era) with NO DT_NEEDED: they
+resolve at runtime from libraries the *client* loads.  On a modern box
+with libpng16 the ORIGINAL clio_load_PNG prints
+"clio_load_PNG() : ERROR : Could not create libpng read struct"
+(libpng16 rejects ver-string "1.2.8") and LoadImage falls back to the
+pre-created clDefaultImage(clNewImage()) 2x2 image.  Reproduced by
+linking ours against libpng16 with the same hardcoded 1.2.8 string.
+
+## clioLoadImage dispatch (decoded @0x2744)
+image = clDefaultImage(clNewImage());
+dot = strrchr(name,'.'); lowercase/UPPERCASE ext:
+  png -> clio_load_PNG(image, name)   [in-place fill, (image,name) order!]
+  jpg -> clio_load_JPEG(image, name)
+  tga -> clio_load_TGA(image, name)
+  else printf("clioLoadImage() : ERROR : image format unknown.\n")
+return image (ALWAYS the pre-made image, even on error!).
+
+## clioLoadTexture (decoded @0x2928)
+img = clioLoadImage(name); if (!img) return NULL;
+tex = clInitTexture(clNewTexture());
+tex->+0x14 = 0x2703; +0x18 = 0x2601; +0x1c = 0x2901; +0x20 = 0x2901;
+cluSetTextureImage(tex, img); clDeleteImage(img); return tex;
+
+## CLtexture layout CONFIRMED by hex-dump probe (0x28 bytes)
+image(0x14: w,h,format,type,data*), min@0x14, mag@0x18, f1c@0x1c,
+f20@0x20, texture_object@0x24.
+clDefaultTexture sets min=mag=0x2600 (GL_NEAREST) and f1c=f20=0x2901
+(GL_MODULATE - sic, NOT GL_REPEAT; earlier GL_REPEAT guess was wrong;
+it escaped the values battery because clDefaultTexture touches GL).
