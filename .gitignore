@@ -18,3 +18,6 @@ tests/equiv_*_oracle
 tests/equiv_*_new
 tests/equiv_*_oracle.err
 tests/equiv_*_new.err
+
+# regenerable mock stub libraries
+mock/*.so*

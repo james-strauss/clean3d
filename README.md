@@ -1,50 +1,78 @@
-# clean — Clean3D reconstruction
+# Clean3D — reconstruction
 
-Reconstruction of the Clean3D C graphics library (onetwenty.org, ~2005-2007),
-whose source was lost. Original artefacts available: the 32-bit binaries
-`libCL.so`, `libCLU.so`, `libCLIO.so` (in `~/working/zf_new`, not stripped)
-and two client projects that link against them (`~/working/zf_new` =
-Zyberflux, `~/working/xg` = eXperimental Geometry).
+A from-the-binaries reconstruction of **Clean3D** (onetwenty.org,
+c. 2005–2007), a small C 3D graphics library built on OpenGL 1.x fixed
+function pipeline. The original source was lost; what survived were the
+stripped-free 32-bit shared libraries `libCL.so`, `libCLU.so`,
+`libCLIO.so` (GCC 3.4.3, i386, 28 Mar 2007) and two client projects
+that link against them: the game *Zyberflux* and *eXperimental
+Geometry* (xg).
 
-**Status: phase 2 complete (mutators, state, containers, full print
-family).** Phases 1-2 of libCL and libCLU are reimplemented in `src/`
-and verified byte-identical to the originals via
-`make -C tests equiv-check` (two batteries: `equiv_values` and
-`equiv_mutators`, both stdout-diffed with `%p` masked). The
-recovered API surface, verified struct layouts, and a live oracle test
-harness against the original binaries underpin this. See
-`docs/FINDINGS.md` for everything proven so far, and
-`docs/api_{CL,CLU,CLIO}.txt` for the complete recovered symbol lists
-(151 + 165 + 48 functions). Prerequisite: Mesa 32-bit GL headers/libs
-(`libgl-dev` + i386 multilib) plus `gcc-multilib libc6-dev-i386`.
+The goal is a **source-compatible, behaviour-equivalent** rebuild. The
+method is a live-oracle test harness: every battery runs twice, once
+linked against the 2007 binaries and once against the rebuild, and the
+outputs are diffed byte-for-byte (including stderr, and in one case
+including an identical `malloc()` abort).
+
+## Status
+
+All of libCL (151 functions) and libCLU (165 functions) are complete
+and equivalence-verified. libCLIO (48 functions) is complete except
+`clio_load_ZFX` and the two libpng/libjpeg paths (untestable beyond
+error paths without 32-bit dev images; implemented from disassembly
+and exercised against mock libraries).
+
+Verified by eight green batteries:
+
+| command (`cd tests && make …`) | covers |
+|---|---|
+| `equiv-check`   | libCL values, mutators, state, print, binary `.cl` I/O |
+| `equiv-gl`      | every GL call, traced against a recording mock libGL/libGLU |
+| `equiv-clu`     | libCLU maths/geometry, incl. identical heap-corruption abort |
+| `probe-clio`    | libCLIO internal helpers (bit readers, strings, feature state) |
+| `probe-clioload`| 94 image files: TGA (incl. stack-residue bytes), PNG/JPEG error paths |
+| `probe-height`  | 24 TGA heightmaps → CLmodel, vertex-by-vertex |
+| `probe-obj`     | Wavefront OBJ: 3-pass loader, MTL, degenerate faces, 22 runs |
+| `probe-ply`     | PLY: ASCII/binary-big/little-endian + every misparse quirk |
+
+Loaders reconstructed so far: binary `.cl` context format, 3DS
+(76/76 byte-identical across two decode passes), OBJ, PLY, PLY2, TGA,
+PNG, JPEG, heightmaps. Remaining: ZFX, and `libCLUT` (a companion lib
+with no surviving binary — reconstructable only from xg call sites).
+
+`docs/QUIRKS.md` is the register of every original bug faithfully
+reproduced (heap overflows, use-after-free, PLY endianness confusion,
+loaders that `exit(1)`…) together with a fix-up strategy for a future
+clean variant.
 
 ## Layout
 
-    include/cl.h    recovered core header (all struct layouts verified)
-    include/clu.h   recovered utility header (partial: signatures TODO)
-    include/clio.h  recovered I/O header (partial: signatures TODO)
-                    build must use Mesa headers)
-    docs/           findings + full recovered API lists + disassembly
-    tests/          32-bit oracle tests linked against the ORIGINAL libs
-    src/            (empty — implementation goes here)
+    include/   recovered headers: cl.h clu.h clio.h (struct layouts
+               pinned by tests/test_header_sizes against the originals)
+    src/       rebuilt library sources (~8.8k lines)
+    tests/     32-bit oracle + equivalence batteries (see table above)
+    mock/      sources for the recording mock libGL/libGLU and stub
+               libpng/libjpeg used by the batteries (`make -C tests mock`)
+    docs/      FINDINGS.md (running research log), PHASE5.md (loader
+               sessions), QUIRKS.md, full disassembly of the three
+               original libraries (CL.asm CLU.asm CLIO.asm io_disasm.txt)
+               and recovered API listings (api_*.txt)
 
-## Tests
+## Prerequisites
 
-    make && cd tests && make equiv-check   # phase 1+2 equivalence, must say EQUIV OK twice
-    cd tests && make test                  # oracle layout/ABI tests
+Building the libraries is a plain `make` but needs 32-bit tooling:
+`gcc-multilib` and `libc6-dev-i386` on Debian/Ubuntu. The equivalence
+batteries additionally need the original `libCL.so` `libCLU.so`
+`libCLIO.so` and, for the asset-driven loaders, the Zyberflux `data/`
+directory; both live outside this repository and are located via the
+Make variable `ZFORIG` (default `~/working/zf_new`):
 
-Oracle tests run the *original* libraries to validate recovered layouts
-and ABI. `test_header_sizes.c` pins every recovered struct's size and
-field offsets. Prerequisite (installed 2026-01-01 on this machine):
-`sudo apt install gcc-multilib libc6-dev-i386`.
+    ZFORIG=/path/to/zf_new make -C tests equiv-check
 
-## Suggested order of work
+## Reading order for the curious
 
-1. `src/` value + math families (cl*.c copies/defaults, clu maths, clu set)
-   — fully oracle-testable today against the reference .so files.
-2. Mesh/model/context management, print/read/write round-trips.
-3. File loaders (3DS/OBJ/PLY/ZFX/JPEG/PNG/TGA/heightmap) — test against
-   the 43 MB of assets in `~/working/zf_new/data`.
-4. OpenGL render/load/state functions (needs a 32-bit GL context).
-5. `clut` companion lib (only xg demos use it; reconstruct from calls).
-6. Build & run `xg` and `zf_new` against the rebuilt library.
+1. `docs/QUIRKS.md` — what the originals actually did (spoiler: a lot).
+2. `docs/FINDINGS.md` — how each fact was proven (probes, disassembly).
+3. `docs/PHASE5.md` — the file-format reverse-engineering sessions,
+   including two-pass 3DS chunk decoding with an fseek-tracing shim.
+4. The disassembly in `docs/*.asm` — the source of all truth.
