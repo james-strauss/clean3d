@@ -80,6 +80,17 @@ Make variable `ZFORIG` (default `~/working/zf_new`):
 
     ZFORIG=/path/to/zf_new make -C tests equiv-check
 
+## Backlog (parked, in priority order)
+
+1. **IO-17 TGA heap-overflow fix + `CL3D_CLEAN` dual-build pilot** —
+   full spec and battery design in `docs/QUIRK-FIX-PLAN.md` (ready to
+   implement; all research done).
+2. Follow-on fixes in the order listed in that plan (CL-01, CL-02,
+   CU-05, IO-10, IO-14, CL-03) reusing the dual-build mechanism.
+3. License file decision for publication.
+4. Minor: two missing GLUT enum values in `include/GL/glut.h`
+   (freeglut's benign "missing enum handle 257/258" nag at runtime).
+
 ## Reading order for the curious
 
 1. `docs/QUIRKS.md` — what the originals actually did (spoiler: a lot).

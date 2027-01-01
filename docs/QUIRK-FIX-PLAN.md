@@ -1,5 +1,9 @@
 # Fix plan — IO-17: TGA packet-framing heap overflow
 
+> **STATUS: PLANNED — PARKED (session 18).**  All research is complete
+> (root cause ASAN-proven, XX-04 resolved, corpus + battery design
+> final); implementation deliberately deferred.  See README "Backlog".
+
 **Chosen quirk: IO-17 (`clio_load_TGA`).**  Session 18 made it the
 highest-value fix in the register:
 
