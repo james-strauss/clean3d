@@ -82,9 +82,17 @@ CLmodel* clio_load_OBJ(CLcontext* context, const char* filename);
 CLmodel* clio_load_PLY(CLcontext* context, const char* filename);
 CLmodel* clio_load_PLY2(CLcontext* context, const char* filename);
 CLmodel* clio_load_ZFX(CLcontext* context, const char* filename);
-CLimage* clio_load_JPEG(const char* filename);
-CLimage* clio_load_PNG (const char* filename);
-CLimage* clio_load_TGA (const char* filename);
+void clio_load_JPEG(CLimage* image, const char* filename);
+void clio_load_PNG (CLimage* image, const char* filename);
+void clio_load_TGA (CLimage* image, const char* filename);
+
+/* TGA packet layer (exported by the original) */
+int  get_packet_type(unsigned char* byte);
+void decode_rle_packet(unsigned char* count_byte, FILE* file,
+                       unsigned char* out);
+void decode_raw_packet(unsigned char* count_byte, FILE* file,
+                       unsigned char* out, int type);
+void read_packet(FILE* file, unsigned char* out);
 
 /* ------------------------------------------------------------------ */
 /* Intermediate model building                                         */

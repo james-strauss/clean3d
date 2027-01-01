@@ -185,3 +185,17 @@ f20@0x20, texture_object@0x24.
 clDefaultTexture sets min=mag=0x2600 (GL_NEAREST) and f1c=f20=0x2901
 (GL_MODULATE - sic, NOT GL_REPEAT; earlier GL_REPEAT guess was wrong;
 it escaped the values battery because clDefaultTexture touches GL).
+
+## probe-clioload results (TGA + texture battery)
+24 TGAs + PNG behaviour, per-file oracle-vs-rebuild:
+- ALL 32/24-bit TGAs + all PNGs (identical libpng-import failures) match
+  byte-for-byte, including the LoadTexture GL call trace under mock GL.
+- 3 files diverge (END_PLA2/START_P2/WAS2 .TGA): all are 8-bit (bpp=8 ->
+  element size 1) "fake-RLE" files where the ORIGINAL leaks *uninitialised
+  stack bytes* (decode_raw/rle 'pixel' locals, bytes 1..2) into the image.
+  The residue value differs per call history (0x00 in one file, 0x55 in
+  another) - pure UB; unreproducible at source level.  Accepted divergence.
+- LoadTexture on ammo_drone/AMMO_DRO.TGA heap-corrupts and aborts
+  (rc 134) identically on both builds; battery runs one file per process.
+- clio_load_TGA prints ENTRY/EXIT unconditionally here because
+  clIsEnabled(0x10000) is on by default (CL mask = 0xFFFFFFFF).

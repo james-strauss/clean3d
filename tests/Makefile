@@ -24,6 +24,12 @@ probe_clio_oracle: probe_clio.c
 probe_clio_new: probe_clio.c ../lib/libCLIO.so
 	gcc $(LD32) -I../include $< ../lib/libCLIO.so -Wl,-rpath,'$$ORIGIN/../lib' -o $@
 
+
+
+
+
+
+
 probe-clio: probe_clio_oracle probe_clio_new
 	@./probe_clio_oracle > /tmp/clio_o.out 2> /tmp/clio_o.err; echo "rc=$$?" >> /tmp/clio_o.out
 	@./probe_clio_new    > /tmp/clio_n.out 2> /tmp/clio_n.err; echo "rc=$$?" >> /tmp/clio_n.out
@@ -123,3 +129,24 @@ test: all
 clean:
 	rm -f test_ref_math test_ref_layouts test_ref_defaults test_ref_containers \
 	      equiv_oracle equiv_new equiv_m_oracle equiv_m_new
+
+# --- clioload image/texture equivalence (TGA data + LoadTexture GL trace) ---
+
+probe_clioload_oracle: probe_clioload.c
+	gcc $(LD32) -I../include $< $(ZFORIG)/libCLIO.so $(ZFORIG)/libCLU.so $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,--no-as-needed -lm -o $@
+
+probe_clioload_new: probe_clioload.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../lib' -Wl,--no-as-needed -lm -o $@
+
+probe-clioload: probe_clioload_oracle probe_clioload_new
+	@fail=0; n=0; \
+	for f in $$(find $(ZFORIG)/data -iname '*.tga' -o -iname '*.png' | sort); do \
+	  n=$$((n+1)); \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_clioload_oracle "$$f" > /tmp/co_o.out 2>&1; oc=$$?; \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_clioload_new    "$$f" > /tmp/co_n.out 2>&1; nc=$$?; \
+	  if ! diff -q /tmp/co_o.out /tmp/co_n.out > /dev/null || [ "$$oc" != "$$nc" ]; then \
+	    sed -i -e 's|./probe_clioload_oracle:|probe:|' -e 's|.*/libCLIO.so|libCLIO.so|' /tmp/co_o.out; sed -i -e 's|./probe_clioload_new:|probe:|' -e 's|.*/libCLIO.so|libCLIO.so|' /tmp/co_n.out; \
+	    if ! diff -q /tmp/co_o.out /tmp/co_n.out > /dev/null || [ "$$oc" != "$$nc" ]; then echo "DIFF $$f (rc $$oc vs $$nc)"; diff /tmp/co_o.out /tmp/co_n.out | head -6; fail=1; fi; \
+	  fi; \
+	done; \
+	if [ $$fail = 0 ]; then echo "PROBE-CLIOLOAD OK ($$n files)"; else echo "PROBE-CLIOLOAD FAILED"; fi

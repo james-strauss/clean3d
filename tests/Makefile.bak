@@ -1,0 +1,148 @@
+# Makefile for reconstruction tests.
+#   1. Oracle tests: 32-bit, linked against the ORIGINAL libraries in
+#      ~/working/zf_new — validate recovered layouts/ABI against the real thing.
+#   2. Header tests: compile-only layout assertions (test_header_sizes.c).
+#
+# (Before gcc-multilib/libc6-dev-i386 were installed, these needed a
+#  -nostdlib + crt32.S workaround; see git history / FINDINGS.md. Plain
+#  -m32 links work now.)
+
+ZFORIG   ?= $(HOME)/working/zf_new
+ORIGLIBS := $(ZFORIG)/libCL.so $(ZFORIG)/libCLU.so
+GL32     ?= /usr/lib/i386-linux-gnu/libGL.so.1
+OURLIBS  := ../lib/libCL.so ../lib/libCLU.so
+LD32     := -m32 -Wl,--allow-shlib-undefined -Wl,-z,lazy
+
+.PHONY: all test clean equiv equiv-check
+
+equiv: equiv_oracle equiv_new equiv_m_oracle equiv_m_new equiv_gl_oracle equiv_gl_new
+
+PROBE_CLIO_ORIG := $(ZFORIG)/libCLIO.so
+probe_clio_oracle: probe_clio.c
+	gcc $(LD32) -I../include $< $(PROBE_CLIO_ORIG) -o $@
+
+probe_clio_new: probe_clio.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+probe_clioload_oracle: probe_clioload.c
+	gcc $(LD32) -I../include $< $(ZFORIG)/libCLIO.so $(ZFORIG)/libCLU.so $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -o $@
+
+probe_clioload_new: probe_clioload.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+probe-clioload: probe_clioload_oracle probe_clioload_new
+	@set -e; \
+	LD_PRELOAD=/usr/lib/i386-linux-gnu/libm.so.6 LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_clioload_oracle $(ZFORIG)/data > /tmp/clioo.out 2>&1 || true; \
+	LD_PRELOAD=/usr/lib/i386-linux-gnu/libm.so.6 LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_clioload_new    $(ZFORIG)/data > /tmp/clion.out 2>&1 || true; \
+	if diff -q /tmp/clioo.out /tmp/clion.out > /dev/null; then echo "PROBE-CLIOLOAD OK ($$(grep -c '^==' /tmp/clioo.out) files)"; else echo "PROBE-CLIOLOAD DIFF:"; diff /tmp/clioo.out /tmp/clion.out | head -20; fi
+
+probe_clioload_oracle: probe_clioload.c
+	gcc $(LD32) -I../include $< $(ZFORIG)/libCLIO.so $(ZFORIG)/libCLU.so $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -o $@
+
+probe_clioload_new: probe_clioload.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+probe-clioload: probe_clioload_oracle probe_clioload_new
+	@LD_PRELOAD=/usr/lib/i386-linux-gnu/libm.so.6 LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_clioload_oracle $(ZFORIG)/data > /tmp/clioo.out 2>&1 || true; \
+	LD_PRELOAD=/usr/lib/i386-linux-gnu/libm.so.6 LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_clioload_new $(ZFORIG)/data > /tmp/clion.out 2>&1 || true; \
+	if diff -q /tmp/clioo.out /tmp/clion.out > /dev/null; then echo "PROBE-CLIOLOAD OK ($$(grep -c '^==' /tmp/clioo.out) files)"; else echo "PROBE-CLIOLOAD DIFF:"; diff /tmp/clioo.out /tmp/clion.out | head -20; fi
+
+probe-clio: probe_clio_oracle probe_clio_new
+	@./probe_clio_oracle > /tmp/clio_o.out 2> /tmp/clio_o.err; echo "rc=$$?" >> /tmp/clio_o.out
+	@./probe_clio_new    > /tmp/clio_n.out 2> /tmp/clio_n.err; echo "rc=$$?" >> /tmp/clio_n.out
+	@diff /tmp/clio_o.out /tmp/clio_n.out > /tmp/clio_d.out && \
+	 diff /tmp/clio_o.err /tmp/clio_n.err > /tmp/clio_de.out && \
+	 echo "PROBE-CLIO OK" || { echo "PROBE-CLIO DIFF:"; cat /tmp/clio_d.out /tmp/clio_de.out | head -40; }
+
+
+equiv_oracle: equiv_values.c
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
+
+equiv_new: equiv_values.c ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(GL32) -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+equiv_m_oracle: equiv_mutators.c
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
+
+equiv_m_new: equiv_mutators.c ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(GL32) -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+MOCKDIR := ../mock
+
+mock: $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1
+
+$(MOCKDIR)/libGL.so.1: mockgl.c
+	@mkdir -p $(MOCKDIR)
+	gcc -m32 -shared -fPIC -o $@ $< -Wl,-soname,libGL.so.1
+
+$(MOCKDIR)/libGLU.so.1: mockglu.c
+	@mkdir -p $(MOCKDIR)
+	gcc -m32 -shared -fPIC -o $@ $< -Wl,-soname,libGLU.so.1
+
+equiv_gl_oracle: equiv_gl.c mock
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -o $@
+
+equiv_gl_new: equiv_gl.c mock ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+equiv-gl: equiv_gl_oracle equiv_gl_new
+	./equiv_gl_oracle > /tmp/equiv_gl_oracle.out 2>/tmp/equiv_gl_oracle.err; rc1=$$?; \
+	./equiv_gl_new    > /tmp/equiv_gl_new.out    2>/tmp/equiv_gl_new.err;    rc2=$$?; \
+	echo "gl: oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_gl_oracle.out /tmp/equiv_gl_new.out && echo "EQUIV OK (gl)"; \
+	diff /tmp/equiv_gl_oracle.err /tmp/equiv_gl_new.err && echo "STDERR OK (gl)"
+
+../lib/libCL.so:
+	$(MAKE) -C .. all
+
+equiv_clu_oracle: equiv_clu.c mock
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -o $@ -lm
+
+equiv_clu_new: equiv_clu.c mock ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -Wl,-rpath,'$$ORIGIN/../lib' -o $@ -lm
+
+equiv-clu: equiv_clu_oracle equiv_clu_new mock
+	./equiv_clu_oracle > /tmp/equiv_clu_oracle.out 2>/tmp/equiv_clu_oracle.err; rc1=$$?; \
+	./equiv_clu_new    > /tmp/equiv_clu_new.out    2>/tmp/equiv_clu_new.err;    rc2=$$?; \
+	echo "clu: oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_clu_oracle.out /tmp/equiv_clu_new.out && echo "EQUIV OK (clu)"; \
+	diff /tmp/equiv_clu_oracle.err /tmp/equiv_clu_new.err && echo "STDERR OK (clu)"
+
+equiv-check: equiv
+	./equiv_oracle > /tmp/equiv_oracle.out 2>/dev/null; rc1=$$?; \
+	./equiv_new      > /tmp/equiv_new.out    2>/dev/null; rc2=$$?; \
+	echo "values: oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_oracle.out /tmp/equiv_new.out && echo "EQUIV OK (values)"; \
+	./equiv_m_oracle > /tmp/equiv_m_oracle.out 2>/dev/null; rc3=$$?; \
+	./equiv_m_new    > /tmp/equiv_m_new.out    2>/dev/null; rc4=$$?; \
+	echo "mutators: oracle rc=$$rc3 new rc=$$rc4"; \
+	sed 's/0x[0-9a-f]*/0xPTR/g' /tmp/equiv_m_oracle.out > /tmp/equiv_m_oracle.mask; \
+	sed 's/0x[0-9a-f]*/0xPTR/g' /tmp/equiv_m_new.out    > /tmp/equiv_m_new.mask; \
+	diff /tmp/equiv_m_oracle.mask /tmp/equiv_m_new.mask && echo "EQUIV OK (mutators)"; \
+	$(MAKE) equiv-gl
+
+all: test_ref_math test_ref_layouts test_ref_defaults test_ref_containers header-sizes
+
+test_ref_math: test_ref_math.c
+	gcc $(LD32) $< $(ORIGLIBS) -o $@
+
+test_ref_layouts: test_ref_layouts.c
+	gcc $(LD32) $< $(ORIGLIBS) -o $@
+
+test_ref_defaults: test_ref_defaults.c
+	gcc $(LD32) -Wl,--export-dynamic $< $(ORIGLIBS) -o $@
+
+test_ref_containers: test_ref_containers.c
+	gcc $(LD32) -Wl,--export-dynamic $< $(ORIGLIBS) -o $@
+
+header-sizes:
+	gcc -m32 -Wall -I../include -c test_header_sizes.c -o /dev/null
+	@echo "header-sizes OK"
+
+test: all
+	./test_ref_math && echo "ORACLE MATH OK"
+	@echo "run ./test_ref_layouts, ./test_ref_defaults, ./test_ref_containers manually (diagnostic dumps)"
+
+clean:
+	rm -f test_ref_math test_ref_layouts test_ref_defaults test_ref_containers \
+	      equiv_oracle equiv_new equiv_m_oracle equiv_m_new
