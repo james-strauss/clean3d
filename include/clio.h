@@ -78,7 +78,7 @@ typedef struct cliomodel
 /* ------------------------------------------------------------------ */
 /* Format-specific loaders                                             */
 /* ------------------------------------------------------------------ */
-CLIOModel* clio_load_3DS (const char* filename);
+CLIOModel* clio_load_3DS(const char* filename);
 CLIOModel* clio_load_OBJ (const char* filename);
 CLIOModel* clio_load_PLY (const char* filename);
 CLIOModel* clio_load_PLY2(const char* filename);

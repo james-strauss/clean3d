@@ -52,11 +52,17 @@ equiv_m_new: equiv_mutators.c ../lib/libCL.so ../lib/libCLU.so
 
 MOCKDIR := ../mock
 
-mock: $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1
+mock: $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62
 
 $(MOCKDIR)/libGL.so.1: mockgl.c
 	@mkdir -p $(MOCKDIR)
 	gcc -m32 -shared -fPIC -o $@ $< -Wl,-soname,libGL.so.1
+
+$(MOCKDIR)/libpng16.so.16: ../mock/imagemocks.c
+	gcc $(LD32) -shared -fPIC -nostartfiles $< -Wl,-soname,libpng16.so.16 -o $@
+
+$(MOCKDIR)/libjpeg.so.62: ../mock/imagemocks.c
+	gcc $(LD32) -shared -fPIC -nostartfiles $< -Wl,-soname,libjpeg.so.62 -o $@
 
 $(MOCKDIR)/libGLU.so.1: mockglu.c
 	@mkdir -p $(MOCKDIR)

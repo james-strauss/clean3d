@@ -272,3 +272,55 @@ NEXT SESSION - critical path (only real assets are 3DS):
 4. Model battery: clioLoadModel on 38 .3DS -> print full CLmodel trees
    (vertices/meshes/ps + stderr logs) oracle vs new, one file per proc.
 5. clio_build_heightmap/clioLoadHeightmap; then libCLUT.
+
+---
+
+## Session 8 checkpoint — clio_load_3DS COMPLETE (76/76 battery)
+
+`src/clio3ds.c` now passes the full model battery: 38 .3DS files x {verbose
+trace, quiet data dump via /tmp/tr2.c probe printing materials, context
+textures incl. image format/type, per-mesh vertices/texcoords/colours,
+primitive-set index lists} = 76/76 byte-identical vs the oracle, including
+the previously failing UB files (12clearing_ring etc.).
+
+### Hard-won 3DS facts (all verified with an fseek-tracing LD_PRELOAD shim)
+
+- **Two passes with DIFFERENT dispatch tables.**
+  pass 1 (counting): handles only 0x4120 (+poly count), 0x4000 (name
+  string), 0x4100 (mesh++), 0x4110 (vertex count +=), 0x4130 (name string +
+  face-table count), 0x3D3D/0x4D4D (descend, consume nothing), 0xA200
+  (texture++), 0xAFFF (material++). EVERYTHING ELSE = default
+  fseek(chunk_length-6).
+  **The pass-1 blob skips have NO -6**: 0x4110 seeks n*12, 0x4120 n*8,
+  0x4130 n*2 (the handler jumps into the middle of the default fseek
+  argument sequence, skipping its `sub $6`).
+- pass 2 (filling): full handler set as reconstructed; state chunks
+  0xA010-0xA050 consume NOTHING (colour_type only); 0x0011 reads exactly 3
+  bytes (rgb/255 -> ambient/diffuse/specular by colour_type 1/2/3, alpha
+  forced 1.0, emission reset to (0,0,0,1)); 0x0030 reads u16 percent:
+  state4 shininess=pct/100*128, state5 shininess*=pct/100,
+  state6 diffuse.a=1-pct/100; bad state prints and exit(1).
+  0x0002/0x0100 = verbose prints + fseek(4); 0x4150 = prints +
+  skip(len-6); 0x4160/0x4165 = plain default skip (no prints).
+- 0x4130 = string, u16 count, gather ps indices from the private face
+  scratch (written by pass-2 0x4120, faces stored as 3 u32),
+  mesh->vertices = identity range from model->num_vertices.
+- 0x4140 guard: `num_meshes >= total_meshes` (from -0x48 saved after
+  pass 1) -> warn + skip.
+- fopen failure: prints "clio3ds.c(119)" style line and returns NULL.
+- fclose failure prints "clio3ds.c(664)".
+
+### Other session-8 changes
+
+- `mock/imagemocks.c` + mock/libpng16.so.16 + mock/libjpeg.so.62: mock
+  image libraries (identical early-return behavior on both sides; the
+  original libCLIO has NO DT_NEEDED for libpng/libjpeg - clients supply
+  them; undefined-symbol death on PNG textures is thus identical too).
+- cliotranslate.c: added the verbose "add model to context" print.
+- cliostubs.c reduced to OBJ/PLY/ZFX only.
+- `tests/Makefile`: mock target now builds image mocks.
+
+### Remaining Phase 5
+- clio_load_OBJ / clio_load_PLY / clio_load_ZFX (still stubs).
+- clioLoadHeightmap + clio_build_heightmap.
+- libCLUT reconstruction.
