@@ -12,3 +12,9 @@ tests/test_ref_defaults
 tests/test_ref_containers
 tests/probe_values
 tests/probe_inits
+tests/probe_*_oracle
+tests/probe_*_new
+tests/equiv_*_oracle
+tests/equiv_*_new
+tests/equiv_*_oracle.err
+tests/equiv_*_new.err

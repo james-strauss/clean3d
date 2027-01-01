@@ -131,24 +131,37 @@ void cliomodel_add_material(CLIOModel* model, CLmaterial* material,
     {
         model->materials = (CLmaterial**)realloc(
             model->materials, model->num_materials * sizeof(CLmaterial*));
-        model->materials[model->num_materials - 1] = material;
     }
+    else
+    {
+        /* original: fixed 0x4c byte allocation on first add */
+        model->materials = (CLmaterial**)malloc(0x4c);
+    }
+    model->materials[model->num_materials - 1] = material;
 
     if (model->material_names != NULL)
     {
         model->material_names = (char**)realloc(
             model->material_names, model->num_materials * sizeof(char*));
-        model->material_names[model->num_materials - 1] = name;
     }
+    else
+    {
+        model->material_names = (char**)malloc(4);
+    }
+    model->material_names[model->num_materials - 1] = name;
 
     if (model->material_texture_indices != NULL)
     {
         model->material_texture_indices = (unsigned int*)realloc(
             model->material_texture_indices,
-            model->num_materials * sizeof(unsigned int));
-        model->material_texture_indices[model->num_materials - 1] =
-            texture_index;
+            model->num_materials * sizeof(unsigned int*));
     }
+    else
+    {
+        model->material_texture_indices = (unsigned int*)malloc(4);
+    }
+    model->material_texture_indices[model->num_materials - 1] =
+        texture_index;
 }
 
 /* ------------------------------------------------------------------ */

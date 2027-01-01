@@ -156,37 +156,23 @@ CLmatrix* cluSetMatrixOrientation(CLmatrix* m, const CLUquaternion* q)
     float xx = (float)(x * x), yy = (float)(y * y), zz = (float)(z * z);
     float xy = (float)(x * y), xz = (float)(x * z), yz = (float)(y * z);
     float wx = (float)(w * x), wy = (float)(w * y), wz = (float)(w * z);
-    long double r[3][3], n;
-    int i;
+    float r0[3] = { (float)(1.0f - 2.0f * (float)(yy + zz)),
+                    (float)(2.0f * (float)(xy - wz)),
+                    (float)(2.0f * (float)(xz + wy)) };
+    float r1[3] = { (float)(2.0f * (float)(xy + wz)),
+                    (float)(1.0f - 2.0f * (float)(xx + zz)),
+                    (float)(2.0f * (float)(yz - wx)) };
+    float r2[3] = { (float)(2.0f * (float)(xz - wy)),
+                    (float)(2.0f * (float)(yz + wx)),
+                    (float)(1.0f - 2.0f * (float)(xx + yy)) };
 
-    if (m == NULL || q == NULL) return NULL;
+    cluNormalNormalise((CLnormal*)r0);
+    cluNormalNormalise((CLnormal*)r1);
+    cluNormalNormalise((CLnormal*)r2);
 
-    r[0][0] = (float)(1.0f - 2.0f * (float)(yy + zz));
-    r[0][1] = (float)(2.0f * (float)(xy - wz));
-    r[0][2] = (float)(2.0f * (float)(xz + wy));
-
-    r[1][0] = (float)(2.0f * (float)(xy + wz));
-    r[1][1] = (float)(1.0f - 2.0f * (float)(xx + zz));
-    r[1][2] = (float)(2.0f * (float)(yz - wx));
-
-    r[2][0] = (float)(2.0f * (float)(xz - wy));
-    r[2][1] = (float)(2.0f * (float)(yz + wx));
-    r[2][2] = (float)(1.0f - 2.0f * (float)(xx + yy));
-
-    for (i = 0; i < 3; i++)
-    {
-        n = sqrtl(r[i][0] * r[i][0] + r[i][1] * r[i][1] + r[i][2] * r[i][2]);
-        if (n != 0.0L)
-        {
-            r[i][0] /= n;
-            r[i][1] /= n;
-            r[i][2] /= n;
-        }
-    }
-
-    m->m00 = (float)r[0][0]; m->m01 = (float)r[0][1]; m->m02 = (float)r[0][2];
-    m->m10 = (float)r[1][0]; m->m11 = (float)r[1][1]; m->m12 = (float)r[1][2];
-    m->m20 = (float)r[2][0]; m->m21 = (float)r[2][1]; m->m22 = (float)r[2][2];
+    m->m00 = r0[0]; m->m01 = r0[1]; m->m02 = r0[2];
+    m->m10 = r1[0]; m->m11 = r1[1]; m->m12 = r1[2];
+    m->m20 = r2[0]; m->m21 = r2[1]; m->m22 = r2[2];
 
     return m;
 }

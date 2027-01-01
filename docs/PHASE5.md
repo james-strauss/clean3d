@@ -375,3 +375,78 @@ the image with calloc'd buffer + leak-filled pixel data.
 ### Full battery status after session 9
 equiv-check OK, equiv-gl OK, equiv-clu OK, probe-clio OK,
 probe-clioload OK (94 files), probe-height OK (24 files).
+
+## Session 10: clio_load_OBJ + the normalise-precision fix
+
+### clio_load_OBJ (src/clioobj.c) - COMPLETE, 22/22 byte-identical
+
+Three-pass text loader with persistent static counters (0x228..0x248):
+face_seen, mtl_seen, mesh_vertex_base, num_vertices, num_normals,
+num_texcoords, num_meshes, num_tris, num_quads, line_count.
+
+* pass 1: pure counting; creates the CLIOMeshes (defaulted, textured=0,
+  material_index=0, texture_index=-1, primitiveset mode=GL_TRIANGLES).
+* pass 2: materials (mtllib/usemtl) + ps->num_indices counting +
+  ps->indices mallocs.
+* pass 3: vertex fill (sscanf "v %f %f %f") + face fill + per-mesh
+  vertex-array finalisation (mesh->vertices[j] = base + j).
+
+read_face(FILE*, CLIOModel*) (0x573c) decodes surprisingly simply:
+tokenise line[1..] on space/'/''tab; strtol ONLY when the previous char
+is a space (so v/vt/vn extra numbers are silently skipped); arr has 4
+slots at ebp-0xc8 with the line buffer immediately after (5th+ token
+clobbers the line itself - emulated with an ARR() alias macro);
+arr[j]-- then arr[j]-=mesh_vertex_base; >0x989680 =>
+'UNDERFLOW : vertex_indices[%u] is %u' + exit(1); n==3 stores 3 indices,
+n==4 stores SIX (v0,v1,v2, v0,v2,v3 - quads are triangulated at read
+time into ps->indices at slot (tris+2*quads)*3); any other n prints
+'WARNING : num_vertices = %u' (model non-NULL) then
+'WARNING : degenerate primitive, num_vertices = %u (%s) (%u) ' and
+RETURNS (no exit).
+
+mtl parse: fopen'd mtl file is NEVER closed (faithful fd leak).
+Structure: fresh name_buf+material at 63de entry; a private inner loop
+reads lines until a blank/EOF line triggers the add.  Indented lines are
+SKIPPED (the space-skip result is never used - dl stays ' ').
+'Ns'->strtod(line+3) shininess; 'Ka/Kd/Ks'->three strchr(' ')+1 strtod
+chains; 'd'->strtod(line+2)->diffuse.a; 'n'->strcpy(name,line+7).
+usemtl: strrchr(line,' ')+1, \n-trimmed, strcmp against material_names,
+LAST match wins -> mesh->material_index.  Material add:
+cliomodel_add_material now matches original: materials NULL =>
+malloc(0x4c) (!), names/mti NULL => malloc(4), else realloc(num*4).
+No materials at end => synthesised 'default' material with
+ambient=(1,0,0,1) diffuse=(0,1,0,1) specular=(0,0,1,1), mti=-1, all
+meshes material_index=0.
+
+Verbose-only print quirks: '%s() : !%s!' has NO trailing newline (next
+print continues on the closing '!'), while 'line_pointer=!%s!' and
+'material_filename=!%s!' DO end with \n.  The four line_pointer prints
+show: strchr(' ') result (with leading space!), after +1, after \n-cut,
+after trailing-space-cut.  The 'mesh %u has %u faces' loop only runs in
+verbose mode.
+
+Edge cases verified identical: 5-vertex face (degenerate warning), no
+slash in filename (texture_path = whole name via huge-unsigned
+substring), empty OBJ (mode stays 4, nv=0 skip at 60ba), badidx
+(UNDERFLOW path never fires since indices stay small).
+
+### cluNormalNormalise / cluQuaternionNormalise: divide by the FLOAT magnitude
+
+cluSetMatrixOrientation in the original normalises each row via
+cluNormalNormalise, which divides EXTENDED values by the FLOAT-ROUNDED
+magnitude (sqrt result is fstp'd to a DWORD before the fdivs).  The
+battery's 90-degree axis-angle case sits exactly at a float midpoint:
+extended divide -> 0x33800000 (wrong), float-rounded divisor -> value
+lands above midpoint -> 0x33800001 (matches).  Fixing normalise to
+`(float)((long double)v / mag_float)` (and mag>0 guard, NULL return on
+zero magnitude) made EQUIV CLU byte-green for the first time.
+cluSetMatrixOrientation now calls cluNormalNormalise on the three row
+triples exactly like the original.
+
+clio_fgets is (char* str, FILE* file) - confirmed by the read_face call
+site push order; do not 'fix' it.
+
+### Full battery status after session 10
+equiv-check OK, equiv-gl OK, equiv-clu OK (fully byte-green now),
+probe-clio OK, probe-clioload OK (94 files), probe-height OK (24 files),
+probe-obj OK (22 runs: 8 crafted + 3 game models x {quiet,verbose}).

@@ -133,14 +133,16 @@ CLnormal* cluNormalNormalise(CLnormal* n)
 {
     float mag;
     if (n == NULL) return NULL;
-    mag = sqrtf(n->i * n->i + n->j * n->j + n->k * n->k);
-    if (mag != 0.0f)
+    mag = cluNormalMagnitude(n);
+    if (mag > 0.0f)
     {
-        n->i /= mag;
-        n->j /= mag;
-        n->k /= mag;
+        /* original: extended division by the float-rounded magnitude */
+        n->i = (float)((long double)n->i / (long double)mag);
+        n->j = (float)((long double)n->j / (long double)mag);
+        n->k = (float)((long double)n->k / (long double)mag);
+        return n;
     }
-    return n;
+    return NULL;
 }
 
 float cluNormalDotProduct(const CLnormal* a, const CLnormal* b)
@@ -233,15 +235,16 @@ CLUquaternion* cluQuaternionNormalise(CLUquaternion* q)
 {
     float mag;
     if (q == NULL) return NULL;
-    mag = sqrtf(q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w);
-    if (mag != 0.0f)
+    mag = cluQuaternionMagnitude(q);
+    if (mag > 0.0f)
     {
-        q->x /= mag;
-        q->y /= mag;
-        q->z /= mag;
-        q->w /= mag;
+        q->x = (float)((long double)q->x / (long double)mag);
+        q->y = (float)((long double)q->y / (long double)mag);
+        q->z = (float)((long double)q->z / (long double)mag);
+        q->w = (float)((long double)q->w / (long double)mag);
+        return q;
     }
-    return q;
+    return NULL;
 }
 
 /* standard Hamilton product, in place: q = q * other */

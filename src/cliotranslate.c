@@ -138,6 +138,9 @@ CLmodel* clio_translate_model(CLcontext* context, CLIOModel* model)
         clModelAddMesh(newmodel, newmesh);
     }
 
+    if (clioIsEnabled(1))
+        printf("%s() : add model to context\n", "clio_translate_model");
+
     clContextAddModel(context, newmodel);
 
     free(material_map);
