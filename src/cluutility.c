@@ -83,7 +83,8 @@ void cluDefaultQuaternion(CLUquaternion* q)
 void cluDefaultPlane(CLUplane* p)
 {
     if (p == NULL) return;
-    p->a = 0.0f; p->b = 0.0f; p->c = 0.0f; p->d = 1.0f;
+    /* original stores 0.0f at a,b,d and 1.0f at c (offsets 0,4,c / 8) */
+    p->a = 0.0f; p->b = 0.0f; p->c = 1.0f; p->d = 0.0f;
 }
 
 void cluDefaultSphere(CLUsphere* s)
