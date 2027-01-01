@@ -112,6 +112,15 @@ struct is heap roulette.
 ### CL-18 [LEAK] clCopy* array pattern: alloc by count, leak when src NULL
 `src/cl/clcopy.c`. If destination alloc succeeds but the source array is
 NULL, the fresh buffer is leaked and the field set NULL.
+**Empirically confirmed faithful** (session 21) by A/B LeakSanitizer
+oracle `tests/oracle_cl18_leak.c`: identical probe run against the
+original 2007 `libCL.so` and the reconstruction leaks the identical
+75,776 bytes in 4 allocations (colours+normals+texcoords+edgeflags for
+a 2048-vertex mesh with those arrays NULL) - the original really does
+discard every fresh buffer whose source is NULL. A CLEAN-variant fix
+(free-or-skip instead of drop) is a candidate for the deferred
+`CL3D_CLEAN` build, not the frozen one. Build/run recipe is in the
+header comment of the oracle.
 
 ### CL-19 [API] clCopyContext returns a NEW object, not dst
 `src/cl/clcopy.c`. Every other copy returns dst. Also clCopy* return NULL
