@@ -87,12 +87,12 @@ CLUcone*       cluCopyCone      (CLUcone* dst, const CLUcone* src);
 CLUray*        cluCopyRay       (CLUray* dst, const CLUray* src);
 CLUalignedbox* cluCopyAlignedBox(CLUalignedbox* dst, const CLUalignedbox* src);
 
-void cluDefaultQuaternion (CLUquaternion* q);
-void cluDefaultPlane      (CLUplane* p);
-void cluDefaultSphere     (CLUsphere* s);
-void cluDefaultCone       (CLUcone* c);
-void cluDefaultRay        (CLUray* r);
-void cluDefaultAlignedBox (CLUalignedbox* b);
+CLUquaternion*          cluDefaultQuaternion     (CLUquaternion* q);
+CLUplane*          cluDefaultPlane     (CLUplane* p);
+CLUsphere*          cluDefaultSphere     (CLUsphere* s);
+CLUcone*          cluDefaultCone     (CLUcone* c);
+CLUray*          cluDefaultRay     (CLUray* r);
+CLUalignedbox*          cluDefaultAlignedBox     (CLUalignedbox* b);
 
 void cluDeleteQuaternion (CLUquaternion* q);
 void cluDeletePlane      (CLUplane* p);

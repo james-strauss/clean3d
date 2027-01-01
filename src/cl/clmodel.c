@@ -83,3 +83,27 @@ int clContextAddModel(CLcontext* container, CLmodel* object)
 
     return (int) (container->num_models - 1);
 }
+
+/* NOTE: not present in the 2007 libCL binaries (see cl.h note); API
+ * generation used by later xg client code. */
+void clModelRemoveMesh(CLmodel *model, unsigned int index)
+{
+    unsigned int i;
+
+    if (model == NULL || index >= model->num_meshes)
+        return;
+
+    for (i = index; i + 1 < model->num_meshes; i++)
+        model->meshes[i] = model->meshes[i + 1];
+    model->num_meshes--;
+
+    if (model->num_meshes == 0)
+    {
+        free(model->meshes);
+        model->meshes = NULL;
+    }
+    else
+        model->meshes = (CLmesh **)realloc(model->meshes,
+                                           model->num_meshes *
+                                           sizeof(CLmesh *));
+}

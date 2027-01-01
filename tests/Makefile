@@ -235,3 +235,19 @@ probe-zfx: probe_zfxload_oracle probe_zfxload_new
 	 done; \
 	done; \
 	if [ $$fail = 0 ]; then echo "PROBE-ZFX OK ($$n runs)"; else echo "PROBE-ZFX FAILED"; exit 1; fi
+
+# --- xg demo source-compatibility check (headers + libCLUT) ---
+# No libCLUT binary survives, so behavioural equivalence is impossible;
+# this checks every xg demo still COMPILES against our headers.
+
+XG ?= $(HOME)/working/xg
+
+check-xg-sources:
+	@fail=0; n=0; \
+	for d in $(XG)/demos/*.c; do \
+	  n=$$((n+1)); \
+	  if ! gcc -m32 -fsyntax-only -Wno-error=incompatible-pointer-types -I$(CURDIR)/../include -I$(XG)/include $$d 2>/tmp/xgerr.txt; then \
+	    echo "COMPILE FAIL: $$d"; head -3 /tmp/xgerr.txt; fail=1; \
+	  fi; \
+	done; \
+	if [ $$fail = 0 ]; then echo "CHECK-XG-SOURCES OK ($$n demos)"; else exit 1; fi

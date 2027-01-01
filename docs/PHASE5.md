@@ -508,3 +508,36 @@ counts; final summary shows the last object. Gating: three different print
 regimes (IO-35). Texture lines echoed after last '\\' and never loaded
 (IO-34); tabs crash the parser (IO-33, tabs.zfx segfaults BOTH binaries).
 Battery: probe-zfx (7 files x {quiet,verbose}).
+
+## Session 13: libCLUT reconstruction + recovered CL_* header layer
+
+libCLUT (the 4th lib) has NO surviving binary or header; include/clut.h +
+src/clut/clut.c are reconstructed from the 37 xg demo programs that link
+-lCLUT. 15 functions exported; demo usage contract (register_callbacks
+before own glut funcs; translate/rotate inside glPushMatrix bracket)
+honoured. NOT oracle-verifiable; new battery `make -C tests
+check-xg-sources` proves all 37 demos still COMPILE (37/37).
+
+Byproduct gold from that compile sweep - the original cl.h provided a
+macro/type layer entirely absent from the binaries:
+* CL_PRINTF(...) / CL_ERROR(...) variadic; CL_FUNCENTRY()/CL_FUNCEXIT()
+  (gated on CL_VERBOSE; the '%s:%u:%s() : ERROR :' error-reporter style
+  found throughout the 2007 libraries IS this macro; 'read_object() :
+  ENTRY' traces are CL_FUNCENTRY with __FUNCTION__).
+* CL_MALLOC/CL_MEMCPY wrappers; CL_PI, CL_EPSILON, CL_MAX/CL_MIN,
+  CL_CROP (clamp), CL_BOOLEAN, CL_DEG2RAD/CL_RAD2DEG.
+* typedef CLenum; typedef CLprimitiveset (lowercase alias, used by xg).
+* cl.h must include math.h/float.h/limits.h (clients rely on it: FLT_MAX,
+  UINT_MAX, sin/acos all used without their own includes).
+* cluDefault* RETURN their argument (xg: x = cluDefaultSphere
+  (cluNewSphere()); confirmed against libCLU disassembly mov %esi,%eax).
+  Header + implementations corrected; all 9 batteries still green.
+* clModelRemoveMesh: used by xg, ABSENT from 2007 libCL -> client code is
+  a later API generation; added with sensible semantics (index-based).
+* clut_render_ray_destination NOT in original clut.h (xgraytrace has a
+  file-static version) - kept as undeclared libCLUT export only.
+* include/GL/glut.h + include/GL/glu.h: minimal stand-in headers (no
+  32-bit freeglut/glu-dev on this box).
+
+zf_new compile sweep blocked on its external 2005 deps (glib headers,
+FMOD3 SDK, SDL1) - an end-to-end-phase concern, not Clean3D's.

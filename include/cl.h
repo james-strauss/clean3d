@@ -26,6 +26,11 @@ extern "C" {
 #endif
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <float.h>
+#include <limits.h>
 
 /* ------------------------------------------------------------------ */
 /* Scalar-ish value types                                              */
@@ -34,6 +39,7 @@ extern "C" {
 typedef struct CLvertex      CLvertex;
 typedef struct CLnormal      CLnormal;
 typedef struct CLtexcoord    CLtexcoord;
+typedef GLenum                 CLenum;    /* Clean3D feature/enum type */
 typedef struct CLcolour      CLcolour;
 typedef struct CLmatrix      CLmatrix;
 typedef unsigned char        CLedgeflag;
@@ -62,6 +68,7 @@ typedef struct CLlight      CLlight;
 typedef struct CLmaterial   CLmaterial;
 typedef struct CLtexture    CLtexture;
 typedef struct CLprimitiveSet CLprimitiveSet;
+typedef struct CLprimitiveSet    CLprimitiveset; /* client-used lowercase alias */
 typedef struct CLmesh       CLmesh;
 typedef struct CLmodel      CLmodel;
 typedef struct CLcontext    CLcontext;
@@ -294,6 +301,10 @@ int  clMeshRemoveVertex(CLmesh* mesh, unsigned int index);
 int  clMeshAddPrimitiveSet(CLmesh* mesh, CLprimitiveSet* ps);
 int  clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index);
 int  clModelAddMesh(CLmodel* model, CLmesh* mesh);
+/* NOTE: clModelRemoveMesh is NOT in the 2007 libCL - xg client code
+ * postdates these binaries; added here for source compatibility.
+ * Removes the mesh at INDEX, shifting later entries down. */
+void clModelRemoveMesh(CLmodel* model, unsigned int index);
 int  clContextAddMaterial(CLcontext* context, CLmaterial* material);
 int  clContextAddTexture (CLcontext* context, CLtexture* texture);
 int  clContextAddLight   (CLcontext* context, CLlight* light);
@@ -384,6 +395,68 @@ void clUpdateModel  (CLmodel* model);
 void clEnable  (int feature);
 void clDisable (int feature);
 int  clIsEnabled(int feature);
+
+/* ------------------------------------------------------------------------
+ * Convenience/tracing macros.
+ *
+ * The original Clean3D headers shipped this family to client code; both
+ * surviving clients (Zyberflux, eXperimental Geometry) lean on it heavily
+ * (CL_PRINTF ~280x, CL_ERROR ~220x, ...).  The macro SHAPES are pinned by
+ * client call sites (arity and argument types are directly observable);
+ * the 2007 libraries were themselves built with these macros, which is
+ * why their stderr carries the exact "%s:%u:%s() : ERROR : " prefix and
+ * their stdout traces read "funcname() : ENTRY/EXIT".  Exact expansion
+ * beyond that (gating, values of CL_PI/CL_EPSILON) is unrecoverable and
+ * chosen here for behavioural sanity.
+ * ------------------------------------------------------------------------ */
+
+#define CL_PI      3.14159265358979323846
+#define CL_EPSILON 1e-6f
+
+#define CL_MAX(a, b)  (((a) > (b)) ? (a) : (b))
+#define CL_MIN(a, b)  (((a) < (b)) ? (a) : (b))
+#define CL_CROP(x, lo, hi)                                                 \
+    (((x) < (lo)) ? (lo) : (((x) > (hi)) ? (hi) : (x)))
+#define CL_BOOLEAN(x) ((x) ? GL_TRUE : GL_FALSE)
+
+#define CL_MALLOC(size) malloc(size)
+#define CL_MEMCPY(dst, src, size) memcpy((dst), (src), (size))
+
+#define CL_DEG2RAD(degrees) ((float)((degrees) * (CL_PI / 180.0)))
+#define CL_RAD2DEG(radians) ((float)((radians) * (180.0 / CL_PI)))
+
+#define CL_PRINTF(...)                                                     \
+    do                                                                     \
+    {                                                                      \
+        if (clIsEnabled(CL_VERBOSE))                                       \
+            printf(__VA_ARGS__);                                           \
+    }                                                                      \
+    while (0)
+
+#define CL_ERROR(...)                                                      \
+    do                                                                     \
+    {                                                                      \
+        fprintf(stderr, "%s:%u:%s() : ERROR : ", __FILE__,                  \
+                (unsigned int)__LINE__, __FUNCTION__);                     \
+        fprintf(stderr, __VA_ARGS__);                                              \
+    }                                                                      \
+    while (0)
+
+#define CL_FUNCENTRY()                                                     \
+    do                                                                     \
+    {                                                                      \
+        if (clIsEnabled(CL_VERBOSE))                                       \
+            printf("%s() : ENTRY\n", __FUNCTION__);                        \
+    }                                                                      \
+    while (0)
+
+#define CL_FUNCEXIT()                                                      \
+    do                                                                     \
+    {                                                                      \
+        if (clIsEnabled(CL_VERBOSE))                                       \
+            printf("%s() : EXIT\n", __FUNCTION__);                         \
+    }                                                                      \
+    while (0)
 
 #ifdef __cplusplus
 }

@@ -75,41 +75,47 @@ CLUalignedbox* cluCopyAlignedBox(CLUalignedbox* dst, const CLUalignedbox* src)
 
 /* ---------------- default ---------------- */
 
-void cluDefaultQuaternion(CLUquaternion* q)
+CLUquaternion* cluDefaultQuaternion(CLUquaternion* q)
 {
     q->x = 0.0f; q->y = 0.0f; q->z = 0.0f; q->w = 1.0f;
+    return q;
 }
 
-void cluDefaultPlane(CLUplane* p)
+CLUplane* cluDefaultPlane(CLUplane* p)
 {
-    if (p == NULL) return;
+    if (p == NULL) return NULL;
     /* original stores 0.0f at a,b,d and 1.0f at c (offsets 0,4,c / 8) */
     p->a = 0.0f; p->b = 0.0f; p->c = 1.0f; p->d = 0.0f;
+    return p;
 }
 
-void cluDefaultSphere(CLUsphere* s)
+CLUsphere* cluDefaultSphere(CLUsphere* s)
 {
     clDefaultVertex(&s->origin);
     s->radius = 0.0f;
+    return s;
 }
 
-void cluDefaultCone(CLUcone* c)
+CLUcone* cluDefaultCone(CLUcone* c)
 {
     clDefaultVertex(&c->origin);
     clDefaultNormal(&c->direction);
     c->half_angle = 0.0f;
+    return c;
 }
 
-void cluDefaultRay(CLUray* r)
+CLUray* cluDefaultRay(CLUray* r)
 {
     clDefaultVertex(&r->origin);
     clDefaultNormal(&r->direction);
+    return r;
 }
 
-void cluDefaultAlignedBox(CLUalignedbox* b)
+CLUalignedbox* cluDefaultAlignedBox(CLUalignedbox* b)
 {
     clDefaultVertex(&b->min);
     clDefaultVertex(&b->max);
+    return b;
 }
 
 /* ---------------- setters (trivial ones) ---------------- */
