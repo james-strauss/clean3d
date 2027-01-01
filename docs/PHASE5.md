@@ -632,3 +632,30 @@ semantically aligned.
 
 Run the game as:  CLIO_LIBPNG_VERSION=1.6.57 ./zyberflux   (from a repo
 subdirectory!)
+
+## Session 17: forensics on the ORIGINAL 2007 zyberflux executable
+
+~/working/zf_new/src/zyberflux is the authentic Nullarbor build
+(28-Mar-2007, 198 KB, NOT stripped, GCC 3.4.6 + 4.0.3 Ubuntu mixed).
+Cross-examined against the reconstruction:
+
+* Clean3D API coverage: every cl*/clu*/clio* entry the 2007 exe imports
+  exists in our rebuilt libraries - zero missing exports.
+* Game function sets: 2007 symtab vs today's compiled sources =
+  IDENTICAL function sets (modulo old-gcc `static.NNNN` local naming).
+  The zf_new source really is the shipped tree.
+* zf_torpedo: ZERO symbols in the 2007 exe, and set_weapon has NO
+  callers at all - the torpedo weapon AND the keyboard weapon-changer
+  postdate the binary.  Our no-op shoot_torpedo stub + unused
+  ZF_TORPEDO (1<<25) define reproduce shipped behaviour exactly; the
+  bit value is unobservable either way.
+* kill(): exactly ONE kill symbol in 2007 -> the second one (zf_droid)
+  is a post-2007 source addition; our rename repair touches nothing the
+  original shipped.
+* DT_NEEDED: libSDL-1.2.so.0 libjpeg.so.62 libpng12.so.0 libGL/GLU/
+  glut libCL/CLU/CLIO libpthread libfmod libz libglib-2.0 - the game
+  process itself carried the png/jpeg deps that resolved libCLIO's
+  undefineds (the 2007-ld habit).  libpng12.so.0 no longer exists on
+  this box, which is precisely why the CLIO_LIBPNG_VERSION hatch is the
+  practical way to run even the faithful build today.
+* The exe has no RPATH - it expects its libs on the system search path.
