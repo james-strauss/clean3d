@@ -424,6 +424,11 @@ int  clIsEnabled(int feature);
 #define CL_MALLOC(size) malloc(size)
 #define CL_MEMCPY(dst, src, size) memcpy((dst), (src), (size))
 
+/* REPAIR: BSD-era <float.h> provided MAXFLOAT; modern glibc dropped it */
+#ifndef MAXFLOAT
+#define MAXFLOAT 3.4028234663e+38F
+#endif
+
 #define CL_DEG2RAD(degrees) ((float)((degrees) * (CL_PI / 180.0)))
 #define CL_RAD2DEG(radians) ((float)((radians) * (180.0 / CL_PI)))
 

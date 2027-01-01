@@ -578,3 +578,28 @@ likewise identical across both lib generations (SAME-OUT up to crash).
 
 freeglut 3.4 nags "missing enum handle 257/258" from xgmrender's
 glutGet() - our minimal glut.h lacks two enums; harmless, TODO someday.
+
+## Session 15: ZYBERFLUX END-TO-END - the game runs
+
+All 53 game sources compile (glxdump excluded; needs libDevil, absent
+from repos).  Zyberflux binary links and RUNS on Mesa GL: window
+"The Zyber: The Flux" 800x600, ONETWENTY splash -> menu transition
+observed live through the reconstructed libs.
+
+Support artifacts now tracked under tools/zf-fmod3/ (reconstructed
+fmod.h/fmod_errors.h matching the surviving 2007 libfmod.so - which is
+itself FMOD 3.75, GetVersion returns exactly 3.75; zf_shim.c no-op for
+the cut torpedo weapon; full build recipe).  Client bit-rot repairs
+applied in ~/working/zf_new (renamed colliding kill() pair in
+zf_boss_1.c/zf_droid.c - they ALSO collided with EACH OTHER at link
+time, so that snapshot never built clean; restored missing ZF_TORPEDO
+define; MAXFLOAT fallback in cl.h).
+
+Library-side correction from client archaeology: cluMeshScale/
+cluModelScale take a UNIFORM float (i386 pushes the same arg word three
+times into cluMeshResize(sx,sy,sz) - earlier "pointer quirk" reading
+wrong; battery still byte-green after the fix).  gluProject/gluUnProject
+added to the minimal glu.h.
+
+Both client projects (xg AND zyberflux) now build and run against the
+reconstructed Clean3D suite.

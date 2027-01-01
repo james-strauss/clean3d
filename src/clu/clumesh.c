@@ -103,14 +103,13 @@ CLmesh* cluMeshResize(CLmesh* mesh, float sx, float sy, float sz)
     return mesh;
 }
 
-/* faithful quirk: the original passes the *pointer* word as the float
- * scale factor three times to cluMeshResize */
-CLmesh* cluMeshScale(CLmesh* mesh, const CLvertex* s)
+/* original cluMeshScale(mesh, float s) forwards its single scale factor
+ * three times: cluMeshResize(mesh, s, s, s) - uniform scale.  (i386 code
+ * pushes the same argument word thrice; flds reads them back as floats.) */
+CLmesh* cluMeshScale(CLmesh* mesh, float s)
 {
-    union { const CLvertex* p; float f; } u;
     if (mesh == NULL) return NULL;
-    u.p = s;
-    return cluMeshResize(mesh, u.f, u.f, u.f);
+    return cluMeshResize(mesh, s, s, s);
 }
 
 static void extents(const CLvertex* v, unsigned int n,

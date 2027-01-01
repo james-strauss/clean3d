@@ -130,7 +130,7 @@ CLmodel* cluModelResize(CLmodel* model, float sx, float sy, float sz)
     return model;
 }
 
-CLmodel* cluModelScale(CLmodel* model, const CLvertex* s)
+CLmodel* cluModelScale(CLmodel* model, float s)
 {
     unsigned int m;
     if (model == NULL) return NULL;

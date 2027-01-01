@@ -37,6 +37,11 @@ Verified by nine green batteries:
 | `probe-zfx`     | Zyberflux text model format incl. identical-segfault case |
 | `check-xg-sources` | all 37 eXperimental Geometry demos compile vs the rebuilt headers |
 
+**End-to-end status:** both client projects build and *run* against the
+reconstructed libraries - `xgmrender` renders `.xgm` models to a Mesa
+window, and `zyberflux` boots its splash-and-menu loop (see
+`tools/zf-fmod3/README.md` for the i386 build recipe).
+
 Loaders reconstructed so far: binary `.cl` context format, 3DS
 (76/76 byte-identical across two decode passes), OBJ, PLY, PLY2, ZFX,
 TGA, PNG, JPEG, heightmaps. `libCLUT` (the companion lib, no surviving
