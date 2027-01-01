@@ -4,5 +4,3 @@
  */
 #include "clio.h"
 
-CLmodel* clio_load_ZFX(CLcontext* context, const char* filename)
-{ (void)context; (void)filename; return 0; }

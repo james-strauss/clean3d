@@ -494,3 +494,17 @@ Structure:
 
 Batteries now: equiv-check/gl/clu, probe-clio, probe-clioload(94),
 probe-height(24), probe-obj(22), probe-ply(22) - all OK.
+
+## Session 12: clio_load_ZFX (src/clio/cliozfx.c) - COMPLETE, 14/14 byte-identical
+
+Fourth loader; source 'cliozfx.c'. TEXT format (not binary!): junk-prefixed
+count lines (value after the first space), space-separated float/int lines,
+geometry/material/texture sections in sequence for N objects. The model is
+registered in the context; materials and default textures are added to the
+context in object order; mesh->material_index = object index. Face indices
+0-based, stored raw. ps->num_indices = face COUNT (rendering bug IO-31).
+normals/texcoords mallocs sized by num_vertices (IO-32). Statics hold the
+counts; final summary shows the last object. Gating: three different print
+regimes (IO-35). Texture lines echoed after last '\\' and never loaded
+(IO-34); tabs crash the parser (IO-33, tabs.zfx segfaults BOTH binaries).
+Battery: probe-zfx (7 files x {quiet,verbose}).

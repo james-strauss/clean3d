@@ -1,0 +1,39 @@
+zfx 2
+verts 3
+0 0 0
+1 0 0
+1 1 0
+normals 3
+0 0 1
+0 0 1
+0 0 1
+texcoords 3
+0 0
+1 0
+1 1
+faces 1
+0 1 2
+verts 4
+0 0 0
+2 0 0
+2 2 0
+0 2 0
+normals 2
+0 1 0
+1 0 0
+texcoords 0
+faces 2
+0 1 2
+0 2 3
+ambient 1.0 0.5 0.25
+diffuse 0.1 0.2 0.3
+specular 0.4 0.5 0.6
+emission 0.7 0.8 0.9
+33.5
+ambient 0 0 0
+diffuse 1 1 1
+specular 0 0 0
+emission 0 0 0
+0
+textures\basic\hero.bmp
+c:\game\textures\ship.tga

@@ -347,6 +347,37 @@ word-wise 3x4-byte. `src/clio/cliotranslate.c`.
 (clioply.c(90/98/399), clioobj.c line numbers, etc.) — valuable
 archaeologically, brittle to maintain.
 
+### IO-31 [LOGIC] ZFX: ps->num_indices = face COUNT, not 3×faces
+`src/clio/cliozfx.c`. The mesh's single primitiveset mallocs 3×faces
+index slots and fills all of them, but num_indices is set to the raw
+face count — every ZFX mesh renders only its first face in GL.
+
+### IO-32 [CORRUPT] ZFX: normals/texcoords arrays sized by the VERTEX count
+normals = malloc(num_vertices*12), texcoords = malloc(num_vertices*8),
+then filled with num_normals / num_texcoords entries. A file with more
+normals than vertices overflows the heap. Verified via disassembly
+(7cbe/7e21 use mesh->num_vertices, loops use the static counts).
+
+### IO-33 [CRASH] ZFX: parser NULL-derefs / strtol(NULL)s on short lines
+Count lines and the header REQUIRE a space (strtol(NULL) else); a
+vertex line with fewer than 3 space-separated tokens segfaults
+(strchr→NULL then deref) — tabs are not treated as separators
+(only strchr(' ')), so tab-delimited files crash. Both binaries
+crash identically (tests/zfxs/tabs.zfx).
+
+### IO-34 [ODDITY] ZFX: texture lines are echoed, never loaded
+strrchr(line,'\\')+1 is printed as 'texture filename=!%s!\n'
+(unconditionally; a line without '\\' pushes (char*)1 to printf %s ->
+SEGFAULT); a clDefaultTexture with no image is what actually lands in
+the context. Texture ENTRY-print says 'START'.
+
+### IO-35 [ODDITY] ZFX: print gating is a menagerie
+START/END/num_*/colours/shininess/texture-filename: unconditional.
+'read_object'/'read_material' ENTRY/EXIT: gated on libCL's
+clIsEnabled(0x10000). 'read_texture' START/END + final per-counts
+summary: gated on clioIsEnabled(1). The summary reports the LAST
+object's counts (process-wide static slots, reset only at entry).
+
 ---
 
 ## 4. Cross-cutting

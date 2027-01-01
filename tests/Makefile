@@ -215,3 +215,23 @@ probe-ply: probe_plyload_oracle probe_plyload_new
 	 done; \
 	done; \
 	if [ $$fail = 0 ]; then echo "PROBE-PLY OK ($$n runs)"; else echo "PROBE-PLY FAILED"; exit 1; fi
+
+# --- ZFX loader equivalence (text format, quiet+verbose) ---
+
+probe_zfxload_oracle: probe_zfxload.c
+	gcc $(LD32) -I../include $< $(ZFORIG)/libCLIO.so $(ZFORIG)/libCLU.so $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62 -Wl,--no-as-needed -lm -o $@
+
+probe_zfxload_new: probe_zfxload.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62 -Wl,-rpath,'$$ORIGIN/../lib' -Wl,--no-as-needed -lm -o $@
+
+probe-zfx: probe_zfxload_oracle probe_zfxload_new
+	@fail=0; n=0; \
+	for f in $$(ls $(CURDIR)/zfxs/*.zfx | sort); do \
+	 for v in "" x; do \
+	  n=$$((n+1)); \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_zfxload_oracle "$$f" "$$v" > /tmp/zf_o.out 2>&1; oc=$$?; \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_zfxload_new    "$$f" "$$v" > /tmp/zf_n.out 2>&1; nc=$$?; \
+	  if ! diff -q /tmp/zf_o.out /tmp/zf_n.out > /dev/null || [ "$$oc" != "$$nc" ]; then echo "DIFF $$f v='$$v' (rc $$oc vs $$nc)"; diff /tmp/zf_o.out /tmp/zf_n.out | head -6; fail=1; fi; \
+	 done; \
+	done; \
+	if [ $$fail = 0 ]; then echo "PROBE-ZFX OK ($$n runs)"; else echo "PROBE-ZFX FAILED"; exit 1; fi

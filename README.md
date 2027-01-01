@@ -18,11 +18,11 @@ including an identical `malloc()` abort).
 
 All of libCL (151 functions) and libCLU (165 functions) are complete
 and equivalence-verified. libCLIO (48 functions) is complete except
-`clio_load_ZFX` and the two libpng/libjpeg paths (untestable beyond
+the two libpng/libjpeg paths (untestable beyond
 error paths without 32-bit dev images; implemented from disassembly
 and exercised against mock libraries).
 
-Verified by eight green batteries:
+Verified by nine green batteries:
 
 | command (`cd tests && make …`) | covers |
 |---|---|
@@ -34,11 +34,12 @@ Verified by eight green batteries:
 | `probe-height`  | 24 TGA heightmaps → CLmodel, vertex-by-vertex |
 | `probe-obj`     | Wavefront OBJ: 3-pass loader, MTL, degenerate faces, 22 runs |
 | `probe-ply`     | PLY: ASCII/binary-big/little-endian + every misparse quirk |
+| `probe-zfx`     | Zyberflux text model format incl. identical-segfault case |
 
 Loaders reconstructed so far: binary `.cl` context format, 3DS
-(76/76 byte-identical across two decode passes), OBJ, PLY, PLY2, TGA,
-PNG, JPEG, heightmaps. Remaining: ZFX, and `libCLUT` (a companion lib
-with no surviving binary — reconstructable only from xg call sites).
+(76/76 byte-identical across two decode passes), OBJ, PLY, PLY2, ZFX,
+TGA, PNG, JPEG, heightmaps. Remaining: `libCLUT` (a companion lib with
+no surviving binary — reconstructable only from xg call sites).
 
 `docs/QUIRKS.md` is the register of every original bug faithfully
 reproduced (heap overflows, use-after-free, PLY endianness confusion,
