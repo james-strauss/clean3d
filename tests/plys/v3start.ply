@@ -1,0 +1,9 @@
+ply
+format ascii 1.0
+element vertex 3
+element face 1
+end_header
+3.5 4 5
+6 7 8
+9 10 11
+3 0 1 2

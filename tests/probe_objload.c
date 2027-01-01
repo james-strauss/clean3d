@@ -9,7 +9,11 @@ static void dumpmat(CLmaterial*m){
 }
 int main(int argc,char**argv){
   if(argc>2)clioEnable(1);
+#ifdef PLY_PROBE
+  CLIOModel*m = clio_load_PLY(argv[1]);
+#else
   CLIOModel*m = clio_load_OBJ(argv[1]);
+#endif
   if(!m){printf("NULL model\n");return 0;}
   printf("tp=%s\n",m->texture_path?m->texture_path:"(null)");
   printf("nv=%u nm=%u nmat=%u ntex=%u nmti=%u\n",m->num_vertices,m->num_meshes,m->num_materials,m->num_textures,0u);

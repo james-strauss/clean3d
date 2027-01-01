@@ -194,3 +194,24 @@ probe-obj: probe_objload_oracle probe_objload_new
 	 done; \
 	done; \
 	if [ $$fail = 0 ]; then echo "PROBE-OBJ OK ($$n runs)"; else echo "PROBE-OBJ FAILED"; exit 1; fi
+
+# --- PLY loader equivalence (ascii/binary/quirks, quiet+verbose) ---
+
+probe_plyload_oracle: probe_objload.c
+	gcc $(LD32) -I../include -DPLY_PROBE $< $(ZFORIG)/libCLIO.so $(ZFORIG)/libCLU.so $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62 -Wl,--no-as-needed -lm -o $@
+
+probe_plyload_new: probe_objload.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include -DPLY_PROBE $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62 -Wl,-rpath,'$$ORIGIN/../lib' -Wl,--no-as-needed -lm -o $@
+
+probe-ply: probe_plyload_oracle probe_plyload_new
+	@fail=0; n=0; \
+	for f in $$(ls $(CURDIR)/plys/*.ply | sort); do \
+	 for v in "" x; do \
+	  n=$$((n+1)); \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_plyload_oracle "$$f" "$$v" > /tmp/pl_o.out 2>&1; oc=$$?; \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_plyload_new    "$$f" "$$v" > /tmp/pl_n.out 2>&1; nc=$$?; \
+	  sed -i -e 's|./probe_plyload_oracle|probe|' -e 's|.*/libCLIO.so|libCLIO.so|' /tmp/pl_o.out; sed -i -e 's|./probe_plyload_new|probe|' -e 's|.*/libCLIO.so|libCLIO.so|' /tmp/pl_n.out; \
+	  if ! diff -q /tmp/pl_o.out /tmp/pl_n.out > /dev/null || [ "$$oc" != "$$nc" ]; then echo "DIFF $$f v='$$v' (rc $$oc vs $$nc)"; diff /tmp/pl_o.out /tmp/pl_n.out | head -6; fail=1; fi; \
+	 done; \
+	done; \
+	if [ $$fail = 0 ]; then echo "PROBE-PLY OK ($$n runs)"; else echo "PROBE-PLY FAILED"; exit 1; fi

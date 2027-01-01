@@ -1,0 +1,9 @@
+nope
+format ascii 1.0
+element vertex 3
+element face 1
+end_header
+0 0 0
+1 0 0
+0 1 0
+3 0 1 2

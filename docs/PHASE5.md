@@ -450,3 +450,47 @@ site push order; do not 'fix' it.
 equiv-check OK, equiv-gl OK, equiv-clu OK (fully byte-green now),
 probe-clio OK, probe-clioload OK (94 files), probe-height OK (24 files),
 probe-obj OK (22 runs: 8 crafted + 3 game models x {quiet,verbose}).
+
+## Session 11: clio_load_PLY (src/clioply.c) - COMPLETE, 22/22 byte-identical
+
+Third loader in the family; source file 'clioply.c' (error line numbers
+90/98/399 embedded in messages).  A 'default' material + names/mti
+arrays + empty texture_path are pre-created before fopen.
+
+Structure:
+* magic: memcmp(first 3 bytes, "ply") -> else 'clioply.c(98)... No ply
+  magic number' + return NULL (buffer+model leak).
+* 'format <type> <version>' line: type tested at line+7 against
+  ascii/binary_big_endian/binary_little_endian; version =
+  strtod(WHOLE LINE) which ALWAYS yields 0.0 because the type token
+  comes first ('PLY version is:0.000000' everywhere).
+* header loop re-checks EVERY line against format/element/comment/
+  end_header prefixes; 'element vertex N' / 'element face N' store the
+  counts (guarded prints num_vertices=/num_faces=); 'comment' echoes
+  line+8 with fmt '%s() : %s' (no \n - the line supplies it).
+  strtol offsets: vertex count at line+15, face count at line+13.
+* 'end of header at %ld' and 'ply file contains %u vertices, %u tris
+  and %u quads' print UNCONDITIONALLY (no IsEnabled guard!).  START/END
+  are guarded.
+* pre-count: discards num_vertices raw lines (fgets), then reads
+  num_faces lines counting (unsigned char)strtol(token)==3/4.  For
+  binary: discards num_vertices*3 words then per face reads count byte
+  + consumes count words.  fseek back to header end.
+* MAIN READ LOOPS both start at header end: vertices read the FIRST
+  num_vertices lines; faces read the NEXT num_faces lines.  Vertex
+  lines whose first token strtol's to 3/4 get miscounted as faces -
+  faithful and verified with the 'weird.ply'/'v3start.ply' tests.
+* binary mode: fclose + freopen "rb" (both error prints UNCONDITIONAL;
+  a failed fclose still continues); data is read with the BIG-ENDIAN
+  readers for BOTH binary types, so binary_little_endian files load
+  byteswapped garbage - matches oracle bit-for-bit.
+* tris mesh (mode 4, ni=3*tris) added FIRST, quads mesh (mode 7,
+  ni=4*quads, 4 raw indices per face - no triangulation!) second;
+  each mesh later gets num_vertices = model nv and vertices[j] = j.
+* main binary face loop does NOT consume index words when count is
+  neither 3 nor 4 (the pre-pass does) - stream desync quirk kept.
+* count==0 lines: pre-passes skip without consumption; final fclose
+  error prints clioply.c(399).
+
+Batteries now: equiv-check/gl/clu, probe-clio, probe-clioload(94),
+probe-height(24), probe-obj(22), probe-ply(22) - all OK.
