@@ -155,47 +155,66 @@ void cliomodel_add_material(CLIOModel* model, CLmaterial* material,
 /* Sanity testers                                                       */
 /* ------------------------------------------------------------------ */
 
-int clioTestMesh(CLIOMesh* mesh)
+int clioTestMesh(void* mesh_)
 {
+    /*
+     * The original is type-agnostic: it is called with both the
+     * intermediate CLIOMesh* and the clean CLmesh*, testing generic
+     * slots:
+     *   +0x0c  CLIOMesh:num_vertices   / CLmesh:texture_index
+     *   +0x14  CLIOMesh:num_colours    / CLmesh:num_vertices
+     *   +0x24  CLIOMesh:primitiveset   / CLmesh:texcoords
+     *   +0x2c  (beyond CLIOMesh)       / CLmesh:num_primitivesets
+     *   +0x30  (beyond CLIOMesh)       / CLmesh:primitivesets
+     * Reproduced with raw word access.
+     */
+    unsigned char* mesh = (unsigned char*)mesh_;
     unsigned char result = 1;
-    unsigned int j, k;
-    unsigned int ps_count;
+    unsigned int j, k, ps_count, num_vertices;
     CLprimitiveSet** ps_array;
 
-    if (mesh->num_vertices == 0xFFFFFFFFU)
+#define SLOT32(o) (*(unsigned int*)(mesh + (o)))
+
+    if (*(void**)(mesh + 0x24) != NULL)
     {
-        if (clioIsEnabled(1))
-            printf("%s() : ERROR : mesh contains texcoords but has "
-                   "texture_index %u\n", "clioTestMesh", mesh->num_vertices);
-        result = 0;
+        if (SLOT32(0x0c) == 0xFFFFFFFFU)
+        {
+            if (clioIsEnabled(1))
+                printf("%s() : ERROR : mesh contains texcoords but has "
+                       "texture_index %u\n", "clioTestMesh", SLOT32(0x0c));
+            result = 0;
+        }
     }
-    else if (mesh->primitiveset == NULL)
+    else
     {
-        if (clioIsEnabled(1))
-            printf("%s() : ERROR : mesh has texture_index %u, but no "
-                   "texcoords\n", "clioTestMesh", mesh->num_vertices);
-        result = 0;
+        if (SLOT32(0x0c) != 0xFFFFFFFFU)
+        {
+            if (clioIsEnabled(1))
+                printf("%s() : ERROR : mesh has texture_index %u, but no "
+                       "texcoords\n", "clioTestMesh", SLOT32(0x0c));
+            result = 0;
+        }
     }
 
-    /* The original walks a "primitivesets" array that does not exist in
-     * the mesh structure: it reads the words just past the end of the
-     * 0x28-byte allocation (heap overread, reproduced faithfully). */
-    ps_count  = *(unsigned int*)((unsigned char*)mesh + 0x2c);
-    ps_array  = *(CLprimitiveSet***)((unsigned char*)mesh + 0x30);
+    ps_count     = SLOT32(0x2c);
+    ps_array     = *(CLprimitiveSet***)(mesh + 0x30);
+    num_vertices = SLOT32(0x14);
 
     for (j = 0; j < ps_count; j++)
     {
         CLprimitiveSet* ps = ps_array[j];
         for (k = 0; k < ps->num_indices; k++)
         {
-            if (ps->indices[k] < mesh->num_colours)
+            if (ps->indices[k] < num_vertices)
                 continue;
             printf("%s() : ERROR : mesh->primitivesets[%u]->indices[%u] = "
                    "%u, but mesh->num_vertices = %u\n",
-                   "clioTestMesh", j, k, ps->indices[k], mesh->num_colours);
+                   "clioTestMesh", j, k, ps->indices[k], num_vertices);
             result = 0;
         }
     }
+
+#undef SLOT32
 
     return result;
 }
@@ -292,7 +311,7 @@ void clio_print_mesh(const CLIOMesh* mesh)
     putchar('\n');
     printf("mesh->num_colours = %u\n", mesh->num_colours);
     for (i = 0; i < mesh->num_colours; i++)
-        clPrintColour(mesh->colours[i]);
+        clPrintColour(&mesh->colours[i]);
     putchar('\n');
     printf("mesh->num_texcoords = %u\n", mesh->num_texcoords);
     for (i = 0; i < mesh->num_texcoords; i++)
@@ -314,7 +333,7 @@ void clio_print_model(const CLIOModel* del)
 
     puts("del->vertices");
     for (i = 0; i < del->num_vertices; i++)
-        clPrintVertex(&del->vertices[i][0]);
+        clPrintVertex(&del->vertices[i]);
 
     puts("del->materials");
     for (i = 0; i < del->num_materials; i++)

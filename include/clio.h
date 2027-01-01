@@ -49,11 +49,12 @@ typedef struct cliomesh
 {
     unsigned int    material_index;   /* +0x00, default -1            */
     unsigned char   textured;         /* +0x04, default 0             */
+    char            pad_05[3];        /* +0x05 (padding)              */
     unsigned int    texture_index;    /* +0x08, default -1            */
     unsigned int    num_vertices;     /* +0x0c (TestMesh: fails if -1)*/
     unsigned int*   vertices;         /* +0x10 face vertex indices    */
     unsigned int    num_colours;      /* +0x14                        */
-    CLcolour**      colours;          /* +0x18 array of pointers      */
+    CLcolour*       colours;          /* +0x18 inline CLcolour[]      */
     unsigned int    num_texcoords;    /* +0x1c                        */
     CLtexcoord*     texcoords;        /* +0x20                        */
     CLprimitiveSet* primitiveset;     /* +0x24 owned                  */
@@ -62,11 +63,11 @@ typedef struct cliomesh
 typedef struct cliomodel
 {
     unsigned int  num_vertices;       /* +0x00                        */
-    CLvertex**    vertices;           /* +0x04                        */
+    CLvertex*     vertices;           /* +0x04 flat CLvertex[]        */
     unsigned int  num_materials;      /* +0x08                        */
     CLmaterial**  materials;          /* +0x0c realloc-grown          */
     char**        material_names;     /* +0x10                        */
-    unsigned int* material_texture_indices; /* +0x14                  */
+    unsigned int* material_texture_indices; /* +0x14 per-material     */
     char*         texture_path;       /* +0x18                        */
     unsigned int  num_textures;       /* +0x1c                        */
     char**        texture_paths;      /* +0x20                        */
@@ -77,11 +78,11 @@ typedef struct cliomodel
 /* ------------------------------------------------------------------ */
 /* Format-specific loaders                                             */
 /* ------------------------------------------------------------------ */
-CLmodel* clio_load_3DS(CLcontext* context, const char* filename);
-CLmodel* clio_load_OBJ(CLcontext* context, const char* filename);
-CLmodel* clio_load_PLY(CLcontext* context, const char* filename);
-CLmodel* clio_load_PLY2(CLcontext* context, const char* filename);
-CLmodel* clio_load_ZFX(CLcontext* context, const char* filename);
+CLIOModel* clio_load_3DS (const char* filename);
+CLIOModel* clio_load_OBJ (const char* filename);
+CLIOModel* clio_load_PLY (const char* filename);
+CLIOModel* clio_load_PLY2(const char* filename);
+CLmodel*  clio_load_ZFX (CLcontext* context, const char* filename);
 void clio_load_JPEG(CLimage* image, const char* filename);
 void clio_load_PNG (CLimage* image, const char* filename);
 void clio_load_TGA (CLimage* image, const char* filename);
@@ -129,8 +130,9 @@ char* clio_string_duplicate(const char* string);
 /* ------------------------------------------------------------------ */
 /* Validation helpers                                                  */
 /* ------------------------------------------------------------------ */
-int clioTestMesh   (CLIOMesh* mesh);
+int clioTestMesh   (void* mesh);
 int clioTestModel  (void* model);   /* CLIOModel* or CLmodel* - see impl */
+CLmodel* clio_translate_model(CLcontext* context, CLIOModel* model);
 int clioTestContext(CLcontext* context);
 
 #ifdef __cplusplus

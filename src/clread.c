@@ -226,7 +226,7 @@ int clReadModel(CLmodel* model, FILE* fp)
 
 int clReadContext(CLcontext* context, FILE* fp)
 {
-    unsigned int i;
+    unsigned int i, j;
 
     if (context == NULL) return 0;
     if ((unsigned int)fread(context, sizeof(CLcontext), 1, fp)
@@ -269,6 +269,12 @@ int clReadContext(CLcontext* context, FILE* fp)
         CLmodel* model = clNewModel();
         context->models[i] = model;
         if (!clReadModel(model, fp)) return 0;
+
+        /* the original back-patches the context pointer into every
+         * freshly read model and all of its meshes */
+        model->context = context;
+        for (j = 0; j < model->num_meshes; j++)
+            model->meshes[j]->context = context;
     }
 
     return 1;
