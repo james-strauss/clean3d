@@ -144,6 +144,23 @@ probe_clioload_oracle: probe_clioload.c
 probe_clioload_new: probe_clioload.c ../lib/libCLIO.so
 	gcc $(LD32) -I../include $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../lib' -Wl,--no-as-needed -lm -o $@
 
+probe-height: probe_height_oracle probe_height_new
+	@fail=0; n=0; \
+	for f in $$(find $(ZFORIG)/data -iname '*.tga' | sort); do \
+	  n=$$((n+1)); \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_height_oracle "$$f" > /tmp/ph_o.out 2>&1; oc=$$?; \
+	  LD_LIBRARY_PATH=$(MOCKDIR) setarch linux32 -R ./probe_height_new    "$$f" > /tmp/ph_n.out 2>&1; nc=$$?; \
+	  if ! diff -q /tmp/ph_o.out /tmp/ph_n.out > /dev/null || [ "$$oc" != "$$nc" ]; then \
+	    echo "DIFF $$f (rc $$oc vs $$nc)"; diff /tmp/ph_o.out /tmp/ph_n.out | head -6; fail=1; fi; \
+	done; \
+	if [ $$fail = 0 ]; then echo "PROBE-HEIGHT OK ($$n files)"; else echo "PROBE-HEIGHT FAILED"; exit 1; fi
+
+probe_height_oracle: probe_height.c
+	gcc $(LD32) -I../include $< $(ZFORIG)/libCLIO.so $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62 -Wl,--no-as-needed -lm -o $@
+
+probe_height_new: probe_height.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so ../lib/libCLU.so ../lib/libCL.so $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 $(MOCKDIR)/libpng16.so.16 $(MOCKDIR)/libjpeg.so.62 -Wl,-rpath,'$$ORIGIN/../lib' -Wl,--no-as-needed -lm -o $@
+
 probe-clioload: probe_clioload_oracle probe_clioload_new
 	@fail=0; n=0; \
 	for f in $$(find $(ZFORIG)/data -iname '*.tga' -o -iname '*.png' | sort); do \

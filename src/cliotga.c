@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 #include "clio.h"
 
 static unsigned int clio_packet_count  = 0;   /* +0x294 */
@@ -47,11 +48,13 @@ void decode_rle_packet(unsigned char* count_byte, FILE* file,
     /*
      * The original local is an uninitialised 4-byte stack slot; when
      * element size < 3 the untouched high bytes leak into the image.
-     * The observed residue at this slot in the 2007 binary is 0x55
-     * (visible in 8-bit TGAs such as WAS2.TGA); byte 0 is always
-     * overwritten by fread.
+     * The residue left at that slot is the FILE* pointer that
+     * read_packet()'s own fread() call pushed there, so model it as
+     * such.  Byte 0 is always overwritten by fread.
      */
-    unsigned char pixel[4] = {0, 0x55, 0x55, 0x55};
+    unsigned char pixel[4];
+    unsigned long residue = (unsigned long)(uintptr_t)file;
+    memcpy(pixel, &residue, 4);
     unsigned int n = (unsigned int)(unsigned char)(*count_byte) - 0x7fU;
     unsigned int i;
 
@@ -77,11 +80,15 @@ void decode_rle_packet(unsigned char* count_byte, FILE* file,
 void decode_raw_packet(unsigned char* count_byte, FILE* file,
                        unsigned char* out, int type)
 {
-    unsigned char pixel[4] = {0, 0, 0, 0};
+    unsigned char pixel[4];
+    unsigned long residue = (unsigned long)(uintptr_t)file;
     unsigned int n = (unsigned int)(*count_byte) + 1U;
     unsigned int i;
 
     (void)type;
+
+    /* uninitialised-stack residue: see decode_rle_packet() */
+    memcpy(pixel, &residue, 4);
 
     for (i = 0; i < n; i++)
     {

@@ -324,3 +324,54 @@ the previously failing UB files (12clearing_ring etc.).
 - clio_load_OBJ / clio_load_PLY / clio_load_ZFX (still stubs).
 - clioLoadHeightmap + clio_build_heightmap.
 - libCLUT reconstruction.
+
+---
+
+## Session 9 checkpoint — heightmap loader + 8-bit TGA stack-residue mystery
+
+### clioLoadHeightmap / clio_build_heightmap (src/clioheight.c) — DONE
+
+Fully reconstructed from disassembly + black-box fitting:
+
+- signature `CLmodel* clioLoadHeightmap(CLcontext*, const char*)`
+  (header was wrong: returned CLimage*; fixed).
+- build phase uses **static scratch slots** (gp+0x270..0x290): image ptr,
+  num heights, heights array, clDefaultNormal() normal, and float consts
+  (10.0, 2.0, 10.0).  All progress printed UNCONDITIONALLY (no IsEnabled
+  guard); the heights sub-phase prints under the name "create_heights".
+- heights[i] = (signed char)data[i*element_size] * (1/256) * 2.0.
+- vertex grid: outer loop bound = image WIDTH, inner = HEIGHT (swapped);
+  vertex idx = j*width + k; out-of-range -> prints
+  `get_array_index(k, j) : ERROR : about to return IDX, but num_heights is N`
+  and exit(1)  (=> width > height images always die; width <= height fine).
+- x = k*10/width - 5 ; z = j*10/width - 4 ; y = heights[idx].
+  (fitted from 2000-sample vertex check on a 512x512 oracle dump: exact.)
+- texcoords: s = k/(height-1), t = j/(width-1); malloc is n*12 (over-sized
+  for 8-byte texcoords - faithful quirk).
+- primitive set: mode = GL_TRIANGLES; num_indices = 6*(w-1)*(h-1);
+  per cell (i<w-1, j<h-1): indices (tl, br, tr, tl, bl, br).
+- then clMeshAddPrimitiveSet / clModelAddMesh / clContextAddModel /
+  cluMeshGenerateNormals; 'primitive_count' printed at the end.
+
+New battery `make probe-height`: 24 TGA assets, full vertex + index dumps
++ texcoord samples = **24/24 identical** (heap-garbage heights included!).
+
+### 8-bit TGA 'unsure' path: the 0x55 leak explained (src/cliotga.c)
+
+decode_raw_packet/decode_rle_packet read the per-pixel temp with
+`fread(1, element_size, local)`; for element_size < 3 the UNWRITTEN high
+bytes leak into the image.  The residue is whatever stack value last
+occupied the slot: read_packet's own fread pushed the **FILE* pointer**
+there, so leaked bytes 1..3 are FILE-pointer bytes (0x55/0x56 at 32-bit
+PIE heaps - the long-sought '0x55 pattern').  Modelled as
+`memcpy(pixel, &file, 4)` before fread.  This made the three 8-bit TGAs
+that were previously filed as 'irreproducible UB' (WAS2.TGA etc.)
+byte-identical: PROBE-CLIOLOAD now 94/94 files (was 91/94).
+
+Also confirmed: original TGA calloc is calloc(w*h*element_size, 1) and
+8-bit files hit 'Image has N bytes per pixel, unsure' but STILL return
+the image with calloc'd buffer + leak-filled pixel data.
+
+### Full battery status after session 9
+equiv-check OK, equiv-gl OK, equiv-clu OK, probe-clio OK,
+probe-clioload OK (94 files), probe-height OK (24 files).

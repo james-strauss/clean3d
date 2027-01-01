@@ -30,7 +30,7 @@ extern "C" {
 CLmodel*   clioLoadModel  (CLcontext* context, const char* filename);
 CLtexture* clioLoadTexture(const char* filename);
 CLimage*   clioLoadImage  (const char* filename);
-CLimage*   clioLoadHeightmap(CLcontext* context, const char* filename);
+CLmodel*    clioLoadHeightmap(CLcontext* context, const char* filename);
 int        clioSaveImage  (const CLimage* image, const char* filename); /* stub: returns 1 */
 
 /* ------------------------------------------------------------------ */
