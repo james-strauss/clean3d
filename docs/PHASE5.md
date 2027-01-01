@@ -199,3 +199,41 @@ it escaped the values battery because clDefaultTexture touches GL).
   (rc 134) identically on both builds; battery runs one file per process.
 - clio_load_TGA prints ENTRY/EXIT unconditionally here because
   clIsEnabled(0x10000) is on by default (CL mask = 0xFFFFFFFF).
+
+## clioLoadModel @0x299c structure (fully mapped, not yet implemented)
+model = clioLoadModel(CLcontext* ctx @0x8, const char* name @0xc)
+  dot = strrchr(name,'.');  ext = dot+1;  handled=0; inter=NULL
+  'cl'/'CL'  : fopen(name,"rb"); clReadContext(f); fclose; handled=1
+               (returns context-dump; -0x29 flag marks it)
+  '3ds'/'3DS': clio_load_3DS(name)  [returns CLIOModel*]
+  'obj'/'OBJ': clio_load_OBJ(name)
+  'zfx'/'ZFX': clio_load_ZFX(name)
+  'ply'/'PLY': strcmp(ext,"ply2\0\0")-style 5-byte repz-cmpsb compare at
+               -0x2228/-0x2223 selects clio_load_PLY2(name) vs
+               clio_load_PLY(name)  [both take filename ONLY, return CLIOModel*]
+  unknown    : printf("%s() : ERROR : model format unknown.\n", "clioLoadModel")
+  common tail (inter != NULL):
+    verbose ? printf("%s() : translate intermediate structure into clean format\n", f)
+    clean = clio_translate_model(ctx, inter)   [2 args! ctx first]
+    if !clean -> error path 0x2ede
+    verbose ? printf("%s() : delete intermediate structure\n", f)
+    clio_delete_model(inter)
+    for i < clean->num_meshes: if (clean->meshes[i]->+0x20 != NULL) -> 0x2eb7
+        (large texture/material resolution block - TODO decode)
+    if (!clioTestModel(clean)) { if verbose: WARNING 'loaded model did
+        not pass model test'; }   [and 0x2d33 verbose branch re-tests]
+    ... context registration block at 0x2ba8.. TODO
+
+## clio_translate_model(ctx, inter) @0x3ac4 (1321 B)  TODO next
+## clio_load_3DS @0x4048 (5874 B) + read_face @0x573c  TODO next
+## clio_build_heightmap @0x8dc0, clioLoadHeightmap @0x2f04  TODO later
+
+## Session state snapshot (end of this session)
+Batteries: values OK | mutators OK | gl OK | clu 2-line 1-ULP | probe-clio OK
+| probe-clioload: 3 known-UB 8-bit TGA diffs, rest OK.
+Implemented: full libCL + libCLU + libCLIO core/state/objects/testers/
+printers/image-loaders. Missing: clioLoadModel, clio_translate_model,
+clio_load_3DS/OBJ/PLY/PLY2/ZFX, clio_build_heightmap, clioLoadHeightmap.
+Clients use ONLY clioLoadModel(.3DS)+clioLoadTexture(TGA/PNG)+LoadImage.
+=> next critical path: translate_model -> load_3DS -> LoadModel -> battery
+   on 38 .3DS models (missile1.3DS 2KB first).
