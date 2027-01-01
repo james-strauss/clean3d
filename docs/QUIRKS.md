@@ -281,9 +281,23 @@ chunks arriving out of canonical order produce different materials.
 Verbose-only chunk handlers (0x0002/0x0100/0x4150) consume/skip bytes
 but have no semantic effect. `src/clio/clio3ds.c`.
 
-### IO-17 [CRASH] TGA: non-square 24bpp TGA -> double-free crash
-`src/clio/cliotga.c`. The 24bpp path's row/column handling corrupts heap
-for width != height (all shipped assets are 512x512, hiding it).
+### IO-17 [CRASH] TGA: ALL image data parsed as RLE packets -> heap overflow
+`src/clio/cliotga.c`. **ROOT CAUSE FULLY CHARACTERISED (session 18, ASAN):**
+the packet loop (`while width*height > clio_row_cursor: read_packet`)
+never checks the image `image_type`: uncompressed (type 1) streams have
+no packet headers, so their first PIXEL BYTES are consumed as packet
+headers; the parse free-wheels and a decode_raw/rle packet may write up
+to 255 pixels (<=1 KB) PAST the calloc'd w*h*element buffer.
+ASAN: heap-buffer-overflow WRITE in decode_raw_packet (cliotga.c:96),
+"+3 bytes past 12288" on a 64x64x24 type-1 file; the ORIGINAL libs
+corrupt identically (matrix tested over dims {8..192} x bpp {8,24,32},
+square and non-square - detection varies with heap luck only).
+This single bug also explains **XX-04 entirely**: xgheightmap aborts
+solely for type-1 test TGAs; with properly packet-framed (type 2, even
+all-raw-packet) TGAs it runs flawlessly on BOTH generations (verified:
+64x64 -> valid 2.9 MB .xgm -> xgmrender renders it, mean 0.61).
+Non-square RLE files (IO-17's original "24bpp double-free" symptom)
+still need re-examination under the framing theory. 
 
 ### IO-18 [ODDITY] TGA: uninitialised stack residue lands in pixel data
 `src/clio/cliotga.c`. decode_raw/rle_packet use a 4-byte pixel buffer but
@@ -444,11 +458,11 @@ Everything else reproduces the original exactly, bugs included.
 | probe-ply (22 runs) | PLY ascii/binary | IO-01..IO-08 |
 | (clioLoadModel .cl path) | binary IO | CL-12 |
 
-## XX-04 (xg client-side, observed during e2e)
-`xgheightmap <tga> <xgm>` corrupts the heap for every TGA tested
-(64x64 8bpp & 24bpp): SIGABRT from glibc (message varies: "double free
-or corruption", "malloc(): corrupted top size", "corrupted size vs
-prev_size"). The 2007 original libs abort IDENTICALLY - bug predates
-libCLUT-era rebuild, located in xg_model_build/clCopyModel interplay on
-grid meshes, NOT in our reconstruction. Kept as-is; tests/mkxgm.c is the
-workaround to produce valid .xgm test files.
+## XX-04 [RESOLVED -> see IO-17] formerly "xgheightmap heap corruption"
+Earlier diagnosis ("xg_model_build/clCopyModel interplay") was WRONG.
+Session 18: the aborts were the IO-17 TGA framing overflow (input files
+were uncompressed type-1 TGAs, which the 2007 loader free-heap-overflows
+identically on both generations). With packet-framed (type 2) TGAs the
+whole heightmap->xgm->render pipeline works unchanged on 2007 AND
+reconstruction. tests/mkxgm.c remains handy but is no longer the only
+route to valid .xgm files.
