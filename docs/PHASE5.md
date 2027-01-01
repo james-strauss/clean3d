@@ -237,3 +237,38 @@ clio_load_3DS/OBJ/PLY/PLY2/ZFX, clio_build_heightmap, clioLoadHeightmap.
 Clients use ONLY clioLoadModel(.3DS)+clioLoadTexture(TGA/PNG)+LoadImage.
 => next critical path: translate_model -> load_3DS -> LoadModel -> battery
    on 38 .3DS models (missile1.3DS 2KB first).
+
+## Session 6 checkpoint (model pipeline)
+DONE since last checkpoint:
+- clio_load_PLY2 @0x86c4 -> src/clioply2.c  [oracle-verified incl. its
+  NULL face-pointer crash; .ply2 end-to-end aborts inside
+  clio_delete_model on both builds (material_names NULL) - faithful]
+- clio_translate_model @0x3ac4 -> src/cliotranslate.c [ctx,inter -> CLmodel]
+- clioLoadModel @0x299c -> src/cliomodel.c  [.cl path byte-identical
+  incl verbose; unknown-format path identical; verbose logging identical]
+- clioTestMesh rewritten (type-agnostic slots 0x0c/0x14/0x24/0x2c/0x30;
+  two error strings swapped to correct conditions; bounds loop uses the
+  *primitivesets* slots that only CLmesh actually populates)
+- clioTestModel confirmed already-faithful (null-context print not a
+  failure; unconditional invalid-context printf)
+- clReadContext back-patches context into models AND meshes (6f70/6f7e)
+- header fixes: CLIOMesh.colours inline CLcolour*; CLIOModel.vertices
+  flat CLvertex*; loaders take filename only (ZFX takes ctx) and return
+  CLIOModel* (ZFX returns CLmodel* straight into the post-stage)
+- src/cliostubs.c: clio_load_3DS/OBJ/PLY/ZFX = return NULL placeholders
+
+NEXT SESSION - critical path (only real assets are 3DS):
+1. clio_load_3DS @0x4048 (5874B) + read_face @0x573c (549B), source file
+   name 'clio3ds.c' (from error reporter string at ebx-0x1c35).
+   Verbose strings at 0xa3a4.. 'File length = %ld', 'Texture path =%s',
+   '%u polys in mesh', 'num_texcoords = %u', '(0x4D4D) MAIN CHUNK START',
+   '%ld/%ld : chunk_id = 0x%x, chunk_length = %ld', '(0x4120) FACES CHUNK
+   END'; WARNING strings for 0x4140 TEXCOORDS chunk near 0x552c.
+   Full annotated disasm saved: /tmp/load3ds.asm (rebuild with the
+   python snippet in git history if lost; ebx = 0xc0e0).
+   Test assets: zf_new/data/models/missile1.3DS (2099B), battery.3DS.
+2. clio_load_ZFX @0x39?? (3445B) takes (ctx,name), builds CLEAN model.
+3. clio_load_OBJ @0x5964(4893B) / clio_load_PLY @0x6?? (3272B) after.
+4. Model battery: clioLoadModel on 38 .3DS -> print full CLmodel trees
+   (vertices/meshes/ps + stderr logs) oracle vs new, one file per proc.
+5. clio_build_heightmap/clioLoadHeightmap; then libCLUT.
