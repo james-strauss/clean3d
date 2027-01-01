@@ -17,6 +17,21 @@ LD32     := -m32 -Wl,--allow-shlib-undefined -Wl,-z,lazy
 
 equiv: equiv_oracle equiv_new equiv_m_oracle equiv_m_new equiv_gl_oracle equiv_gl_new
 
+PROBE_CLIO_ORIG := $(ZFORIG)/libCLIO.so
+probe_clio_oracle: probe_clio.c
+	gcc $(LD32) -I../include $< $(PROBE_CLIO_ORIG) -o $@
+
+probe_clio_new: probe_clio.c ../lib/libCLIO.so
+	gcc $(LD32) -I../include $< ../lib/libCLIO.so -Wl,-rpath,'$$ORIGIN/../lib' -o $@
+
+probe-clio: probe_clio_oracle probe_clio_new
+	@./probe_clio_oracle > /tmp/clio_o.out 2> /tmp/clio_o.err; echo "rc=$$?" >> /tmp/clio_o.out
+	@./probe_clio_new    > /tmp/clio_n.out 2> /tmp/clio_n.err; echo "rc=$$?" >> /tmp/clio_n.out
+	@diff /tmp/clio_o.out /tmp/clio_n.out > /tmp/clio_d.out && \
+	 diff /tmp/clio_o.err /tmp/clio_n.err > /tmp/clio_de.out && \
+	 echo "PROBE-CLIO OK" || { echo "PROBE-CLIO DIFF:"; cat /tmp/clio_d.out /tmp/clio_de.out | head -40; }
+
+
 equiv_oracle: equiv_values.c
 	gcc $(LD32) -I../include $< $(ORIGLIBS) $(GL32) -o $@
 

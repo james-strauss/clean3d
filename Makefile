@@ -13,18 +13,22 @@ LIBDIR   := lib
 # libCL sources implemented so far (phase 1); note: cl*.c also matches clu*.c
 ALL_CL     := $(wildcard $(SRCDIR)/cl*.c)
 CLU_SRCS   := $(wildcard $(SRCDIR)/clu*.c)
-CL_SRCS    := $(filter-out $(CLU_SRCS),$(ALL_CL))
+CLIO_SRCS  := $(wildcard $(SRCDIR)/clio*.c)
+CL_SRCS    := $(filter-out $(CLU_SRCS) $(CLIO_SRCS),$(ALL_CL))
 
 .PHONY: all clean
 
-all: $(LIBDIR)/libCL.so $(LIBDIR)/libCLU.so
+all: $(LIBDIR)/libCL.so $(LIBDIR)/libCLU.so $(LIBDIR)/libCLIO.so
 
 $(LIBDIR)/libCL.so: $(CL_SRCS) include/cl.h
 	@mkdir -p $(LIBDIR)
-	$(CC) $(CFLAGS) $(LDFLAGS) -Wl,-soname,libCL.so $(CL_SRCS) -o $@
+	$(CC) $(CFLAGS) $(LDFLAGS) $(CL_SRCS) -o $@
 
 $(LIBDIR)/libCLU.so: $(CLU_SRCS) $(LIBDIR)/libCL.so include/clu.h
-	$(CC) $(CFLAGS) $(LDFLAGS) -Wl,-soname,libCLU.so $(CLU_SRCS) -o $@ -L$(LIBDIR) -lCL
+	$(CC) $(CFLAGS) $(LDFLAGS) $(CLU_SRCS) -o $@ -L$(LIBDIR) -lCL
+
+$(LIBDIR)/libCLIO.so: $(CLIO_SRCS) $(LIBDIR)/libCL.so include/clio.h
+	$(CC) $(CFLAGS) -Wno-unused-result $(LDFLAGS) $(CLIO_SRCS) -o $@
 
 clean:
-	rm -f $(LIBDIR)/libCL.so $(LIBDIR)/libCLU.so
+	rm -f $(LIBDIR)/libCL.so $(LIBDIR)/libCLU.so $(LIBDIR)/libCLIO.so

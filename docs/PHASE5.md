@@ -1,0 +1,127 @@
+# Phase 5 — libCLIO reconstruction (recon complete, implementation starting)
+
+## Scope reality
+Clients (zf_new, xg) use ONLY: clioLoadModel (32x, all .3DS), clioLoadTexture
+(8x, .PNG), clioLoadImage (4x), clioEnable/Disable(CLIO_VERBOSE).
+=> clio internal structs are FREE to design; observable behaviour = returned
+CLmodel/CLtexture/CLimage + stdout/stderr. Battery = load every asset in
+zf_new/data and diff clPrint dumps of the returned CLmodel.
+
+## Library facts
+- libCLIO.so links ONLY libc (hand-rolled PNG/TGA; NO libjpeg/libpng/zlib).
+- Feature mask: single uint32 at vaddr 0xC304, **initial value 0x4728203a**
+  (NOT 0xFFFFFFFF like CL/CLU).  clioEnable |= f, clioDisable &= ~f,
+  clioIsEnabled(f) = (mask & f) != 0.  Flags used internally: 0x1 =
+  CLIO_VERBOSE (assumed), also 0x4, 0x20, 0x70 (0x70 at error reporter
+  helper @0x1ee2).  Default mask bit0 = 0 => verbose off by default.
+- clioSaveImage = 10-byte STUB (disassemble exactly).
+- clioTestContext/Mesh/Model = sanity checkers; TestModel(model) checks all
+  mesh[i]+0 == model+0 and TestMesh passes; when a mesh fails: if verbose
+  prints "%s : %s %u"-style note, result=0 either way.
+  TestMesh(CLIOMesh): passes if +0x24 (primset) NULL; requires +0xc != -1;
+  then reads offsets 0x2c/0x30 — BEYOND the 0x28 malloc of clio_new_mesh
+  (faithful heap-overread quirk!).
+- "loaded model did not pass model test" warning string at 0x9F60 (verbose).
+
+## Function inventory (addr size name)
+clio.c:        0x26e8  32 clioEnable | 0x2708 28 clioDisable | 0x2724 32 clioIsEnabled
+               0x2744 472 clioLoadImage | 0x291c 10 clioSaveImage(stub) | 0x2928 113 clioLoadTexture
+               0x299c 1382 clioLoadModel (ext dispatch: cl|3ds/3DS|obj/OBJ|ply/PLY|zfx/ZFX
+                 + strcmp ply2-ish pair; IsEnabled(1) guards between)
+               0x2f04 117 clioLoadHeightmap
+cliointernal:  0x2f7c clio_new_mesh = malloc(0x28)
+               0x2f9c clio_default_mesh: +0=-1, +4=byte0, +8=-1, +0xc..0x20=0,
+                          +0x24 = clNewPrimitiveSet()+clDefaultPrimitiveSet
+               0x31bc clio_delete_mesh: free +0x10, +0x18, +0x20;
+                          clDeletePrimitiveSet(+0x24); free struct
+               0x3208 clio_new_model = malloc(0x2c); default = all zero
+               0x34c0 clio_delete_model: free +4(str); loop over +8 count:
+                          arrays +c/+10/+14 realloc'd per add; +18/+20 loop
+                          (+1c count); then free +28 array
+               0x3650 cliomodel_add_cliomesh(model, m): ++ +0x24, realloc
+                          +0x28 array (4/entry), store at [count-1]
+               0x3690 cliomodel_add_material(model, a, b, c?): ++count@+8,
+                          realloc +c (from +c ptr!), +10, +14 arrays
+               0x3010 clio_print_mesh (425B): calls clPrintColour/TexCoord/
+                          PrimitiveSet; ERROR strings about intermediate format
+               0x3288 clio_print_model (567B): prints del->vertices/
+                          materials/meshes/material_texture_indices/
+                          material_names lines
+               0x3794 clio_peek_char(f): ftell/fgetc/fseek-restore/return
+               0x37dc clio_get_file_string(f, out): 1-byte freads until NUL,
+                          cap 0x95 iterations; NUL included
+               0x3834 clio_fgets(f, out): 1-byte freads; \n ends (stored as
+                          \n); \r + peek \n consumes pair; cap 0x94 -> NUL;
+                          EOF -> NUL
+               0x38d0 get_8_bits_big_endian(FILE*) -> fread(&c,1,1) int
+               0x38f8 get_16_bits_big_endian(FILE*, u16* out) byteswapped,
+                          returns out
+               0x3944 get_16_bits_little_endian(u16* out, FILE*) direct fread
+               0x396c get_32_bits_little_endian(u32* out, FILE*) direct
+               0x3994 get_32_bits_big_endian(FILE*, u32* out) swapped, ret out
+               0x39ec clio_string_substring(s, start, end): len=end-start,
+                          malloc(len+2) (quirk), strncpy(dst, s+start,
+                          len+1), dst[len+1]=0, return dst; NULL->NULL;
+                          printf warning if len+1==0
+               0x3a70 clio_string_duplicate(s): NULL->NULL else malloc+copy
+               0x3ac4 clio_translate_model (1321B!)  ** CORE **
+               0x3ff0 clio_print_byte
+formats:       0x4048 clio_load_3DS (5874B!!) + 0x573c read_face(549B)
+               0x5964 clio_load_OBJ (4893B)
+               0x6c84 clio_load_PLY (3272B)
+               0x794c clio_load_ZFX (3445B)
+               0x86c4 clio_load_PLY2 (983B)  <- smallest, good starter
+               0x8dc0 clio_build_heightmap (1630B)
+               0x9420 clio_load_PNG (789B)   <- NOT full PNG?! verify
+               0x9738 clio_load_JPEG (645B)  <- probably unsupported stub
+               0x99c0 get_packet_type / 0x99d0 decode_rle_packet /
+                 0x9a70 decode_raw_packet / 0x9b10 read_packet (TGA RLE)
+               0x9b9c clio_load_TGA (662B)
+               0x8a9c/0x8c24/0x8d10 clioTestMesh/Model/Context
+
+## Error/format strings recovered so far
+0x9F60 '%s() : WARNING : loaded model did not pass model test\n' (exact fmt TBD)
+0x9F88 '%s() : translate intermediate structure into clean format\n'
+0x9FC4 '%s() : delete intermediate structure\n'
+0x9FEC '%s() : ERROR : no intermediate model for model type requiring intermediate format\n'
+0xA040 '%s() : ERROR : model translation failed\n'
+0xA06C '%s() : ERROR : model format unknown.\n'
+0xA094 'could not load heights image for map'
+print_mesh strings: 'sh->primitiveset', 'sh->textured = GL_TRUE/GL_FALSE'
+clio_load_TGA prints: '%s() : bpp = %d', '%s() : descriptor = %d'-style (TBD)
+
+## cliomodel struct (0x2c bytes, inferred)
++0x00 int    ? (mesh-consistency key used by TestModel)
++0x04 char*  name (freed)
++0x08 int    num_materials
++0x0c void** materials      (realloc-grown)
++0x10 void** material_names (parallel)
++0x14 void** material_tex?  (parallel)
++0x18 void*  ? ; +0x1c count ; +0x20 ptr  (delete loops over these)
++0x24 int    num_meshes
++0x28 cliomesh** array (4-byte entries)
+
+## cliomesh struct (0x28 bytes)
++0x00 int (-1)   +0x04 byte(0)   +0x08 int (-1)
++0x0c int (=-1? default 0)  +0x10 ptr(freed)  +0x14 ?
++0x18 ptr(freed) +0x1c ?  +0x20 ptr(freed)
++0x24 CLprimitiveSet* (owned; new'd in default)
+
+## Implementation order
+1. cliostate (Enable/Disable/IsEnabled + mask default 0x4728203a)
+2. clioutils (peek/string/fgets/bits/print_byte) + battery (synthetic files)
+3. clioobjects (new/default/print/delete/add)
+4. cliotest (TestMesh/TestModel/TestContext incl. overread quirk)
+5. clioload dispatch (LoadModel ext switch, LoadImage, LoadTexture,
+   SaveImage stub, LoadHeightmap)
+6. clioply2 (smallest loader) + clio_translate_model + 3DS test harness
+7. clioobj, clioply, cliozfx
+8. clio3ds (biggest) — battery: missile1.3DS 2KB first, then all 38 models
+9. cliotga (+packet fns), cliopng, cleojpeg (stub-verify)
+10. heightmap (build_heightmap 1630B)
+
+## Test assets
+zf_new/data/models: 38 .3DS (missile1.3DS = 2099B smallest, battery.3DS 4012B)
+zf_new/data/textures: 70 PNG, 24 TGA.  heightmaps present.
+zf extension refs: models .3DS only; textures .PNG; screendump .jpg (save path
+is stub? verify clioSaveImage).
