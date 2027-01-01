@@ -165,14 +165,14 @@ struct CLcontext
 /* Clear (resource types only; frees owned memory, does NOT re-default)
  * NOTE: no clClear* exists for the scalar value types.                */
 /* ------------------------------------------------------------------ */
-void clClearImage      (CLimage* i);
-void clClearTexture    (CLtexture* t);
-void clClearLight      (CLlight* l);
-void clClearMaterial   (CLmaterial* m);
-void clClearPrimitiveSet(CLprimitiveSet* ps);
-void clClearMesh       (CLmesh* mesh);
-void clClearModel      (CLmodel* model);
-void clClearContext    (CLcontext* context);
+CLimage* clClearImage      (CLimage* i);
+CLtexture* clClearTexture    (CLtexture* t);
+CLlight* clClearLight      (CLlight* l);
+CLmaterial* clClearMaterial   (CLmaterial* m);
+CLprimitiveSet* clClearPrimitiveSet(CLprimitiveSet* ps);
+CLmesh* clClearMesh       (CLmesh* mesh);
+CLmodel* clClearModel      (CLmodel* model);
+CLcontext* clClearContext    (CLcontext* context);
 
 /* ------------------------------------------------------------------ */
 /* Copy (dst first, returns dst)                                       */
@@ -195,20 +195,20 @@ CLcontext*      clCopyContext     (CLcontext* dst, const CLcontext* src);
 /* ------------------------------------------------------------------ */
 /* Defaults (constructors writing into caller memory)                  */
 /* ------------------------------------------------------------------ */
-void clDefaultColour     (CLcolour* c);
-void clDefaultVertex     (CLvertex* v);
-void clDefaultNormal     (CLnormal* n);
-void clDefaultTexCoord   (CLtexcoord* t);
-void clDefaultEdgeFlag   (CLedgeflag* e);
-void clDefaultMatrix     (CLmatrix* m);
-void clDefaultImage      (CLimage* i);
-void clDefaultTexture    (CLtexture* t);
-void clDefaultLight      (CLlight* l);
-void clDefaultMaterial   (CLmaterial* m);
-void clDefaultPrimitiveSet(CLprimitiveSet* ps);
-void clDefaultMesh       (CLmesh* mesh);
-void clDefaultModel      (CLmodel* model);
-void clDefaultContext    (CLcontext* context);
+CLcolour* clDefaultColour     (CLcolour* c);
+CLvertex* clDefaultVertex     (CLvertex* v);
+CLnormal* clDefaultNormal     (CLnormal* n);
+CLtexcoord* clDefaultTexCoord   (CLtexcoord* t);
+CLedgeflag* clDefaultEdgeFlag   (CLedgeflag* e);
+CLmatrix* clDefaultMatrix     (CLmatrix* m);
+CLimage* clDefaultImage      (CLimage* i);
+CLtexture* clDefaultTexture    (CLtexture* t);
+CLlight* clDefaultLight      (CLlight* l);
+CLmaterial* clDefaultMaterial   (CLmaterial* m);
+CLprimitiveSet* clDefaultPrimitiveSet(CLprimitiveSet* ps);
+CLmesh* clDefaultMesh       (CLmesh* mesh);
+CLmodel* clDefaultModel      (CLmodel* model);
+CLcontext* clDefaultContext    (CLcontext* context);
 
 /* ------------------------------------------------------------------ */
 /* Delete (scalars: free(); resources: clClearX() then free())         */
@@ -250,14 +250,14 @@ CLcontext*      clNewContext    (void);
 /* Init (safe constructor for zeroed plain structs; NOT for garbage    */
 /* memory: init neither frees nor allocates)                           */
 /* ------------------------------------------------------------------ */
-void clInitImage      (CLimage* i);
-void clInitTexture    (CLtexture* t);
-void clInitLight      (CLlight* l);
-void clInitMaterial   (CLmaterial* m);
-void clInitPrimitiveSet(CLprimitiveSet* ps);
-void clInitMesh       (CLmesh* mesh);
-void clInitModel      (CLmodel* model);
-void clInitContext    (CLcontext* context);
+CLimage* clInitImage      (CLimage* i);
+CLtexture* clInitTexture    (CLtexture* t);
+CLlight* clInitLight      (CLlight* l);
+CLmaterial* clInitMaterial   (CLmaterial* m);
+CLprimitiveSet* clInitPrimitiveSet(CLprimitiveSet* ps);
+CLmesh* clInitMesh       (CLmesh* mesh);
+CLmodel* clInitModel      (CLmodel* model);
+CLcontext* clInitContext    (CLcontext* context);
 
 /* ------------------------------------------------------------------ */
 /* Mesh / model / context manipulation                                 */

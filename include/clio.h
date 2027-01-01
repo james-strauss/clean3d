@@ -47,31 +47,31 @@ int  clioIsEnabled(unsigned int features);
 /* ------------------------------------------------------------------ */
 typedef struct cliomesh
 {
-    int             material;         /* +0x00, default -1            */
+    unsigned int    material_index;   /* +0x00, default -1            */
     unsigned char   textured;         /* +0x04, default 0             */
-    int             texture;          /* +0x08, default -1            */
-    int             flags;            /* +0x0c (TestMesh: fails if -1)*/
-    void*           data10;           /* +0x10 (freed)                */
-    int             count14;          /* +0x14                        */
-    void*           data18;           /* +0x18 (freed)                */
-    int             count1c;          /* +0x1c                        */
-    void*           data20;           /* +0x20 (freed)                */
+    unsigned int    texture_index;    /* +0x08, default -1            */
+    unsigned int    num_vertices;     /* +0x0c (TestMesh: fails if -1)*/
+    unsigned int*   vertices;         /* +0x10 face vertex indices    */
+    unsigned int    num_colours;      /* +0x14                        */
+    CLcolour**      colours;          /* +0x18 array of pointers      */
+    unsigned int    num_texcoords;    /* +0x1c                        */
+    CLtexcoord*     texcoords;        /* +0x20                        */
     CLprimitiveSet* primitiveset;     /* +0x24 owned                  */
 } CLIOMesh;                           /* size 0x28                    */
 
 typedef struct cliomodel
 {
-    int        type;                  /* +0x00 consistency key        */
-    char*      name;                  /* +0x04 (freed)                */
-    int        num_materials;         /* +0x08                        */
-    void**     materials;             /* +0x0c realloc-grown          */
-    void**     material_names;        /* +0x10                        */
-    void**     material_textures;     /* +0x14                        */
-    void*      group18;               /* +0x18 (freed)                */
-    int        count1c;               /* +0x1c                        */
-    void*      group20;               /* +0x20                        */
-    int        num_meshes;            /* +0x24                        */
-    CLIOMesh** meshes;                /* +0x28                        */
+    unsigned int  num_vertices;       /* +0x00                        */
+    CLvertex**    vertices;           /* +0x04                        */
+    unsigned int  num_materials;      /* +0x08                        */
+    CLmaterial**  materials;          /* +0x0c realloc-grown          */
+    char**        material_names;     /* +0x10                        */
+    unsigned int* material_texture_indices; /* +0x14                  */
+    char*         texture_path;       /* +0x18                        */
+    unsigned int  num_textures;       /* +0x1c                        */
+    char**        texture_paths;      /* +0x20                        */
+    unsigned int  num_meshes;         /* +0x24                        */
+    CLIOMesh**    meshes;             /* +0x28                        */
 } CLIOModel;                          /* size 0x2c                    */
 
 /* ------------------------------------------------------------------ */
@@ -90,16 +90,17 @@ CLimage* clio_load_TGA (const char* filename);
 /* Intermediate model building                                         */
 /* ------------------------------------------------------------------ */
 CLIOMesh*  clio_new_mesh   (void);             /* malloc(0x28) only     */
-CLIOMesh*  clio_default_mesh(void);            /* new + defaults        */
+CLIOMesh*  clio_default_mesh(CLIOMesh* mesh);  /* in-place, returns arg */
 void       clio_delete_mesh(CLIOMesh* mesh);
 CLIOModel* clio_new_model  (void);             /* malloc(0x2c) only     */
-CLIOModel* clio_default_model(void);           /* all zero              */
+CLIOModel* clio_default_model(CLIOModel* model);
 void       clio_delete_model(CLIOModel* model);
 void cliomodel_add_cliomesh (CLIOModel* model, CLIOMesh* mesh);
-void cliomodel_add_material (CLIOModel* model, void* a, void* b, void* c);
+void cliomodel_add_material (CLIOModel* model, CLmaterial* material,
+                             char* name, unsigned int texture_index);
 void clio_print_mesh (const CLIOMesh* mesh);
 void clio_print_model(const CLIOModel* model);
-void clio_translate_model(CLIOMesh* mesh);     /* TODO signature        */
+
 
 /* ------------------------------------------------------------------ */
 /* Parsing / bit helpers (all take (FILE*, out*)).                      */
@@ -121,7 +122,7 @@ char* clio_string_duplicate(const char* string);
 /* Validation helpers                                                  */
 /* ------------------------------------------------------------------ */
 int clioTestMesh   (CLIOMesh* mesh);
-int clioTestModel  (CLIOModel* model);
+int clioTestModel  (void* model);   /* CLIOModel* or CLmodel* - see impl */
 int clioTestContext(CLcontext* context);
 
 #ifdef __cplusplus

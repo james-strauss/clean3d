@@ -125,3 +125,31 @@ zf_new/data/models: 38 .3DS (missile1.3DS = 2099B smallest, battery.3DS 4012B)
 zf_new/data/textures: 70 PNG, 24 TGA.  heightmaps present.
 zf extension refs: models .3DS only; textures .PNG; screendump .jpg (save path
 is stub? verify clioSaveImage).
+
+## ABI fix discovered during Phase 5 (affects libCL too!)
+ALL clInit*/clDefault*/clClear*/clCopy* family functions RETURN their
+first argument (disasm: `mov %esi,%eax` / `mov %edx,%eax` before ret).
+cl.h/clinit.c/cldefault.c/clclear.c updated from `void` to returning
+the pointer. clcopy.c was already correct. Verified by clio_default_mesh
+doing `mov %eax,0x24(%esi)` after clDefaultPrimitiveSet.
+
+## CLIOMesh/CLIOModel corrected semantics (from print/test/delete fns)
+CLIOMesh +0x0c = num_vertices (face indices count), +0x10 = unsigned*
+face vertex indices, +0x14 = num_colours, +0x18 = CLcolour** array,
++0x1c = num_texcoords, +0x20 = CLtexcoord* (values).
+CLIOModel +0x00 num_vertices, +0x04 CLvertex** , +0x18 char*
+texture_path, +0x20 char** texture_paths.
+TestModel is type-agnostic: words at +0 ("context"), +4 (count), +8
+(array); called with intermediate models during load and (via
+TestContext) with clean CLmodels.
+TestMesh compares primitive-set indices against mesh->+0x14 (the
+num_COLOURS field - faithful 2007 bug) and walks a nonexistent
+"primitivesets" array at mesh+0x2c/+0x30 (heap overread quirk).
+
+## Notes
+- Battery runs need `setarch linux32 -R` for determinism when outputs
+  embed raw heap addresses (mutators). Earlier greens were lucky.
+- libCLU/libCLIO now link with NO NEEDED beyond libc, no SONAME:
+  exact match to the originals.
+- clio_print_model uses 'model->...' labels... NOT: it prints
+  'del->...' prefixes (debug leftovers); Test fns print 'model->...'.

@@ -13,40 +13,46 @@
 #include <GL/gl.h>
 #include <cl.h>
 
-void clDefaultColour(CLcolour* c)
+CLcolour* clDefaultColour(CLcolour* c)
 {
     c->r = 1.0f; c->g = 1.0f; c->b = 1.0f; c->a = 1.0f;
+    return c;
 }
 
-void clDefaultVertex(CLvertex* v)
+CLvertex* clDefaultVertex(CLvertex* v)
 {
     v->x = 0.0f; v->y = 0.0f; v->z = 0.0f;
+    return v;
 }
 
-void clDefaultNormal(CLnormal* n)
+CLnormal* clDefaultNormal(CLnormal* n)
 {
     n->i = 0.0f; n->j = 0.0f; n->k = 1.0f;
+    return n;
 }
 
-void clDefaultTexCoord(CLtexcoord* t)
+CLtexcoord* clDefaultTexCoord(CLtexcoord* t)
 {
     t->s = 0.0f; t->t = 0.0f;
+    return t;
 }
 
-void clDefaultEdgeFlag(CLedgeflag* e)
+CLedgeflag* clDefaultEdgeFlag(CLedgeflag* e)
 {
     *e = 0;
+    return e;
 }
 
-void clDefaultMatrix(CLmatrix* m)
+CLmatrix* clDefaultMatrix(CLmatrix* m)
 {
     m->m00 = 1.0f; m->m01 = 0.0f; m->m02 = 0.0f; m->m03 = 0.0f;
     m->m10 = 0.0f; m->m11 = 1.0f; m->m12 = 0.0f; m->m13 = 0.0f;
     m->m20 = 0.0f; m->m21 = 0.0f; m->m22 = 1.0f; m->m23 = 0.0f;
     m->m30 = 0.0f; m->m31 = 0.0f; m->m32 = 0.0f; m->m33 = 1.0f;
+    return m;
 }
 
-void clDefaultImage(CLimage* image)
+CLimage* clDefaultImage(CLimage* image)
 {
     clClearImage(image);
 
@@ -67,9 +73,10 @@ void clDefaultImage(CLimage* image)
         };
         memcpy(image->data, checker, 16);
     }
+    return image;
 }
 
-void clDefaultTexture(CLtexture* texture)
+CLtexture* clDefaultTexture(CLtexture* texture)
 {
     clClearTexture(texture);
 
@@ -79,9 +86,10 @@ void clDefaultTexture(CLtexture* texture)
     texture->wrap_s         = GL_REPEAT;
     texture->wrap_t         = GL_REPEAT;
     texture->texture_object = 0;
+    return texture;
 }
 
-void clDefaultLight(CLlight* light)
+CLlight* clDefaultLight(CLlight* light)
 {
     clClearLight(light);
 
@@ -107,9 +115,10 @@ void clDefaultLight(CLlight* light)
 
     light->id           = GL_LIGHT0;
     light->display_list = 0;
+    return light;
 }
 
-void clDefaultMaterial(CLmaterial* material)
+CLmaterial* clDefaultMaterial(CLmaterial* material)
 {
     clClearMaterial(material);
 
@@ -138,18 +147,20 @@ void clDefaultMaterial(CLmaterial* material)
 
     material->shininess   = 0.0f;
     material->display_list = 0;
+    return material;
 }
 
-void clDefaultPrimitiveSet(CLprimitiveSet* ps)
+CLprimitiveSet* clDefaultPrimitiveSet(CLprimitiveSet* ps)
 {
     clClearPrimitiveSet(ps);
 
     ps->mode        = GL_TRIANGLES;
     ps->num_indices = 0;
     ps->indices     = NULL;
+    return ps;
 }
 
-void clDefaultMesh(CLmesh* mesh)
+CLmesh* clDefaultMesh(CLmesh* mesh)
 {
     clClearMesh(mesh);
 
@@ -167,18 +178,20 @@ void clDefaultMesh(CLmesh* mesh)
     mesh->num_primitivesets = 0;
     mesh->primitivesets    = NULL;
     mesh->display_list     = 0;
+    return mesh;
 }
 
-void clDefaultModel(CLmodel* model)
+CLmodel* clDefaultModel(CLmodel* model)
 {
     clClearModel(model);
 
     model->context    = NULL;
     model->num_meshes = 0;
     model->meshes     = NULL;
+    return model;
 }
 
-void clDefaultContext(CLcontext* context)
+CLcontext* clDefaultContext(CLcontext* context)
 {
     clClearContext(context);
 
@@ -186,4 +199,5 @@ void clDefaultContext(CLcontext* context)
     context->num_textures  = 0; context->textures  = NULL;
     context->num_lights    = 0; context->lights    = NULL;
     context->num_models    = 0; context->models    = NULL;
+    return context;
 }

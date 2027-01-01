@@ -15,39 +15,44 @@
 #include <stddef.h>
 #include <cl.h>
 
-void clInitImage(CLimage* image)
+CLimage* clInitImage(CLimage* image)
 {
     image->width  = 0;
     image->height = 0;
     image->data   = NULL;
+    return image;
 }
 
-void clInitTexture(CLtexture* texture)
+CLtexture* clInitTexture(CLtexture* texture)
 {
     clInitImage(&texture->image);
     texture->texture_object = 0;
+    return texture;
 }
 
-void clInitLight(CLlight* light)
+CLlight* clInitLight(CLlight* light)
 {
     /* the original touches exactly one field */
     light->display_list = 0;
+    return light;
 }
 
-void clInitMaterial(CLmaterial* material)
+CLmaterial* clInitMaterial(CLmaterial* material)
 {
     /* the original touches exactly one field */
     material->display_list = 0;
+    return material;
 }
 
-void clInitPrimitiveSet(CLprimitiveSet* ps)
+CLprimitiveSet* clInitPrimitiveSet(CLprimitiveSet* ps)
 {
     /* mode deliberately untouched (matches original) */
     ps->num_indices = 0;
     ps->indices     = NULL;
+    return ps;
 }
 
-void clInitMesh(CLmesh* mesh)
+CLmesh* clInitMesh(CLmesh* mesh)
 {
     mesh->context          = NULL;
     mesh->colour           = NULL;
@@ -63,19 +68,22 @@ void clInitMesh(CLmesh* mesh)
     mesh->num_primitivesets = 0;
     mesh->primitivesets    = NULL;
     mesh->display_list     = 0;
+    return mesh;
 }
 
-void clInitModel(CLmodel* model)
+CLmodel* clInitModel(CLmodel* model)
 {
     model->context    = NULL;
     model->num_meshes = 0;
     model->meshes     = NULL;
+    return model;
 }
 
-void clInitContext(CLcontext* context)
+CLcontext* clInitContext(CLcontext* context)
 {
     context->num_materials = 0; context->materials = NULL;
     context->num_textures  = 0; context->textures  = NULL;
     context->num_lights    = 0; context->lights    = NULL;
     context->num_models    = 0; context->models    = NULL;
+    return context;
 }

@@ -25,7 +25,7 @@ $(LIBDIR)/libCL.so: $(CL_SRCS) include/cl.h
 	$(CC) $(CFLAGS) $(LDFLAGS) $(CL_SRCS) -o $@
 
 $(LIBDIR)/libCLU.so: $(CLU_SRCS) $(LIBDIR)/libCL.so include/clu.h
-	$(CC) $(CFLAGS) $(LDFLAGS) $(CLU_SRCS) -o $@ -L$(LIBDIR) -lCL
+	$(CC) $(CFLAGS) $(LDFLAGS) $(CLU_SRCS) -o $@
 
 $(LIBDIR)/libCLIO.so: $(CLIO_SRCS) $(LIBDIR)/libCL.so include/clio.h
 	$(CC) $(CFLAGS) -Wno-unused-result $(LDFLAGS) $(CLIO_SRCS) -o $@

@@ -21,35 +21,40 @@
 #include <GL/gl.h>
 #include <cl.h>
 
-void clClearImage(CLimage* image)
+CLimage* clClearImage(CLimage* image)
 {
     if (image->data != NULL)
     {
         free(image->data);
     }
+    return image;
 }
 
-void clClearTexture(CLtexture* texture)
+CLtexture* clClearTexture(CLtexture* texture)
 {
     clClearImage(&texture->image);
+    return texture;
 }
 
-void clClearLight(CLlight* light)
+CLlight* clClearLight(CLlight* light)
 {
     glDeleteLists(light->display_list, 1);
+    return light;
 }
 
-void clClearMaterial(CLmaterial* material)
+CLmaterial* clClearMaterial(CLmaterial* material)
 {
     /* no owned memory */
+    return material;
 }
 
-void clClearPrimitiveSet(CLprimitiveSet* ps)
+CLprimitiveSet* clClearPrimitiveSet(CLprimitiveSet* ps)
 {
     free(ps->indices);
+    return ps;
 }
 
-void clClearMesh(CLmesh* mesh)
+CLmesh* clClearMesh(CLmesh* mesh)
 {
     GLuint i;
 
@@ -70,9 +75,10 @@ void clClearMesh(CLmesh* mesh)
     {
         glDeleteLists(mesh->display_list, 1);
     }
+    return mesh;
 }
 
-void clClearModel(CLmodel* model)
+CLmodel* clClearModel(CLmodel* model)
 {
     GLuint i;
 
@@ -81,9 +87,10 @@ void clClearModel(CLmodel* model)
         clDeleteMesh(model->meshes[i]);
     }
     free(model->meshes);
+    return model;
 }
 
-void clClearContext(CLcontext* context)
+CLcontext* clClearContext(CLcontext* context)
 {
     GLuint i;
 
@@ -110,4 +117,5 @@ void clClearContext(CLcontext* context)
         clDeleteModel(context->models[i]);
     }
     free(context->models);
+    return context;
 }
