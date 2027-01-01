@@ -632,17 +632,19 @@ CLtexture* cluSetTextureImage(CLtexture* t, const CLimage* image)
 {
     GLint max;
 
-    if (t == NULL || image == NULL) return NULL;
-
+    /* faithful: the original performs no NULL checks (clClearImage walks
+     * the texture unconditionally) and compares the dimensions against
+     * max with UNSIGNED semantics (i386 cmp/jbe); clu.h declares the
+     * return type, matching observed usage. */
     clClearImage((CLimage*)t);
 
     glGetIntegerv(0xd33 /* GL_MAX_TEXTURE_SIZE */, &max);
 
-    if ((int)image->width > max)  t->image.width = (GLuint)max;
-    else                           t->image.width = (GLuint)nearest_pow2((int)image->width);
+    if (image->width > (GLuint)max)  t->image.width = (GLuint)max;
+    else t->image.width = (GLuint)nearest_pow2((int)image->width);
 
-    if ((int)image->height > max) t->image.height = (GLuint)max;
-    else                           t->image.height = (GLuint)nearest_pow2((int)image->height);
+    if (image->height > (GLuint)max) t->image.height = (GLuint)max;
+    else t->image.height = (GLuint)nearest_pow2((int)image->height);
 
     t->image.format = image->format;
     t->image.type   = image->type;

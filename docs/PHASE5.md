@@ -603,3 +603,32 @@ added to the minimal glu.h.
 
 Both client projects (xg AND zyberflux) now build and run against the
 reconstructed Clean3D suite.
+
+## Session 16: zyberflux in-game PNGs - the libpng ABI wall
+
+User played the rebuilt game: splash + menu OK, but starting a level
+spammed "Application built with libpng-1.2.8 but running with 1.6.57" +
+clio_load_PNG ERROR.  VERIFIED FAITHFUL: the original libCLIO.so
+carries the literal "1.2.8" version string into png_create_read_struct
+(.rodata) and fails IDENTICALLY on this machine - textures loaded in
+2007 because libpng 1.2 was installed then.
+
+Added PORTABILITY EXTENSION: CLIO_LIBPNG_VERSION env var overrides the
+version string (default stays the faithful "1.2.8"; all batteries run
+unchanged).  With CLIO_LIBPNG_VERSION=1.6.57 clioLoadTexture loads real
+game PNGs (512->pow2 etc verified with a live GL context).
+
+Side-by-side cluSetTextureImage probes surfaced two fidelity fixes:
+* width/height-vs-max comparison must be UNSIGNED (i386 cmp/jbe) -
+  signed vs unsigned diverges when glGetIntegerv leaves `max` as stack
+  garbage (no GL context); under a real context both generations now
+  produce identical results (300x200 -> 256x256, zero -> 1x1, data size
+  262144).
+* original performs no NULL guard (clClearImage runs unconditionally).
+Also: our minimal GL/glu.h lacked gluScaleImage/gluBuild2DMipmaps
+declarations (libCLU imports them!).  The earlier "garbage vs 0x0"
+probe divergence was pure uninitialised-stack luck, now proven
+semantically aligned.
+
+Run the game as:  CLIO_LIBPNG_VERSION=1.6.57 ./zyberflux   (from a repo
+subdirectory!)

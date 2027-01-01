@@ -59,5 +59,11 @@ NOTE: run the binary from a SUBDIRECTORY of the repo (it opens
 `../data/level/highscores.sc` without an fopen check - segfault at
 `zf_menu_loop_init` otherwise, exactly as in 2007).
 
-Result: window "The Zyber: The Flux" 800x600, ONETWENTY splash -> menu,
-rendered through the reconstructed libCL/libCLU/libCLIO on Mesa GL.
+Run the game with `CLIO_LIBPNG_VERSION=1.6.57` set, else PNG textures
+fail exactly as the original 2007 binaries fail against modern libpng
+(the original hard-codes the 1.2.8 version string; see docs/PHASE5.md
+session 16).
+
+Result: window "The Zyber: The Flux" 800x600, ONETWENTY splash -> menu ->
+level start (with the env var), rendered through the reconstructed
+libCL/libCLU/libCLIO on Mesa GL.

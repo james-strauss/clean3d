@@ -46,6 +46,14 @@ GLint gluUnProject(GLdouble winx, GLdouble winy, GLdouble winz,
                    const GLint viewport[4],
                    GLdouble *objx, GLdouble *objy, GLdouble *objz);
 
+void gluScaleImage(GLenum format, GLsizei width, GLsizei height,
+                   GLenum typein, const void *bufIn,
+                   GLsizei dstwidth, GLsizei dstheight,
+                   GLenum typeout, void *bufOut);
+void gluBuild2DMipmaps(GLenum target, GLint components, GLsizei width,
+                       GLsizei height, GLenum format, GLenum type,
+                       const void *data);
+
 /* quadrics */
 GLUquadric *gluNewQuadric(void);
 void gluDeleteQuadric(GLUquadric *state);

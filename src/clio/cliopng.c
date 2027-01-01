@@ -11,6 +11,12 @@
  * and the leaked FILE*).  Reproduced faithfully.
  *
  * Manual libpng declarations avoid a build-time dependency.
+ *
+ * PORTABILITY EXTENSION (2026): the hard-coded version string stays the
+ * faithful default ("1.2.8"), but setting the environment variable
+ * CLIO_LIBPNG_VERSION=<running libpng version> makes the loader pass
+ * that string instead, so modern libpng accepts us and PNG textures
+ * actually load.  Default behaviour is unchanged.
  */
 
 #include <stdio.h>
@@ -69,7 +75,11 @@ void clio_load_PNG(CLimage* image, const char* filename)
     }
     free(sig);
 
-    read_struct = png_create_read_struct("1.2.8", NULL, NULL, NULL);
+    {
+        const char* abi = getenv("CLIO_LIBPNG_VERSION");
+        read_struct = png_create_read_struct(abi ? abi : "1.2.8",
+                                             NULL, NULL, NULL);
+    }
     if (read_struct == NULL)
     {
         printf("%s() : ERROR : Could not create libpng read struct\n",
