@@ -339,3 +339,35 @@ Semantics + quirks transcribed from disassembly:
   indexes past byte 0; returns 1.
 * clDefaultImage: 2x2 RGBA white/red/green/blue checker (was missing
   the pixel data entirely - fixed, hash-verified).
+
+## Phase 4 addendum — the x87 poison mystery (RESOLVED)
+
+The battery's NaN frustum planes in the ORACLE were NOT algorithmic:
+the original `cluVertexDifference` **returns a float** (magnitude of
+`*dst - *a`; it never writes dst and ignores b — it is implemented as
+`CLnormal tmp; cluNormalDifference(&tmp, dst, a); return
+cluNormalMagnitude(&tmp);`).  Our header declared it `CLvertex*`, so the
+test caller never popped st(0); the leaked value shifted every later
+x87-relative computation in `cluMatrixTransform` until the stack
+overflowed and produced NaN planes.  A C-level canary bisect
+(statement-by-statement frustum probe) pinpointed the leaking call.
+
+Verified generator-handler facts (jump table: ebx=0x98E4, entries at
+0x8680, sign-extended offsets):
+- GL_TRIANGLES  -> 0x55A4: step 3, (i,i+1,i+2) natural
+- GL_TRIANGLE_STRIP -> 0x54AD: step 1, flip byte: odd faces swap b/c
+- GL_TRIANGLE_FAN -> 0x566A: step TWO (quirk), (0,i,i+1)
+- GL_QUADS -> 0x53D2: step 4, ONE triangle (i,i+1,i+2) added to all four
+- GL_QUAD_STRIP -> 0x5358: SKIPPED entirely (quirk)
+- GL_POLYGON -> 0x5309: ONE triangle from indices[0],[1],[2] (the b-vertex
+  is &vertices[indices[1]] — earlier misread as &vertices[num_indices]),
+  added to all indexed vertices
+- cluSetNormalTriangle: d1=a-b, d2=a-c; if |d1|==0 or |d2|==0 returns
+  WITHOUT writing n (stale preserved); else n = d1 x d2 (unnormalised)
+- cluModelWidth/Height/Depth = hi - lo (positive); earlier lo-hi reading
+  was wrong (disproved by live oracle once the crash-free run reached it)
+
+Battery status: stdout diff = 2 lines (1-ULP x87 intermediates in the
+matrix-orientation m00/m22 entry), stderr identical, and BOTH binaries
+abort with identical output prefix — the 2007 heap corruption
+(cluMeshRemoveUnusedVertices) reproduces faithfully in the rebuild.

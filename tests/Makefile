@@ -57,6 +57,19 @@ equiv-gl: equiv_gl_oracle equiv_gl_new
 ../lib/libCL.so:
 	$(MAKE) -C .. all
 
+equiv_clu_oracle: equiv_clu.c mock
+	gcc $(LD32) -I../include $< $(ORIGLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -o $@ -lm
+
+equiv_clu_new: equiv_clu.c mock ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< $(OURLIBS) $(MOCKDIR)/libGL.so.1 $(MOCKDIR)/libGLU.so.1 -Wl,-rpath,'$$ORIGIN/../mock' -Wl,-rpath,'$$ORIGIN/../lib' -o $@ -lm
+
+equiv-clu: equiv_clu_oracle equiv_clu_new mock
+	./equiv_clu_oracle > /tmp/equiv_clu_oracle.out 2>/tmp/equiv_clu_oracle.err; rc1=$$?; \
+	./equiv_clu_new    > /tmp/equiv_clu_new.out    2>/tmp/equiv_clu_new.err;    rc2=$$?; \
+	echo "clu: oracle rc=$$rc1 new rc=$$rc2"; \
+	diff /tmp/equiv_clu_oracle.out /tmp/equiv_clu_new.out && echo "EQUIV OK (clu)"; \
+	diff /tmp/equiv_clu_oracle.err /tmp/equiv_clu_new.err && echo "STDERR OK (clu)"
+
 equiv-check: equiv
 	./equiv_oracle > /tmp/equiv_oracle.out 2>/dev/null; rc1=$$?; \
 	./equiv_new      > /tmp/equiv_new.out    2>/dev/null; rc2=$$?; \

@@ -25,6 +25,7 @@ typedef struct CLUplane      CLUplane;
 typedef struct CLUray        CLUray;
 typedef struct CLUquaternion CLUquaternion;
 typedef struct CLUalignedbox CLUalignedbox;
+typedef struct CLUfrustum    CLUfrustum;
 typedef struct CLUbox        CLUbox;  /* zf_heightmap.c local alias    */
 
 /* 16 bytes */
@@ -66,6 +67,14 @@ struct CLUalignedbox
 {
     CLvertex min;
     CLvertex max;
+};
+
+/* 96 bytes: six clip planes (offsets 0x00..0x50 seen in
+ * cluFrustumIntercept; order left right bottom top near far as
+ * extracted by cluSetFrustumModelviewProjection) */
+struct CLUfrustum
+{
+    CLUplane plane[6];
 };
 
 /* ------------------------------------------------------------------ */
@@ -118,42 +127,60 @@ CLcolour* cluSetColour(CLcolour* c, float r, float g, float b, float a);
 CLtexcoord* cluSetTexCoord(CLtexcoord* t, float s, float t_);
 CLUplane* cluSetPlaneTriangle(CLUplane* p, const CLvertex* v0, const CLvertex* v1, const CLvertex* v2);
 CLUplane* cluSetPlaneVertexNormal(CLUplane* p, const CLvertex* v, const CLnormal* n);
-CLUray* cluSetRay(CLUray* r, const CLvertex* origin, const CLnormal* direction);
+CLUray* cluSetRay(CLUray* r, float ox, float oy, float oz, float dx, float dy, float dz);
 CLUray* cluSetRayOriginDestination(CLUray* r, const CLvertex* origin, const CLvertex* destination);
 CLUcone* cluConeAddCone(CLUcone* dst, const CLUcone* a, const CLUcone* b);
 CLUcone* cluSetConeSphereVertex(CLUcone* c, const CLUsphere* s, const CLvertex* v);
 CLUquaternion* cluSetQuaternion(CLUquaternion* q, float x, float y, float z, float w);
-CLUquaternion* cluSetQuaternionAxisAngle(CLUquaternion* q, const CLnormal* axis, float angle);
+CLUquaternion* cluSetQuaternionAxisAngle(CLUquaternion* q, const CLnormal* axis, float angle_degrees);
 CLUquaternion* cluSetQuaternionMatrix(CLUquaternion* q, const CLmatrix* m);
-CLmatrix* cluSetMatrix(CLmatrix* m, const float* values);
+CLmatrix* cluSetMatrix(CLmatrix* m, float m00, float m01, float m02, float m03,
+                       float m10, float m11, float m12, float m13,
+                       float m20, float m21, float m22, float m23,
+                       float m30, float m31, float m32, float m33);
 CLmatrix* cluSetMatrixPosition(CLmatrix* m, const CLvertex* p);
 CLmatrix* cluSetMatrixOrientation(CLmatrix* m, const CLUquaternion* q);
 CLmatrix* cluSetMatrixAxesOrigin(CLmatrix* m, const CLnormal* x, const CLnormal* y, const CLnormal* z, const CLvertex* o);
+CLnormal* cluSetNormalMatrixAxisX(CLnormal* n, const CLmatrix* m);
+CLnormal* cluSetNormalMatrixAxisY(CLnormal* n, const CLmatrix* m);
+CLnormal* cluSetNormalMatrixAxisZ(CLnormal* n, const CLmatrix* m);
+CLnormal* cluSetNormalPlane(CLnormal* n, const CLUplane* p);
+CLnormal* cluSetNormalTriangle(CLnormal* n, const CLvertex* a, const CLvertex* b, const CLvertex* c);
+CLnormal* cluSetNormalQuaternionAxis(CLnormal* n, const CLUquaternion* q);
+CLUfrustum* cluSetFrustumModelviewProjection(CLUfrustum* f, const CLmatrix* modelview, const CLmatrix* projection);
+CLUsphere* cluSetSphereMesh(CLUsphere* s, const CLmesh* mesh);
+CLUsphere* cluSetSphereModel(CLUsphere* s, const CLmodel* model);
+CLUalignedbox* cluSetAlignedBox(CLUalignedbox* b, const CLvertex* min, const CLvertex* max);
+CLvertex* cluSetVertexRayT(CLvertex* v, const CLUray* r, float t);
+CLvertex* cluSetVertexRayDistance(CLvertex* v, const CLUray* r, float d);
+void cluSetEdgeFlag(CLedgeflag* e, unsigned char value);
 CLlight*  cluSetLightPoint(CLlight* l, const CLvertex* position);
 CLlight*  cluSetLightDirectional(CLlight* l, const CLnormal* direction);
-CLlight*  cluSetLightSpotLight(CLlight* l, const CLvertex* position, const CLnormal* direction);
+CLlight*  cluSetLightSpotLight(CLlight* l, const CLvertex* position, const CLnormal* direction, float exponent);
 CLlight*  cluSetLightSubtle(CLlight* l);
-CLimage*  cluSetTextureImage(CLtexture* t, const char* filename); /* TODO verify */
+CLtexture* cluSetTextureImage(CLtexture* t, const CLimage* image);
+CLimage*  cluSetImageChessBoard(CLimage* image);
+CLimage*  cluSetImageColorBuffer(CLimage* image);
+CLcolour* cluColourGeneratePalette(int reds, int greens, int blues);
 
 /* ------------------------------------------------------------------ */
 /* Vertex / normal arithmetic (dst-first, returns dst)                 */
 /* ------------------------------------------------------------------ */
 CLvertex* cluVertexAdd     (CLvertex* dst, const CLvertex* v);        /* verified */
 CLvertex* cluVertexSubtract(CLvertex* dst, const CLvertex* v);
-CLvertex* cluVertexScale   (CLvertex* dst, float s);      /* local in xg, TODO */
+/* RECOVERED: returns float (magnitude of *dst - *a); does NOT write dst, ignores b */
+float cluVertexDifference(CLvertex* dst, const CLvertex* a, const CLvertex* b);
 CLnormal* cluNormalAdd     (CLnormal* dst, const CLnormal* n);
 CLnormal* cluNormalSubtract(CLnormal* dst, const CLnormal* n);
 CLnormal* cluNormalDifference(CLnormal* dst, const CLnormal* a, const CLnormal* b);
 CLnormal* cluNormalScale   (CLnormal* dst, float s);
-CLnormal* cluNormalNegate  (CLnormal* dst);
 CLnormal* cluNormalNormalise(CLnormal* n);                            /* verified */
-CLnormal* cluNormalTransform(CLnormal* dst, const CLmatrix* m, const CLnormal* n);
+CLnormal* cluNormalTransform(CLnormal* n, const CLmatrix* m);   /* 2-arg in-place */
 CLnormal* cluNormalCrossProduct(CLnormal* dst, const CLnormal* a, const CLnormal* b);
 float     cluNormalDotProduct  (const CLnormal* a, const CLnormal* b);
 float     cluNormalMagnitude   (const CLnormal* n);
 float     cluVertexDistance    (const CLvertex* a, const CLvertex* b); /* verified */
-CLvertex* cluVertexTransform(CLvertex* dst, const CLmatrix* m, const CLvertex* v);
-CLvertex* cluVertexMatrixOrigin(CLvertex* dst, const CLmatrix* m);
+CLvertex* cluVertexTransform(CLvertex* v, const CLmatrix* m);   /* 2-arg in-place (proven by xg/zf call sites); NULL if w==0 */
 CLvertex* cluSetVertexMatrixOrigin(CLvertex* dst, const CLmatrix* m);
 
 /* ------------------------------------------------------------------ */
@@ -162,81 +189,99 @@ CLvertex* cluSetVertexMatrixOrigin(CLvertex* dst, const CLmatrix* m);
 CLUquaternion* cluQuaternionAdd      (CLUquaternion* dst, const CLUquaternion* q);
 CLUquaternion* cluQuaternionSubtract (CLUquaternion* dst, const CLUquaternion* q);
 CLUquaternion* cluQuaternionScale    (CLUquaternion* dst, float s);
-CLUquaternion* cluQuaternionMultiply (CLUquaternion* dst, const CLUquaternion* a, const CLUquaternion* b);
+CLUquaternion* cluQuaternionMultiply (CLUquaternion* q, const CLUquaternion* other); /* in-place q = q*other */
 CLUquaternion* cluQuaternionConjugate(CLUquaternion* dst);
 CLUquaternion* cluQuaternionInvert   (CLUquaternion* dst);
 CLUquaternion* cluQuaternionNormalise(CLUquaternion* q);
-CLUquaternion* cluQuaternionPower    (CLUquaternion* dst, float e);
-CLUquaternion* cluQuaternionSlerp    (CLUquaternion* dst, const CLUquaternion* a, const CLUquaternion* b, float t);
+CLUquaternion* cluQuaternionPower    (CLUquaternion* q, float e);
 float          cluQuaternionDotProduct(const CLUquaternion* a, const CLUquaternion* b);
 float          cluQuaternionMagnitude  (const CLUquaternion* q);
 float          cluQuaternionAngle      (const CLUquaternion* q);
-int            cluQuaternionEquals     (const CLUquaternion* a, const CLUquaternion* b);
+int            cluQuaternionEquals     (const CLUquaternion* a, const CLUquaternion* b, float eps);
 
 /* ------------------------------------------------------------------ */
 /* Matrix arithmetic                                                   */
 /* ------------------------------------------------------------------ */
 CLmatrix* cluMatrixInvert   (CLmatrix* m);
-CLmatrix* cluMatrixTranslate(CLmatrix* m, float x, float y, float z);
-CLmatrix* cluMatrixTransform(CLmatrix* dst, const CLmatrix* a, const CLmatrix* b);
-CLmatrix* cluMatrixRotate   (CLmatrix* m, float angle, float x, float y, float z);
-CLmatrix* cluMatrixScale    (CLmatrix* m, float x, float y, float z);
+CLmatrix* cluMatrixTranslate(CLmatrix* m, const CLvertex* t);  /* m30..32 += t */
+CLmatrix* cluMatrixTransform(CLmatrix* m, const CLmatrix* other); /* in-place m = m*other */
 
 /* ------------------------------------------------------------------ */
 /* Intersection / distance queries                                     */
 /* ------------------------------------------------------------------ */
 float cluPlaneDistance        (const CLUplane* p, const CLvertex* v);
-int   cluPlaneIntersect       (const CLUplane* p, const CLUray* r, CLvertex* hit);
+int   cluPlaneIntersect       (const CLUplane* p, const CLUray* r);
 int   cluPlaneIntersectSphere (const CLUplane* p, const CLUsphere* s);
 CLUplane* cluPlaneNormalise   (CLUplane* p);
-CLUplane* cluPlaneTransform   (CLUplane* dst, const CLmatrix* m, const CLUplane* p);
+CLUplane* cluPlaneTransform   (CLUplane* p, const CLmatrix* m);   /* d' = d * m33 quirk */
+CLUray* cluRayTransform       (CLUray* r, const CLmatrix* m);
+int   cluSphereIntersect      (const CLUsphere* s, const CLvertex* v);
 int   cluSphereIntersectSphere(const CLUsphere* a, const CLUsphere* b);
-float cluSphereDistance       (const CLUsphere* a, const CLUsphere* b);
+float cluSphereDistance       (const CLUsphere* s, const CLvertex* v);
+float cluSphereDistanceSphere (const CLUsphere* a, const CLUsphere* b);
 CLUsphere* cluSphereAddSphere (CLUsphere* dst, const CLUsphere* a, const CLUsphere* b);
-CLUsphere* cluSphereAddVertex (CLUsphere* dst, const CLvertex* v);
 float cluSphereVolume         (const CLUsphere* s);
-CLUsphere* cluSetSphereMesh   (CLUsphere* s, const CLmesh* mesh);
-CLUsphere* cluSetSphereModel  (CLUsphere* s, const CLmodel* model);
-int   cluRayIntersectSphere   (const CLUray* r, const CLUsphere* s, CLvertex* hit);
 float cluRayDistanceSphere    (const CLUray* r, const CLUsphere* s);
-int   cluRayIntersectTriangle (const CLUray* r, const CLvertex* v0, const CLvertex* v1, const CLvertex* v2, float* t);
-CLvertex* cluSetVertexRayT    (CLvertex* v, const CLUray* r, float t);
-int   cluConeIntersect        (const CLUcone* c, const CLUcone* d);
+int   cluRayIntersectSphere   (float* t, const CLUray* r, const CLUsphere* s);
+int   cluRayIntersectTriangle (float out[3], const CLUray* r, const CLvertex* v0, const CLvertex* v1, const CLvertex* v2);
+int   cluConeIntersect        (const CLUcone* c, const CLUsphere* s);
 int   cluConeIntersectSphere  (const CLUcone* c, const CLUsphere* s);
 float cluConeVolume           (const CLUcone* c);
-int   cluFrustumIntercept     (const CLUplane* frustum, const CLUcone* c);
-int   cluFrustumInterceptSphere(const CLUplane* frustum, const CLUsphere* s);
+int   cluFrustumIntercept     (const CLUfrustum* f, const CLUray* r);
+int   cluFrustumInterceptSphere(const CLUfrustum* f, const CLUsphere* s);
 
 /* ------------------------------------------------------------------ */
-/* Mesh / model utilities                                              */
+/* Mesh / model / context utilities                                    */
 /* ------------------------------------------------------------------ */
-void  cluMeshGenerateNormals  (CLmesh* mesh);
-void  cluModelGenerateNormals (CLmodel* model);
-void  cluContextGenerateNormals(CLcontext* context);
+int   cluMeshAddVertex(CLmesh* mesh, const CLvertex* v, const CLcolour* c,
+                      const CLnormal* n, const CLtexcoord* t,
+                      const CLedgeflag* e);
+int   cluMeshRemoveVertex(CLmesh* mesh, int index);
+CLmesh* cluMeshRemoveUnusedVertices(CLmesh* mesh);
+CLmesh* cluMeshGenerateNormals  (CLmesh* mesh);
+CLmesh* cluMeshMergePrimitiveSets(CLmesh* mesh);
 float cluMeshWidth  (const CLmesh* mesh);
 float cluMeshHeight (const CLmesh* mesh);
 float cluMeshDepth  (const CLmesh* mesh);
-void  cluMeshCentre (const CLmesh* mesh, CLvertex* centre);
-void  cluMeshLocalOrigin(const CLmesh* mesh, CLvertex* origin);
-void  cluMeshSetOrigin(CLmesh* mesh, const CLvertex* origin);
-void  cluMeshResize   (CLmesh* mesh, float scale);
-void  cluMeshScale    (CLmesh* mesh, float scale);
-void  cluMeshScaleUnitCube(CLmesh* mesh);
-void  cluModelCentre  (const CLmodel* model, CLvertex* centre);
-void  cluModelLocalOrigin(const CLmodel* model, CLvertex* origin);
-void  cluModelSetOrigin(CLmodel* model, const CLvertex* origin);
+CLvertex* cluMeshLocalOrigin(CLvertex* origin, const CLmesh* mesh);
+CLmesh* cluMeshSetOrigin(CLmesh* mesh, const CLvertex* origin);
+CLmesh* cluMeshCentre(CLmesh* mesh);
+CLmesh* cluMeshResize(CLmesh* mesh, float sx, float sy, float sz);
+CLmesh* cluMeshScale(CLmesh* mesh, const CLvertex* s);
+CLmesh* cluMeshScaleUnitCube(CLmesh* mesh);
+CLmodel* cluModelGenerateNormals (CLmodel* model);
+CLmodel* cluModelRemoveUnusedVertices(CLmodel* model);
 float cluModelWidth   (const CLmodel* model);
 float cluModelHeight  (const CLmodel* model);
 float cluModelDepth   (const CLmodel* model);
-void  cluModelResize  (CLmodel* model, float scale);
-void  cluModelScale   (CLmodel* model, float scale);
-void  cluModelScaleUnitCube(CLmodel* model);
-void  cluModelMergeMeshes(CLmodel* dst, CLmodel* src);
-void  cluAlignedBoxCentre(const CLUalignedbox* b, CLvertex* c);
+CLvertex* cluModelLocalOrigin(CLvertex* origin, const CLmodel* model);
+CLmodel* cluModelSetOrigin(CLmodel* model, const CLvertex* origin);
+CLmodel* cluModelCentre(CLmodel* model);
+CLmodel* cluModelScale(CLmodel* model, const CLvertex* s);
+CLmodel* cluModelScaleUnitCube(CLmodel* model);
+CLmodel* cluModelResize(CLmodel* model, float sx, float sy, float sz);
+CLmodel* cluModelMergeMeshes(CLmodel* model);
+CLcontext* cluContextGenerateNormals(CLcontext* context);
 float cluAlignedBoxWidth (const CLUalignedbox* b);
 float cluAlignedBoxHeight(const CLUalignedbox* b);
 float cluAlignedBoxDepth (const CLUalignedbox* b);
 CLvertex* cluAlignedBoxOrigin(CLvertex* v, const CLUalignedbox* b);
+
+/* ------------------------------------------------------------------ */
+/* Binary read / write (raw struct dumps, same convention as libCL)    */
+/* ------------------------------------------------------------------ */
+int cluReadQuaternion (CLUquaternion* q, FILE* fp);
+int cluReadPlane      (CLUplane* p, FILE* fp);
+int cluReadSphere     (CLUsphere* s, FILE* fp);
+int cluReadCone       (CLUcone* c, FILE* fp);
+int cluReadRay        (CLUray* r, FILE* fp);
+int cluReadAlignedBox (CLUalignedbox* b, FILE* fp);
+int cluWriteQuaternion(const CLUquaternion* q, FILE* fp);
+int cluWritePlane     (const CLUplane* p, FILE* fp);
+int cluWriteSphere    (const CLUsphere* s, FILE* fp);
+int cluWriteCone      (const CLUcone* c, FILE* fp);
+int cluWriteRay       (const CLUray* r, FILE* fp);
+int cluWriteAlignedBox(const CLUalignedbox* b, FILE* fp);
 
 /* ------------------------------------------------------------------ */
 /* Rendering                                                           */

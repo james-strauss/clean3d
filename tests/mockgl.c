@@ -175,3 +175,42 @@ void glVertexPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* ptr)
   ph("p", ptr, (size_t)(stride ? stride : size * (int)type_size(type)));
   printf("\n"); }
 
+
+/* --- additions for libCLU coverage --------------------------------- */
+
+void glGetFloatv(GLenum pname, GLfloat* params)
+{
+    int i, n = 16;
+    printf("GL glGetFloatv p=%x", pname);
+    if (params == NULL) { printf(" v=NULL\n"); return; }
+    for (i = 0; i < 4; i++)
+        params[i] = (GLfloat)(pname % 97u + 4 * i + 1);
+    (void)n;
+    printf(" v=[%.6g %.6g %.6g %.6g]\n",
+           params[0], params[1], params[2], params[3]);
+}
+
+void glGetIntegerv(GLenum pname, GLint* params)
+{
+    printf("GL glGetIntegerv p=%x", pname);
+    if (params == NULL) { printf(" v=NULL\n"); return; }
+    *params = (pname == 0xd33u) ? 512 : 37;
+    printf(" v=%d\n", *params);
+}
+
+void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height,
+                  GLenum format, GLenum type, GLvoid* pixels)
+{
+    unsigned char* d = (unsigned char*)pixels;
+    size_t n, i;
+    unsigned long seed;
+    printf("GL glReadPixels x=%d y=%d w=%d h=%d f=%x t=%x",
+           x, y, width, height, format, type);
+    n = (size_t)(width > 0 ? width : 0) * (size_t)(height > 0 ? height : 0)
+        * fmt_size(format) * type_size(type);
+    if (n > (16u << 20)) n = 16u << 20;   /* clamp to bound mock cost */
+    seed = fnv(&x, 4); seed = seed * 31 + (unsigned long)y;
+    seed = seed * 31 + (unsigned long)width; seed = seed * 31 + (unsigned long)height;
+    for (i = 0; i < n; i++) d[i] = (unsigned char)((seed >> ((i & 3) * 8)) ^ (i * 7u));
+    printf(" p=h%08lx\n", fnv(d, n));
+}
