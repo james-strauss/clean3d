@@ -64,7 +64,16 @@ build kept as `make ARCH=-m32`. What modernization has landed so far:
   register for anything still linked against the frozen 32-bit build):
   PNG version-string default; typed sanity testers (same checks for
   the one type actually passed); `clio_translate_model` no longer
-  passes a dead extra argument through cast prototypes.
+  passes a dead extra argument through cast prototypes; **TGA decoding
+  (QUIRK IO-17)** honours the Truevision `image_type` byte (types 0-3
+  raw payload, 8-11 packet loop, per-pixel clamps, per-load state)
+  instead of "always packets" - uncompressed TGAs now decode correctly
+  (they heap-overflowed on both 2007 and faithful builds; XX-04 is
+  thereby fixed on main and pinned-crashing at the tag), and 8bpp TGA
+  pixels are the actual greyscale bytes (the faithful loader stored
+  adjacent-slot/stack-residue bytes there, quirk IO-18) - 24bpp RLE,
+  the shipped-asset class, is byte-identical across both worlds
+  (`tests/run_tga_corpus.sh`).
 
 `make check` runs the native smoke tests (math + layout-battery
 self-skip). The 32-bit live-oracle equivalence batteries are a

@@ -291,6 +291,13 @@ Verbose-only chunk handlers (0x0002/0x0100/0x4150) consume/skip bytes
 but have no semantic effect. `src/clio/clio3ds.c`.
 
 ### IO-17 [CRASH] TGA: ALL image data parsed as RLE packets -> heap overflow
+> **FIXED ON MAIN (session 23)** in place, per the plan minus the
+> `CL3D_CLEAN` dual-build (obsolete since the freeze): spec-correct
+> type dispatch, per-pixel clamps, element-sized writes, per-load
+> state. Verified by `tests/run_tga_corpus.sh` (30-file ASAN corpus vs
+> ground truth + byte-identical cross-check of 24bpp-RLE against the
+> faithful 32-bit v1.0.0 build; the tag still aborts on uncompressed
+> inputs as pinned). Behaviour PRESERVED at tag v1.0.0.
 `src/clio/cliotga.c`. **ROOT CAUSE FULLY CHARACTERISED (session 18, ASAN):**
 the packet loop (`while width*height > clio_row_cursor: read_packet`)
 never checks the image `image_type`: uncompressed (type 1) streams have

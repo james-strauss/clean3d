@@ -1,8 +1,22 @@
 # Fix plan — IO-17: TGA packet-framing heap overflow
 
-> **STATUS: PLANNED — PARKED (session 18).**  All research is complete
-> (root cause ASAN-proven, XX-04 resolved, corpus + battery design
-> final); implementation deliberately deferred.  See README "Backlog".
+> **STATUS: DONE ON MAIN (session 23)** — implemented in place, not via
+> the dual-build below (the `CL3D_CLEAN` mechanism was obsoleted by the
+> v1.0.0 freeze: the faithful behaviour now lives at the tag, so main
+> fixes directly).  Verification: `tests/gen_tga.py` +
+> `tests/probe_tga.c` + `tests/run_tga_corpus.sh` — 30-file corpus
+> (dims x bpp x raw/RLE) decoded byte-exact under ASAN; 24bpp-RLE
+> cross-variant byte-identical to the faithful 32-bit v1.0.0 build;
+> the tag still aborts on type-2 (uncompressed) inputs, pinning the
+> preserved bug.  Spec note: the register's "type 1 = uncompressed /
+> type 2 = RLE" labels are inverted vs the Truevision spec (1/2/3 =
+> uncompressed, 9/10/11 = RLE; client assets are type 10) - the
+> finding itself was correct.  Historical plan follows verbatim.
+>
+> **STATUS (was): PLANNED — PARKED (session 18).**  All research is
+> complete (root cause ASAN-proven, XX-04 resolved, corpus + battery
+> design final); implementation deliberately deferred.  See README
+> "Backlog".
 
 **Chosen quirk: IO-17 (`clio_load_TGA`).**  Session 18 made it the
 highest-value fix in the register:

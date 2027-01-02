@@ -89,11 +89,10 @@ void clio_load_TGA (CLimage* image, const char* filename);
 
 /* TGA packet layer (exported by the original) */
 int  get_packet_type(unsigned char* byte);
-void decode_rle_packet(unsigned char* count_byte, FILE* file,
-                       unsigned char* out);
-void decode_raw_packet(unsigned char* count_byte, FILE* file,
-                       unsigned char* out, int type);
-void read_packet(FILE* file, unsigned char* out);
+/* TGA packet helpers (decode_rle_packet/decode_raw_packet/read_packet)
+   were internal libCLIO symbols in the original (not exported by
+   libCLIO.so); they were declared here by reconstruction habit and are
+   now file-static in cliotga.c (QUIRK: IO-17 modernization). */
 
 /* ------------------------------------------------------------------ */
 /* Intermediate model building                                         */
