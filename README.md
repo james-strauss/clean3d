@@ -14,6 +14,26 @@ linked against the 2007 binaries and once against the rebuild, and the
 outputs are diffed byte-for-byte (including stderr, and in one case
 including an identical `malloc()` abort).
 
+## Release and versioning
+
+**Tag `v1.0.0` = the faithful reconstruction freeze.** It is the closest
+achievable reproduction of the lost 2007 sources: every function
+recovered by disassembly of the original binaries, validated by the
+live-oracle harness (byte-identical A/B output against the 2007
+`libCL.so`/`libCLU.so`/`libCLIO.so`), with the original quirks and bugs
+preserved deliberately and catalogued in `docs/QUIRKS.md` (including
+faithful-proven ones like CL-18's `clCopyMesh` leaks). The 32-bit
+i386 / OpenGL 1.x / early-libpng era constraints apply there and will
+not be changed.
+
+Development continues on `main` past that freeze: modernization
+(64-bit, modern GL/GLUT/libpng, API cleanup, and the `CL3D_CLEAN`
+quirk-fix track per `docs/QUIRK-FIX-PLAN.md` — IO-17, CL-18, and the
+`cluSetConeSphereVertex` light-inside-occluder NaN) is fair game and is
+**no longer bound** by byte-for-byte or behavioural fidelity to the
+2007 binaries. Anything that must stay faithful lives behind the
+frozen tag or the faithful build, not the other way around.
+
 ## Status
 
 All of libCL (151 functions) and libCLU (165 functions) are complete
