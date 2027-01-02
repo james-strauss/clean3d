@@ -31,7 +31,7 @@
 #include <GL/gl.h>
 #include <cl.h>
 
-int clMeshOpaque(CLmesh* mesh)
+bool clMeshOpaque(const CLmesh* mesh)
 {
     float alpha;
 
@@ -55,9 +55,9 @@ int clMeshOpaque(CLmesh* mesh)
                     return mesh->colour->a == 1.0f;
                 }
             }
-            return 1;
+            return true;
         }
-        return 1;   /* textured mesh: opaque in the original */
+        return true;   /* textured mesh: opaque in the original */
     }
 
     if (clIsEnabled(CL_MATERIAL_INDEX))
@@ -76,10 +76,10 @@ int clMeshOpaque(CLmesh* mesh)
             return mesh->colour->a == 1.0f;
         }
     }
-    return 1;
+    return true;
 }
 
-int clMeshTranslucent(CLmesh* mesh)
+bool clMeshTranslucent(const CLmesh* mesh)
 {
     float alpha;
 
@@ -103,9 +103,9 @@ int clMeshTranslucent(CLmesh* mesh)
                     return mesh->colour->a != 1.0f;
                 }
             }
-            return 0;
+            return false;
         }
-        return 1;   /* textured mesh: translucent in the original too */
+        return true;   /* textured mesh: translucent in the original too */
     }
 
     if (clIsEnabled(CL_MATERIAL_INDEX))
@@ -124,7 +124,7 @@ int clMeshTranslucent(CLmesh* mesh)
             return mesh->colour->a != 1.0f;
         }
     }
-    return 0;
+    return false;
 }
 
 int clMeshAddVertex(CLmesh* mesh, const CLvertex* vertex,
@@ -213,7 +213,10 @@ int clMeshAddVertex(CLmesh* mesh, const CLvertex* vertex,
     return (int) old;
 }
 
-int clMeshRemoveVertex(CLmesh* mesh, unsigned int index)
+/* const/bool pass: the 2007 original unconditionally returns 1
+ * even for out-of-range index (QUARK CL-07 over-read/shrink quirks
+ * unchanged); bool makes the always-true contract honest. */
+bool clMeshRemoveVertex(CLmesh* mesh, unsigned int index)
 {
     unsigned int i;
     unsigned int num = mesh->num_vertices;
@@ -256,7 +259,7 @@ int clMeshRemoveVertex(CLmesh* mesh, unsigned int index)
     if (mesh->edgeflags != NULL)
         mesh->edgeflags = (CLedgeflag*) realloc(mesh->edgeflags, num * sizeof(CLedgeflag));
 
-    return 1;
+    return true;
 }
 
 int clMeshAddPrimitiveSet(CLmesh* mesh, CLprimitiveSet* ps)
@@ -285,7 +288,7 @@ int clMeshAddPrimitiveSet(CLmesh* mesh, CLprimitiveSet* ps)
     return (int) (mesh->num_primitivesets - 1);
 }
 
-int clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index)
+bool clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index)
 {
     unsigned int i;
     unsigned int num = mesh->num_primitivesets;
@@ -303,5 +306,5 @@ int clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index)
     mesh->primitivesets = (CLprimitiveSet**)
         realloc(mesh->primitivesets, num * sizeof(CLprimitiveSet*));
 
-    return 1;
+    return true;
 }

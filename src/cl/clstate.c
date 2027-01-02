@@ -19,7 +19,7 @@ void clDisable(int feature)
     cl_state &= ~(unsigned int) feature;
 }
 
-int clIsEnabled(int feature)
+bool clIsEnabled(int feature)
 {
     return (cl_state & (unsigned int) feature) != 0;
 }

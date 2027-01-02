@@ -291,17 +291,24 @@ CLcontext* clInitContext    (CLcontext* context);
 #define CL_MESH_DISPLAY_LIST 0x1000  /* clUpdateMesh display lists    */
 #define CL_VERBOSE           0x10000 /* loader diagnostics            */
 
-/* Phase 1: predicates, not setters (proven from disassembly). */
-int  clMeshOpaque     (CLmesh* mesh);
-int  clMeshTranslucent(CLmesh* mesh);
+/* Predicates (const/bool pass, post-v1.0.0): int -> bool, argument
+ * const; the 2007 originals returned exactly 0/1 here (proven from
+ * our disassembly-derived bodies: only 1, 0 and alpha == 1.0f-style
+ * comparisons are returned).  QUARK CL-09 - both may be true - is
+ * unchanged: bool describes the range, not the logic. */
+bool clMeshOpaque     (const CLmesh* mesh);
+bool clMeshTranslucent(const CLmesh* mesh);
 
-/* Phase 2: mutators (signatures proven from disassembly). */
+/* Phase 2: mutators (signatures proven from disassembly).
+ * The Add-family returns the INDEX of the added (or already-present,
+ * deduped) entry and -1 on allocation failure - genuine int results,
+ * NOT success flags: left int by the const/bool value-range audit. */
 int  clMeshAddVertex(CLmesh* mesh, const CLvertex* vertex,
                      const CLcolour* colour, const CLnormal* normal,
                      const CLtexcoord* texcoord, const CLedgeflag* edgeflag);
-int  clMeshRemoveVertex(CLmesh* mesh, unsigned int index);
+bool clMeshRemoveVertex(CLmesh* mesh, unsigned int index);
 int  clMeshAddPrimitiveSet(CLmesh* mesh, CLprimitiveSet* ps);
-int  clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index);
+bool clMeshRemovePrimitiveSet(CLmesh* mesh, unsigned int index);
 int  clModelAddMesh(CLmodel* model, CLmesh* mesh);
 /* NOTE: clModelRemoveMesh is NOT in the 2007 libCL - xg client code
  * postdates these binaries; added here for source compatibility.
@@ -396,7 +403,9 @@ void clUpdateModel  (CLmodel* model);
 
 void clEnable  (int feature);
 void clDisable (int feature);
-int  clIsEnabled(int feature);
+/* const/bool pass: feature is a CL_* bitmask (stays int);
+ * return is a pure predicate -> bool. */
+bool clIsEnabled(int feature);
 
 /* ------------------------------------------------------------------------
  * Convenience/tracing macros.
