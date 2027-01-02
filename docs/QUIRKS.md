@@ -113,9 +113,8 @@ struct is heap roulette.
 > **FIXED ON MAIN (session 23)**, in place (post-freeze: the tag keeps
 > the leak). The NULL source is now checked before allocating; every
 > observable end-state is identical, only the leak is gone. Same block
-> also carried an unregistered sibling defect - edgeflags malloc'd at
-> 1 B/vertex but memcpy'd at 16 B/vertex (16x heap overflow, see
-> docs/FINDINGS.md) - fixed together; the copy size is now
+> also carried the CL-01 defect (edgeflags malloc'd at 1 B/vertex but
+> memcpy'd at 16 B/vertex, 16x heap overflow) - fixed together; the copy size is now
 > `num_vertices * sizeof(CLedgeflag)`. A/B oracle INVERTED as designed:
 > original libCL.so still leaks 75,776 B/4 allocs and ASAN-faults
 > (heap-buffer-overflow in clCopyMesh) on the edgeflags probe, while
@@ -207,6 +206,25 @@ Mislabeled as a general projective transform. `src/clu/clumaths.c`.
 ### CU-07 [API] Helpers are 2-arg in-place (dst op src)
 cluVertexAdd/Subtract/Scale etc. mutate dst and return it; easy to
 mis-use when a 3-arg form was intended.
+
+### CU-09 [LOGIC] cluSetConeSphereVertex NaN on light-inside-sphere
+`src/clu/cluset.c`. The tangent-cone half-angle `atan2(r,
+sqrt(D^2 - r^2))` needs apex distance `D >= r`; the 2007 code has no
+domain check (the cluSet* convention leaves no error channel) and an
+apex INSIDE the sphere yields `sqrtf(negative)` -> NaN `half_angle`.
+`D == 0` additionally leaves a zero-length `direction` (via CU-02's
+normalise-refusal). **DELIBERATELY PRESERVED ON MAIN** (session 23,
+unlike the fixed quirks): the NaN fail-CLOSES every cone containment
+test downstream (XG silhouette/shadow-volume code never falsely
+claims visibility through an occluder containing the light), and any
+finite clamp would unmask geometrically impossible cones as plausible
+ones. Companion post-v1.0.0 ADDITION: `bool cluTestConeSphereVertex
+(s, v)` (pure predicate, "tangent cone defined?") so callers can check
+the domain instead of pattern-matching NaNs. Pinned by
+`tests/test_cone_domain.c` (`make -C tests cone-domain`) and by the
+`csvn-inside/tangent/centre` cases in the equiv-clu oracle battery.
+The XG-side consequence (its C9 entry) can now be closed with an
+explicit `D <= r` skip in `xg_shadow_volume_set`.
 
 ### CU-08 [ODDITY] cluDefaultPlane = (0,0,1,0) but cluSetPlane order
 plane normal lives in (a,b,c) with d; cluSetAlignedBox takes two

@@ -431,6 +431,22 @@ static void test_planes_rays(void)
         cluSetVertex(&vv, 10, 0, 0);
         cluSetConeSphereVertex(&c3, &vs, &vv);
         pcone("csvn", &c3);
+        /* QUIRK CU-09 domain pins (identical in both worlds, main
+         * included): apex INSIDE the sphere -> NaN half_angle; apex
+         * ON the sphere -> 90 degrees; apex AT the centre -> zero
+         * direction + NaN half_angle */
+        cluSetVertex(&vv, 4, 1, 0);
+        cluDefaultCone(&c3);
+        cluSetConeSphereVertex(&c3, &vs, &vv);
+        pcone("csvn-inside", &c3);
+        cluSetVertex(&vv, 6, 0, 0);
+        cluDefaultCone(&c3);
+        cluSetConeSphereVertex(&c3, &vs, &vv);
+        pcone("csvn-tangent", &c3);
+        cluSetVertex(&vv, 4, 0, 0);
+        cluDefaultCone(&c3);
+        cluSetConeSphereVertex(&c3, &vs, &vv);
+        pcone("csvn-centre", &c3);
     }
 
     cluSetAlignedBox(&b, (&(CLvertex){-1,-2,-3}), (&(CLvertex){4,5,6}));

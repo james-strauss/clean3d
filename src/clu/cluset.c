@@ -299,6 +299,11 @@ CLUcone* cluSetConeSphereVertex(CLUcone* c, const CLUsphere* s, const CLvertex* 
     {
         float inner = dist * dist - s->radius * s->radius;
         double a;
+        /* QUIRK CU-09 (PRESERVED ON MAIN, not just at v1.0.0 - the
+         * fail-closed NaN is the only domain-error signal this API
+         * shape can produce, and consumers rely on it): apex inside
+         * the sphere (inner < 0) yields a NaN half_angle.  Check the
+         * domain first with cluTestConeSphereVertex(). */
         if (inner >= 0.0f)
             a = atan2((double)s->radius, sqrt((double)inner));
         else
@@ -307,6 +312,29 @@ CLUcone* cluSetConeSphereVertex(CLUcone* c, const CLUsphere* s, const CLvertex* 
     }
 
     return c;
+}
+
+/* Post-v1.0.0 pure addition (QUIRK CU-09 companion): domain predicate
+ * for cluSetConeSphereVertex.  Mirrors the setter's own branch so
+ * "predicate true" <=> "setter produces finite half_angle AND a
+ * normalised direction". */
+bool cluTestConeSphereVertex(const CLUsphere* s, const CLvertex* v)
+{
+    CLnormal d;
+    float dist, inner;
+
+    if (s == NULL || v == NULL) return false;
+
+    d.i = s->origin.x - v->x;
+    d.j = s->origin.y - v->y;
+    d.k = s->origin.z - v->z;
+
+    dist = cluNormalMagnitude(&d);
+    inner = dist * dist - s->radius * s->radius;
+
+    /* NaN half_angle <=> inner < 0; zero-length direction <=> dist 0
+     * (cluNormalNormalise leaves the raw vector, QUIRK CU-02). */
+    return (inner >= 0.0f) && (dist > 0.0f);
 }
 
 /* ------------------------------------------------------------------ */

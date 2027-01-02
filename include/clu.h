@@ -130,7 +130,25 @@ CLUplane* cluSetPlaneVertexNormal(CLUplane* p, const CLvertex* v, const CLnormal
 CLUray* cluSetRay(CLUray* r, float ox, float oy, float oz, float dx, float dy, float dz);
 CLUray* cluSetRayOriginDestination(CLUray* r, const CLvertex* origin, const CLvertex* destination);
 CLUcone* cluConeAddCone(CLUcone* dst, const CLUcone* a, const CLUcone* b);
+/* Tangent (enclosing) cone with apex at v wrapping sphere s.
+ * DOMAIN: requires dist(v, s->origin) >= s->radius.  Like the 2007
+ * original (QUIRK CU-09, deliberately preserved on main) the setter
+ * has no error channel: when the vertex lies INSIDE the sphere the
+ * half_angle comes out NaN - treat that as the domain-error signal,
+ * it fail-closes every cone containment test downstream.  Use
+ * cluTestConeSphereVertex() to check the domain BEFORE computing.
+ * When dist == 0 the direction is left as the raw (0,0,0) vector
+ * (cluNormalNormalise refuses the zero magnitude, QUIRK CU-02). */
 CLUcone* cluSetConeSphereVertex(CLUcone* c, const CLUsphere* s, const CLvertex* v);
+
+/* Domain predicate for cluSetConeSphereVertex (post-v1.0.0 addition;
+ * pure query, touches nothing).  Returns true exactly when the
+ * tangent cone is geometrically defined: s, v non-NULL,
+ * dist(v, s->origin) >= s->radius (apex outside or on the sphere, so
+ * half_angle is finite), and dist > 0 (a usable direction exists).
+ * false means cluSetConeSphereVertex would produce a NaN half_angle
+ * (dist < radius) or a zero-length direction (dist == 0). */
+bool cluTestConeSphereVertex(const CLUsphere* s, const CLvertex* v);
 CLUquaternion* cluSetQuaternion(CLUquaternion* q, float x, float y, float z, float w);
 CLUquaternion* cluSetQuaternionAxisAngle(CLUquaternion* q, const CLnormal* axis, float angle_degrees);
 CLUquaternion* cluSetQuaternionMatrix(CLUquaternion* q, const CLmatrix* m);

@@ -207,7 +207,7 @@ CLmesh* clCopyMesh(CLmesh* dst, const CLmesh* src)
     /* MODERNIZED (post-v1.0.0): the 2007 original had TWO defects in
      * this one block, both preserved at tag v1.0.0 and both fixed
      * here: (1) the CL-18 leak (fresh buffer discarded when source is
-     * NULL) and (2) an undocumented 16x heap OVERFLOW - the buffer is
+     * NULL) and (2) CL-01, the 16x heap OVERFLOW - the buffer is
      * malloc(n * sizeof(CLedgeflag)) but was copied with
      * memcpy(..., num_vertices * sizeof(CLcolour)) (proven: the
      * original asserts inside malloc with "old_top" corruption when a

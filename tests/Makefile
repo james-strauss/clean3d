@@ -13,7 +13,7 @@ GL32     ?= /usr/lib/i386-linux-gnu/libGL.so.1
 OURLIBS  := ../lib/libCL.so ../lib/libCLU.so
 LD32     := -m32 -Wl,--allow-shlib-undefined -Wl,-z,lazy
 
-.PHONY: all test clean equiv equiv-check
+.PHONY: all test clean equiv equiv-check cone-domain
 
 equiv: equiv_oracle equiv_new equiv_m_oracle equiv_m_new equiv_gl_oracle equiv_gl_new
 
@@ -128,13 +128,19 @@ header-sizes:
 	gcc -m32 -Wall -I../include -c test_header_sizes.c -o /dev/null
 	@echo "header-sizes OK"
 
+cone-domain: test_cone_domain
+	./test_cone_domain
+
+test_cone_domain: test_cone_domain.c ../lib/libCL.so ../lib/libCLU.so
+	gcc $(LD32) -I../include $< -Wl,--no-as-needed $(OURLIBS) -Wl,-rpath,'$$ORIGIN/../lib' -o $@ -lm
+
 test: all
 	./test_ref_math && echo "ORACLE MATH OK"
 	@echo "run ./test_ref_layouts, ./test_ref_defaults, ./test_ref_containers manually (diagnostic dumps)"
 
 clean:
 	rm -f test_ref_math test_ref_layouts test_ref_defaults test_ref_containers \
-	      equiv_oracle equiv_new equiv_m_oracle equiv_m_new
+	      test_cone_domain equiv_oracle equiv_new equiv_m_oracle equiv_m_new
 
 # --- clioload image/texture equivalence (TGA data + LoadTexture GL trace) ---
 
