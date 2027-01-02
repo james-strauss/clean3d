@@ -215,7 +215,7 @@ CLUquaternion* cluQuaternionPower    (CLUquaternion* q, float e);
 float          cluQuaternionDotProduct(const CLUquaternion* a, const CLUquaternion* b);
 float          cluQuaternionMagnitude  (const CLUquaternion* q);
 float          cluQuaternionAngle      (const CLUquaternion* q);
-int            cluQuaternionEquals     (const CLUquaternion* a, const CLUquaternion* b, float eps);
+bool            cluQuaternionEquals     (const CLUquaternion* a, const CLUquaternion* b, float eps);
 
 /* ------------------------------------------------------------------ */
 /* Matrix arithmetic                                                   */
@@ -225,28 +225,35 @@ CLmatrix* cluMatrixTranslate(CLmatrix* m, const CLvertex* t);  /* m30..32 += t *
 CLmatrix* cluMatrixTransform(CLmatrix* m, const CLmatrix* other); /* in-place m = m*other */
 
 /* ------------------------------------------------------------------ */
-/* Intersection / distance queries                                     */
+/* Intersection / distance queries
+ * (const/bool pass, post-v1.0.0: these predicates returned exactly
+ * 0/1 in the 2007 originals - proven from the disassembly-derived
+ * bodies - and are now bool; NULL arguments report 0/false.
+ * cluRayIntersectSphere additionally stores t; cluRayIntersectTriangle
+ * stores the hit point in out[3].  cluMeshRemoveVertex returning
+ * always-false is the FAITHFUL contract (its 2007 body returns 0 on
+ * every path).)                                                  */
 /* ------------------------------------------------------------------ */
 float cluPlaneDistance        (const CLUplane* p, const CLvertex* v);
-int   cluPlaneIntersect       (const CLUplane* p, const CLUray* r);
-int   cluPlaneIntersectSphere (const CLUplane* p, const CLUsphere* s);
+bool   cluPlaneIntersect       (const CLUplane* p, const CLUray* r);
+bool   cluPlaneIntersectSphere (const CLUplane* p, const CLUsphere* s);
 CLUplane* cluPlaneNormalise   (CLUplane* p);
 CLUplane* cluPlaneTransform   (CLUplane* p, const CLmatrix* m);   /* d' = d * m33 quirk */
 CLUray* cluRayTransform       (CLUray* r, const CLmatrix* m);
-int   cluSphereIntersect      (const CLUsphere* s, const CLvertex* v);
-int   cluSphereIntersectSphere(const CLUsphere* a, const CLUsphere* b);
+bool   cluSphereIntersect      (const CLUsphere* s, const CLvertex* v);
+bool   cluSphereIntersectSphere(const CLUsphere* a, const CLUsphere* b);
 float cluSphereDistance       (const CLUsphere* s, const CLvertex* v);
 float cluSphereDistanceSphere (const CLUsphere* a, const CLUsphere* b);
 CLUsphere* cluSphereAddSphere (CLUsphere* dst, const CLUsphere* a, const CLUsphere* b);
 float cluSphereVolume         (const CLUsphere* s);
 float cluRayDistanceSphere    (const CLUray* r, const CLUsphere* s);
-int   cluRayIntersectSphere   (float* t, const CLUray* r, const CLUsphere* s);
-int   cluRayIntersectTriangle (float out[3], const CLUray* r, const CLvertex* v0, const CLvertex* v1, const CLvertex* v2);
-int   cluConeIntersect        (const CLUcone* c, const CLUsphere* s);
-int   cluConeIntersectSphere  (const CLUcone* c, const CLUsphere* s);
+bool   cluRayIntersectSphere   (float* t, const CLUray* r, const CLUsphere* s);
+bool   cluRayIntersectTriangle (float out[3], const CLUray* r, const CLvertex* v0, const CLvertex* v1, const CLvertex* v2);
+bool   cluConeIntersect        (const CLUcone* c, const CLUsphere* s);
+bool   cluConeIntersectSphere  (const CLUcone* c, const CLUsphere* s);
 float cluConeVolume           (const CLUcone* c);
-int   cluFrustumIntercept     (const CLUfrustum* f, const CLUray* r);
-int   cluFrustumInterceptSphere(const CLUfrustum* f, const CLUsphere* s);
+bool   cluFrustumIntercept     (const CLUfrustum* f, const CLUray* r);
+bool   cluFrustumInterceptSphere(const CLUfrustum* f, const CLUsphere* s);
 
 /* ------------------------------------------------------------------ */
 /* Mesh / model / context utilities                                    */
@@ -254,7 +261,7 @@ int   cluFrustumInterceptSphere(const CLUfrustum* f, const CLUsphere* s);
 int   cluMeshAddVertex(CLmesh* mesh, const CLvertex* v, const CLcolour* c,
                       const CLnormal* n, const CLtexcoord* t,
                       const CLedgeflag* e);
-int   cluMeshRemoveVertex(CLmesh* mesh, int index);
+bool   cluMeshRemoveVertex(CLmesh* mesh, int index);
 CLmesh* cluMeshRemoveUnusedVertices(CLmesh* mesh);
 CLmesh* cluMeshGenerateNormals  (CLmesh* mesh);
 CLmesh* cluMeshMergePrimitiveSets(CLmesh* mesh);

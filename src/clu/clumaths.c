@@ -315,7 +315,7 @@ float cluQuaternionAngle(const CLUquaternion* q)
     return (float)acos((double)q->w) * 180.0f / (float)M_PI_2;
 }
 
-int cluQuaternionEquals(const CLUquaternion* a, const CLUquaternion* b, float eps)
+bool cluQuaternionEquals(const CLUquaternion* a, const CLUquaternion* b, float eps)
 {
     float sum;
 
@@ -445,7 +445,7 @@ CLUplane* cluPlaneTransform(CLUplane* p, const CLmatrix* m)
  * origin is <= 0 (i.e. the origin is behind or on the plane).
  * NaN distances count as false (x87 ordered compare semantics).
  */
-int cluPlaneIntersect(const CLUplane* p, const CLUray* r)
+bool cluPlaneIntersect(const CLUplane* p, const CLUray* r)
 {
     float dist;
 
@@ -457,7 +457,7 @@ int cluPlaneIntersect(const CLUplane* p, const CLUray* r)
 }
 
 /* faithful quirk: true only when the sphere lies entirely behind */
-int cluPlaneIntersectSphere(const CLUplane* p, const CLUsphere* s)
+bool cluPlaneIntersectSphere(const CLUplane* p, const CLUsphere* s)
 {
     float dist;
 
@@ -514,7 +514,7 @@ float cluRayDistanceSphere(const CLUray* r, const CLUsphere* s)
  * disc = b2*b2 - 4ac > 0  ->  t = (-b2 - sqrt(disc)) / (2a), return 1.
  * disc <= 0 / NaN         ->  return 0 (t untouched).
  */
-int cluRayIntersectSphere(float* t, const CLUray* r, const CLUsphere* s)
+bool cluRayIntersectSphere(float* t, const CLUray* r, const CLUsphere* s)
 {
     CLnormal m;
     long double a, b2, c, disc;
@@ -541,7 +541,7 @@ int cluRayIntersectSphere(float* t, const CLUray* r, const CLUsphere* s)
 }
 
 /* Möller-Trumbore style intersection (as in original) */
-int cluRayIntersectTriangle(float out[3], const CLUray* r,
+bool cluRayIntersectTriangle(float out[3], const CLUray* r,
                             const CLvertex* v0, const CLvertex* v1, const CLvertex* v2)
 {
     CLnormal e1, e2, p, q, tv;
@@ -596,7 +596,7 @@ float cluSphereDistanceSphere(const CLUsphere* a, const CLUsphere* b)
     return cluSphereDistance(a, (const CLvertex*)&b->origin) - b->radius;
 }
 
-int cluSphereIntersect(const CLUsphere* s, const CLvertex* v)
+bool cluSphereIntersect(const CLUsphere* s, const CLvertex* v)
 {
     float d;
     if (s == NULL || v == NULL) return 0;
@@ -604,7 +604,7 @@ int cluSphereIntersect(const CLUsphere* s, const CLvertex* v)
     return (0.0f >= d) ? 1 : 0;
 }
 
-int cluSphereIntersectSphere(const CLUsphere* a, const CLUsphere* b)
+bool cluSphereIntersectSphere(const CLUsphere* a, const CLUsphere* b)
 {
     if (a == NULL || b == NULL) return 0;
     return (0.0f >= cluSphereDistanceSphere(a, b)) ? 1 : 0;
@@ -660,7 +660,7 @@ float cluSphereVolume(const CLUsphere* s)
 /* ------------------------------------------------------------------ */
 
 /* true when tan(half_angle) >= cos(angle between axis and sphere) */
-int cluConeIntersect(const CLUcone* c, const CLUsphere* s)
+bool cluConeIntersect(const CLUcone* c, const CLUsphere* s)
 {
     CLnormal w;
     double tanv, dot;
@@ -677,7 +677,7 @@ int cluConeIntersect(const CLUcone* c, const CLUsphere* s)
     return (tanv < dot) ? 0 : 1;
 }
 
-int cluConeIntersectSphere(const CLUcone* c, const CLUsphere* s)
+bool cluConeIntersectSphere(const CLUcone* c, const CLUsphere* s)
 {
     CLUcone local;
     CLnormal dir;
@@ -758,7 +758,7 @@ CLvertex* cluAlignedBoxOrigin(CLvertex* v, const CLUalignedbox* b)
  * frustum plane (distance > 0, ordered) for the result to be true.
  * True as soon as any plane test fails.
  */
-int cluFrustumIntercept(const CLUfrustum* f, const CLUray* r)
+bool cluFrustumIntercept(const CLUfrustum* f, const CLUray* r)
 {
     int i;
     if (f == NULL || r == NULL) return 0;
@@ -767,7 +767,7 @@ int cluFrustumIntercept(const CLUfrustum* f, const CLUray* r)
     return 1;
 }
 
-int cluFrustumInterceptSphere(const CLUfrustum* f, const CLUsphere* s)
+bool cluFrustumInterceptSphere(const CLUfrustum* f, const CLUsphere* s)
 {
     int i;
     if (f == NULL || s == NULL) return 0;

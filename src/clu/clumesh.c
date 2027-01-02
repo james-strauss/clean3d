@@ -60,7 +60,7 @@ int cluMeshAddVertex(CLmesh* mesh, const CLvertex* v, const CLcolour* c,
     return (int)old;
 }
 
-int cluMeshRemoveVertex(CLmesh* mesh, int index)
+bool cluMeshRemoveVertex(CLmesh* mesh, int index)
 {
     unsigned int i;
 
