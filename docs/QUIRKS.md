@@ -452,23 +452,42 @@ first argument (x87 for none, EAX always). Non-idiomatic API surface.
 progress/verbose convention inconsistent between loaders (some guarded,
 some not — see IO-06, IO-26).
 
-### XX-05 [CRASH / DIVERGENCE, UNRESOLVED] LoadTexture path: our
-clibpath calls gluScaleImage where the original evidently does not
-Reproduces 32-bit with the REAL libGLU + a 32bpp type-10 TGA
-(`zf_new/data/models/tree1/tree1_trunk.tga`):
-`tests/probe_clioload_new` SIGSEGVs inside `gluScaleImage` called from
-`cluSetTextureImage` (`src/clu/cluset.c`), while the same probe with
-the ORIGINAL libraries exits 0 - and its final texture dump shows
-`img: w=0 h=0 data=0`, i.e. the original never populated/scaled the
-texture from this path at all. NOT a const/bool-pass regression
-(git-bisected: identical crash at ac298a5, pre-dates the pass; likely
-as old as the CLU reconstruction - the TGA-into-texture path was never
-oracle-covered, equiv batteries use MOCK GL). The 32bpp alpha hash
-difference on the same input is the DOCUMENTED IO-17-era behaviour
-diff; the crash and the w=0 divergence are the open part.
-Root-cause investigation is a separate work item (compare the
-original's `clioLoadTexture`/`cluSetTextureImage` disassembly around
-the scale-condition).
+### XX-05 [CRASH / DIVERGENCE — RESOLVED] cluSetTextureImage:
+uninitialised GL_MAX_TEXTURE_SIZE local (reconstruction fidelity bug)
+Discovered via `tests/probe_clioload_new` 32-bit with the REAL libGLU
++ a 32bpp type-10 TGA (`zf_new/data/models/tree1/tree1_trunk.tga`):
+our build SIGSEGVed inside `gluScaleImage` where the original
+libraries exit 0 with a `w=0 h=0 data-hash=0` texture.
+
+Root cause (original disassembly, `libCLU.so` `cluSetTextureImage`
++0x23): the 2007 code zeroes the `max` local BEFORE
+`glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max)`. Without a current GL
+context glGetIntegerv does not write at all - so the ORIGINAL behaves
+deterministically (max stays 0 -> both dimensions clamp to 0 ->
+`gluScaleImage` to a 0x0 destination returns harmlessly; the observed
+`data=00000000` is just the probe's hash over a zero-sized buffer).
+Our reconstruction had `GLint max;` uninitialised: stack garbage
+decided the branch, and a garbage max >= width routes a REAL 256->256
+scale through the external/prefix 32-bit libGLU, which segfaults on
+actual scaling without a context (isolated repro: 32-bit call
+`gluScaleImage(256x256 RGBA -> 256x256)` standalone = SIGSEGV, while
+`-> 0x0` returns fine - that libGLU limitation stays as an
+environment note; the 2007-era GLU presumably did not).
+Every other aspect checked FAITHFUL: `clioLoadTexture` disassembly
+(load image, clInitTexture+defaults 0x2703/0x2601/0x2901/0x2901,
+cluSetTextureImage, delete image) matches; all branches in
+cluSetTextureImage funnel through one unconditional malloc+gluScaleImage;
+the pow2 rounding constant at libCLU+0x8644 is 0.5f exactly, matching
+our `nearest_pow2`; the unsigned cmp/jbe semantics match.
+
+FIXED ON MAIN (`src/clu/cluset.c`: `GLint max = 0;`): after the fix
+the probe pair is output-identical to the original leg EXCEPT the
+already-documented IO-17 32bpp alpha decode hash (main stores true
+alpha bytes; the era build left calloc-zero alpha). Note for the
+record: this defect lived in EVERY reconstruction build including the
+frozen v1.0.0 tag - a fidelity miss of ours, not an original quirk,
+and exactly the kind the never-oracle-covered TGA->texture path was
+prone to (equiv batteries mock GL).
 
 ---
 

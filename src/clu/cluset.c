@@ -658,7 +658,16 @@ static int nearest_pow2(int v)
 
 CLtexture* cluSetTextureImage(CLtexture* t, const CLimage* image)
 {
-    GLint max;
+    /* XX-05 FIX (reconstruction-fidelity bug, was never the original):
+     * the 2007 code zeroes this local BEFORE glGetIntegerv (movl $0x0
+     * at cluSetTextureImage+0x23).  Without a current GL context
+     * glGetIntegerv does not write at all, so an uninitialised max
+     * made the whole dimension branch read stack garbage - our build
+     * then took the "scale to garbage size" branch into a live
+     * gluScaleImage (which the 32-bit libGLU in external/prefix
+     * SIGSEGVs on), while the original deterministically scaled to
+     * 0x0.  The initialisation IS the behavioural difference. */
+    GLint max = 0;
 
     /* faithful: the original performs no NULL checks (clClearImage walks
      * the texture unconditionally) and compares the dimensions against
