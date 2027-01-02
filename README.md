@@ -64,7 +64,12 @@ build kept as `make ARCH=-m32`. What modernization has landed so far:
   register for anything still linked against the frozen 32-bit build):
   PNG version-string default; typed sanity testers (same checks for
   the one type actually passed); `clio_translate_model` no longer
-  passes a dead extra argument through cast prototypes; **TGA decoding
+  passes a dead extra argument through cast prototypes; **`clCopyMesh`
+  (QUIRK CL-18)** no longer discards a fresh buffer per NULL source
+  array (leak gone; its hand-written edgeflags block also no longer
+  memcpy's 16 B/vertex into a 1 B/vertex allocation - the 2007 16x
+  heap overflow, unregistered in the table but proven against the
+  original); **TGA decoding
   (QUIRK IO-17)** honours the Truevision `image_type` byte (types 0-3
   raw payload, 8-11 packet loop, per-pixel clamps, per-load state)
   instead of "always packets" - uncompressed TGAs now decode correctly

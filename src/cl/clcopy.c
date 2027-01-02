@@ -161,18 +161,22 @@ CLprimitiveSet* clCopyPrimitiveSet(CLprimitiveSet* dst, const CLprimitiveSet* sr
 }
 
 /* helper: mirrors the original clCopyMesh array handling exactly:
- * count 0 -> NULL; malloc fail -> NULL; source NULL -> the freshly
- * allocated buffer is LEAKED and the destination is set to NULL. */
+ * count 0 -> NULL; malloc fail -> NULL.
+ *
+ * MODERNIZED (post-v1.0.0): QUIRK CL-18 FIXED - the 2007 original
+ * allocated by count BEFORE inspecting the source pointer and then
+ * discarded the fresh buffer whenever source was NULL (leak: one array
+ * per NULL source per mesh copy; A/B LSAN-proven identical in the
+ * original libCL.so, tests/oracle_cl18_leak.c). The NULL source is now
+ * checked before allocating; every observable end-state is unchanged
+ * (dest NULL in exactly the same situations), only the leak is gone.
+ * The faithful leaking behaviour is preserved at tag v1.0.0. */
 #define CL_COPY_ARRAY(dest, source, count, type) \
     do { \
         void* p_ = NULL; \
-        if ((count) != 0) \
+        if ((count) != 0 && (source) != NULL) \
         { \
             p_ = malloc((count) * sizeof(type)); \
-            if (p_ != NULL && (source) == NULL) \
-            { \
-                p_ = NULL;   /* leaked, faithful */ \
-            } \
         } \
         (dest) = p_; \
         if (p_ != NULL) \
@@ -200,27 +204,25 @@ CLmesh* clCopyMesh(CLmesh* dst, const CLmesh* src)
     CL_COPY_ARRAY(dst->normals, src->normals, dst->num_vertices, CLnormal);
     CL_COPY_ARRAY(dst->texcoords, src->texcoords, dst->num_vertices, CLtexcoord);
 
-    /* faithful reproduction of an ACTUAL BUG in the 2007 original: the
-     * edgeflags buffer is malloc(n * sizeof(CLedgeflag)) but copied with
-     * memcpy(dst, src, num_vertices * sizeof(CLcolour)) - a 16x heap
-     * overflow which corrupts malloc state whenever a mesh with
-     * non-NULL edgeflags is copied (proven: original asserts inside
-     * malloc with "old_top" corruption; see docs/FINDINGS.md). */
+    /* MODERNIZED (post-v1.0.0): the 2007 original had TWO defects in
+     * this one block, both preserved at tag v1.0.0 and both fixed
+     * here: (1) the CL-18 leak (fresh buffer discarded when source is
+     * NULL) and (2) an undocumented 16x heap OVERFLOW - the buffer is
+     * malloc(n * sizeof(CLedgeflag)) but was copied with
+     * memcpy(..., num_vertices * sizeof(CLcolour)) (proven: the
+     * original asserts inside malloc with "old_top" corruption when a
+     * mesh with non-NULL edgeflags is copied; docs/FINDINGS.md). */
     do {
         unsigned char* p_ = NULL;
-        if (dst->num_vertices != 0)
+        if (dst->num_vertices != 0 && src->edgeflags != NULL)
         {
             p_ = (unsigned char*) malloc(dst->num_vertices * sizeof(CLedgeflag));
-            if (p_ != NULL && src->edgeflags == NULL)
-            {
-                p_ = NULL;   /* leaked, faithful */
-            }
         }
         dst->edgeflags = p_;
         if (p_ != NULL)
         {
             memcpy(p_, src->edgeflags,
-                   dst->num_vertices * sizeof(CLcolour));   /* BUG (original) */
+                   dst->num_vertices * sizeof(CLedgeflag));
         }
     } while (0);
 

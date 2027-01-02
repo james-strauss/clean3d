@@ -110,6 +110,17 @@ Combined with CL-05 (garbage fields), defaulting a freshly-malloc'd
 struct is heap roulette.
 
 ### CL-18 [LEAK] clCopy* array pattern: alloc by count, leak when src NULL
+> **FIXED ON MAIN (session 23)**, in place (post-freeze: the tag keeps
+> the leak). The NULL source is now checked before allocating; every
+> observable end-state is identical, only the leak is gone. Same block
+> also carried an unregistered sibling defect - edgeflags malloc'd at
+> 1 B/vertex but memcpy'd at 16 B/vertex (16x heap overflow, see
+> docs/FINDINGS.md) - fixed together; the copy size is now
+> `num_vertices * sizeof(CLedgeflag)`. A/B oracle INVERTED as designed:
+> original libCL.so still leaks 75,776 B/4 allocs and ASAN-faults
+> (heap-buffer-overflow in clCopyMesh) on the edgeflags probe, while
+> the fixed build is clean on both and correct-byte (equiv batteries
+> values/mutators/GL all still oracle-identical).
 `src/cl/clcopy.c`. If destination alloc succeeds but the source array is
 NULL, the fresh buffer is leaked and the field set NULL.
 **Empirically confirmed faithful** (session 21) by A/B LeakSanitizer
