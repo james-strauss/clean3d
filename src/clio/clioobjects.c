@@ -146,7 +146,7 @@ void cliomodel_add_material(CLIOModel* model, CLmaterial* material,
     }
     else
     {
-        model->material_names = (char**)malloc(4);
+        model->material_names = (char**)malloc(sizeof *model->material_names);
     }
     model->material_names[model->num_materials - 1] = name;
 
@@ -158,7 +158,7 @@ void cliomodel_add_material(CLIOModel* model, CLmaterial* material,
     }
     else
     {
-        model->material_texture_indices = (unsigned int*)malloc(4);
+        model->material_texture_indices = (unsigned int*)malloc(sizeof *model->material_texture_indices);
     }
     model->material_texture_indices[model->num_materials - 1] =
         texture_index;
@@ -170,97 +170,89 @@ void cliomodel_add_material(CLIOModel* model, CLmaterial* material,
 
 int clioTestMesh(void* mesh_)
 {
-    /*
-     * The original is type-agnostic: it is called with both the
-     * intermediate CLIOMesh* and the clean CLmesh*, testing generic
-     * slots:
-     *   +0x0c  CLIOMesh:num_vertices   / CLmesh:texture_index
-     *   +0x14  CLIOMesh:num_colours    / CLmesh:num_vertices
-     *   +0x24  CLIOMesh:primitiveset   / CLmesh:texcoords
-     *   +0x2c  (beyond CLIOMesh)       / CLmesh:num_primitivesets
-     *   +0x30  (beyond CLIOMesh)       / CLmesh:primitivesets
-     * Reproduced with raw word access.
-     */
-    unsigned char* mesh = (unsigned char*)mesh_;
-    unsigned char result = 1;
-    unsigned int j, k, ps_count, num_vertices;
-    CLprimitiveSet** ps_array;
+    /* MODERNIZED (post-v1.0.0): the original was type-agnostic - it read
+     * fixed 32-bit slots (+0x0c/+0x14/+0x24/+0x2c/+0x30) whose MEANING
+     * depended on whether the caller passed an intermediate CLIOMesh* or
+     * a clean CLmesh*. That is only meaningful on the 32-bit layout,
+     * frozen at v1.0.0. The only live caller (clioTestModel) passes a
+     * clean CLmesh*, so it is typed as such; in CLmesh terms the checks
+     * are exactly: texcoords present iff texture_index != 0xffffffff,
+     * and every primitive index < num_vertices. */
+    CLmesh*        mesh = (CLmesh*)mesh_;
+    unsigned char  result = 1;
+    unsigned int   j, k;
 
-#define SLOT32(o) (*(unsigned int*)(mesh + (o)))
-
-    if (*(void**)(mesh + 0x24) != NULL)
+    if (mesh->texcoords != NULL)
     {
-        if (SLOT32(0x0c) == 0xFFFFFFFFU)
+        if (mesh->texture_index == 0xFFFFFFFFU)
         {
             if (clioIsEnabled(1))
                 printf("%s() : ERROR : mesh contains texcoords but has "
-                       "texture_index %u\n", "clioTestMesh", SLOT32(0x0c));
+                       "texture_index %u\n", "clioTestMesh",
+                       (unsigned int)mesh->texture_index);
             result = 0;
         }
     }
     else
     {
-        if (SLOT32(0x0c) != 0xFFFFFFFFU)
+        if (mesh->texture_index != 0xFFFFFFFFU)
         {
             if (clioIsEnabled(1))
                 printf("%s() : ERROR : mesh has texture_index %u, but no "
-                       "texcoords\n", "clioTestMesh", SLOT32(0x0c));
+                       "texcoords\n", "clioTestMesh",
+                       (unsigned int)mesh->texture_index);
             result = 0;
         }
     }
 
-    ps_count     = SLOT32(0x2c);
-    ps_array     = *(CLprimitiveSet***)(mesh + 0x30);
-    num_vertices = SLOT32(0x14);
-
-    for (j = 0; j < ps_count; j++)
+    for (j = 0; j < mesh->num_primitivesets; j++)
     {
-        CLprimitiveSet* ps = ps_array[j];
+        CLprimitiveSet* ps = mesh->primitivesets[j];
         for (k = 0; k < ps->num_indices; k++)
         {
-            if (ps->indices[k] < num_vertices)
+            if (ps->indices[k] < mesh->num_vertices)
                 continue;
             printf("%s() : ERROR : mesh->primitivesets[%u]->indices[%u] = "
                    "%u, but mesh->num_vertices = %u\n",
-                   "clioTestMesh", j, k, ps->indices[k], num_vertices);
+                   "clioTestMesh", j, k, ps->indices[k],
+                   (unsigned int)mesh->num_vertices);
             result = 0;
         }
     }
-
-#undef SLOT32
 
     return result;
 }
 
 int clioTestModel(void* model_)
 {
-    /* The original is type-agnostic: it reads three unsigned words at
-     * +0 (a "context pointer"), +4 (mesh count) and +8 (mesh array).
-     * It is called both with intermediate CLIOModel* and with clean
-     * CLmodel*.  Reproduced with raw word access. */
-    unsigned int* m = (unsigned int*)model_;
-    unsigned char result = 1;
-    unsigned int i;
+    /* MODERNIZED (post-v1.0.0): the original read three raw 32-bit words
+     * at +0/+4/+8 (context pointer, mesh count, mesh array) - i.e. the
+     * 32-bit prefix of struct CLmodel, accessed type-agnostically. Typed
+     * now; every live call site passes a CLmodel. Raw-word version frozen
+     * at v1.0.0. */
+    CLmodel*       m = (CLmodel*)model_;
+    unsigned char  result = 1;
+    unsigned int   i;
 
-    if (m[0] == 0)
+    if (m->context == 0)
         printf("%s() : ERROR : model has null context pointer\n",
                "clioTestModel");
 
-    for (i = 0; i < m[1]; i++)
+    for (i = 0; i < m->num_meshes; i++)
     {
-        unsigned int* mesh = (unsigned int*)((void**)m[2])[i];
-        if (mesh[0] != m[0])
+        CLmesh* mesh = m->meshes[i];
+        if (mesh->context != m->context)
         {
             printf("%s() : ERROR : model->meshes[%u] has invalid context "
                    "pointer %p, should be %p\n", "clioTestModel", i,
-                   (void*)(uintptr_t)mesh[0], (void*)(uintptr_t)m[0]);
+                   (void*)mesh->context, (void*)m->context);
             result = 0;
         }
     }
 
-    for (i = 0; i < m[1]; i++)
+    for (i = 0; i < m->num_meshes; i++)
     {
-        CLIOMesh* mesh = ((CLIOMesh**)m[2])[i];
+        CLmesh* mesh = m->meshes[i];
         if (!clioTestMesh(mesh))
         {
             if (clioIsEnabled(1))
@@ -290,7 +282,7 @@ int clioTestContext(CLcontext* context)
             result = 0;
         }
 
-        if (!clioTestModel((CLIOModel*)model))
+        if (!clioTestModel(model))
         {
             if (clioIsEnabled(1))
                 printf("%s() : ERROR : context->models[%u] failed\n",

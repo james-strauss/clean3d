@@ -1,9 +1,22 @@
 /* Compile-time check: recovered struct layouts must match the sizes
  * observed in the original 32-bit libraries (see docs/FINDINGS.md).
- * Build with -m32 (32-bit pointers matter for CLimage/CLtexture). */
+ * Build with -m32 (32-bit pointers matter for CLimage/CLtexture).
+ * Post-v1.0.0 the native (64-bit) build is NOT layout-frozen - the
+ * reference layout regime belongs to the v1.0.0 freeze - so the whole
+ * battery is 32-bit only and self-skips otherwise. */
 #include <stddef.h>
+#include <stdio.h>
 #include "cl.h"
 #include "clu.h"
+
+#if !defined(__SIZEOF_POINTER__) || (__SIZEOF_POINTER__ != 4)
+int main(void)
+{
+    puts("header-sizes: SKIPPED (2007 reference layouts are 32-bit; "
+         "frozen at tag v1.0.0 - run this test with -m32)");
+    return 0;
+}
+#else
 
 #define ASSERT_SIZE(t, n) typedef char __size_##t[(sizeof(t) == (n)) ? 1 : -1]
 #define ASSERT_OFF(t, f, o) \
@@ -54,3 +67,4 @@ ASSERT_OFF(CLUquaternion, w, 12);
 ASSERT_OFF(CLUalignedbox, max, 12);
 
 int main(void) { return 0; }
+#endif /* 32-bit layout battery */

@@ -573,15 +573,15 @@ CLIOModel *clio_load_OBJ(const char *filename)
         CLmaterial *mat;
         unsigned int j;
         model->num_materials = 1;
-        model->materials = (CLmaterial **)malloc(4);
+        model->materials = (CLmaterial **)malloc(sizeof *model->materials);
         mat = clDefaultMaterial(clNewMaterial());
         model->materials[0] = mat;
         cluSetColour(&mat->ambient, 1.0f, 0.0f, 0.0f, 1.0f);
         cluSetColour(&mat->diffuse, 0.0f, 1.0f, 0.0f, 1.0f);
         cluSetColour(&mat->specular, 0.0f, 0.0f, 1.0f, 1.0f);
-        model->material_texture_indices = (unsigned int *)malloc(4);
+        model->material_texture_indices = (unsigned int *)malloc(sizeof *model->material_texture_indices);
         model->material_texture_indices[0] = 0xFFFFFFFF;
-        model->material_names = (char **)malloc(4);
+        model->material_names = (char **)malloc(sizeof *model->material_names);
         model->material_names[0] = malloc(150);
         strcpy(model->material_names[0], "default");
         for (j = 0; j < model->num_meshes; j++)

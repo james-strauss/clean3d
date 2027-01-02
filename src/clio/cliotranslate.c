@@ -28,10 +28,11 @@
 #include <string.h>
 #include "clio.h"
 
-/* the 2007 object code passes an extra, ignored argument to these
- * K&R-style constructors; reproduce the call shape through casts */
-#define clNewMaterialX(a)  ((CLmaterial* (*)(void*))clNewMaterial)(a)
-#define clNewPrimitiveSetX(a) ((CLprimitiveSet* (*)(void*))clNewPrimitiveSet)(a)
+/* MODERNIZED (post-v1.0.0): the 2007 object code passed an extra, always
+ * ignored argument to these constructors through cast prototypes
+ * (clNewMaterialX / clNewPrimitiveSetX macros lived here). The argument
+ * was dead, so the calls are simply direct now; the faithful form is
+ * preserved at the v1.0.0 freeze tag. */
 
 CLmodel* clio_translate_model(CLcontext* context, CLIOModel* model)
 {
@@ -59,7 +60,7 @@ CLmodel* clio_translate_model(CLcontext* context, CLIOModel* model)
         if (clioIsEnabled(1))
             printf("%s() : material %u\n", "clio_translate_model", i);
         material_map[i] = (unsigned int)clContextAddMaterial(context,
-            clCopyMaterial(clNewMaterialX(NULL), model->materials[i]));
+            clCopyMaterial(clNewMaterial(), model->materials[i]));
     }
 
     if (clioIsEnabled(1))
@@ -132,7 +133,7 @@ CLmodel* clio_translate_model(CLcontext* context, CLIOModel* model)
 
         clMeshAddPrimitiveSet(newmesh,
             clCopyPrimitiveSet(
-                clDefaultPrimitiveSet(clNewPrimitiveSetX(m)),
+                clDefaultPrimitiveSet(clNewPrimitiveSet()),
                 m->primitiveset));
 
         clModelAddMesh(newmodel, newmesh);

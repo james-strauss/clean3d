@@ -34,6 +34,43 @@ quirk-fix track per `docs/QUIRK-FIX-PLAN.md` — IO-17, CL-18, and the
 2007 binaries. Anything that must stay faithful lives behind the
 frozen tag or the faithful build, not the other way around.
 
+## Modernization (post-v1.0.0, in progress)
+
+The native **64-bit build is now the default** (`make`), with the era
+build kept as `make ARCH=-m32`. What modernization has landed so far:
+
+* **Declared dependencies.** The 2007 binaries imported GL/GLU/png/jpeg
+  symbols with no `DT_NEEDED` (resolved from the client toolkit at
+  runtime) and had no SONAMEs. The native build declares the full
+  dependency graph (`libCLU -> libCL,libGL,libGLU`; `libCLIO ->
+  libCL,libCLU,libpng16,libjpeg`; `libCLUT -> libCL,libCLU,GL,GLU,glut`)
+  with proper SONAMEs and runpaths, so consumers link with plain
+  `-lCLIO` etc. - no `--allow-shlib-undefined`, no `LD_LIBRARY_PATH`.
+  libGLU/libglut/libpng-dev stage in the user-local
+  `external/prefix64/` (override with `make PREFIX64=...`); the legacy
+  32-bit build keeps the original dangling-import shape untouched.
+* **PNG works out of the box on modern systems.** `cliopng` now asks
+  libpng for *its own* version string at runtime
+  (`png_get_libpng_ver(NULL)`), so textures load with no workaround;
+  `CLIO_LIBPNG_VERSION=1.2.8` reproduces the faithful 2007 ask (which
+  modern libpng rejects - the error path the tag documents).
+* **64-bit-safe loaders.** The `malloc(4)`-for-one-pointer slots in the
+  OBJ/PLY loaders and the raw-32-bit-word `clioTestModel`/`clioTestMesh`
+  sanity testers are typed now (`CLmodel`/`CLmesh`); their slot-offset
+  versions - only ever correct on 32-bit - live at the v1.0.0 tag.
+* The 2007-reference layout battery (`tests/test_header_sizes.c`)
+  self-skips off 32-bit: layout fidelity is the tag's job.
+* Behaviour deliberately changed since v1.0.0 (this list is the diff
+  register for anything still linked against the frozen 32-bit build):
+  PNG version-string default; typed sanity testers (same checks for
+  the one type actually passed); `clio_translate_model` no longer
+  passes a dead extra argument through cast prototypes.
+
+`make check` runs the native smoke tests (math + layout-battery
+self-skip). The 32-bit live-oracle equivalence batteries are a
+v1.0.0-era regime: run them from a `v1.0.0` checkout, or expect the
+main-vs-2007 diffs listed above.
+
 ## Status
 
 All of libCL (151 functions) and libCLU (165 functions) are complete

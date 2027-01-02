@@ -43,13 +43,13 @@ CLIOModel* clio_load_PLY2(const char* filename)
 
     model = clio_default_model(clio_new_model());
     model->num_meshes = 1;
-    model->meshes = (CLIOMesh**)malloc(4);
+    model->meshes = (CLIOMesh**)malloc(sizeof *model->meshes);
     mesh = clio_default_mesh(clio_new_mesh());
     mesh->material_index = 0;
     mesh->texture_index = 0xFFFFFFFFU;
     model->meshes[0] = mesh;
     model->num_materials = 1;
-    model->materials = (CLmaterial**)malloc(4);
+    model->materials = (CLmaterial**)malloc(sizeof *model->materials);
     model->materials[0] = clDefaultMaterial(clNewMaterial());
     model->num_textures = 0;
 

@@ -369,7 +369,7 @@ CLmesh* cluMeshGenerateNormals(CLmesh* mesh)
 
 CLmesh* cluMeshMergePrimitiveSets(CLmesh* mesh)
 {
-    unsigned int p, i, out;
+    unsigned int p, out;
 
     if (mesh == NULL) return NULL;
     if (mesh->num_primitivesets == 0)

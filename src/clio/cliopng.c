@@ -12,11 +12,17 @@
  *
  * Manual libpng declarations avoid a build-time dependency.
  *
- * PORTABILITY EXTENSION (2026): the hard-coded version string stays the
- * faithful default ("1.2.8"), but setting the environment variable
- * CLIO_LIBPNG_VERSION=<running libpng version> makes the loader pass
- * that string instead, so modern libpng accepts us and PNG textures
- * actually load.  Default behaviour is unchanged.
+ * PORTABILITY EXTENSION (2026): setting CLIO_LIBPNG_VERSION=<version>
+ * makes the loader pass that ABI string to png_create_read_struct.
+ *
+ * MODERNIZED (post-v1.0.0): the DEFAULT is now the version of the
+ * libpng actually loaded at runtime (png_get_libpng_ver(NULL)), so PNG
+ * textures load on modern systems without any env var.  The faithful
+ * 2007 behaviour (hard-coded "1.2.8", which modern libpng rejects ->
+ * the reproduced error path) is what the v1.0.0 freeze tag carries;
+ * CLIO_LIBPNG_VERSION=1.2.8 reproduces it against this tree too.
+ * No build-time libpng dependency is introduced (queries the same
+ * library the symbols resolve from).
  */
 
 #include <stdio.h>
@@ -41,6 +47,7 @@ extern void        png_read_png(png_structp, png_infop, int, void*);
 extern void        png_get_IHDR(png_structp, png_infop, unsigned*, unsigned*,
                                 int*, int*, int*, int*, int*);
 extern unsigned long png_get_rowbytes(png_structp, png_infop);
+extern const char*   png_get_libpng_ver(png_structp);   /* NULL -> version string */
 extern png_bytep*  png_get_rows(png_structp, png_infop);
 
 void clio_load_PNG(CLimage* image, const char* filename)
@@ -76,8 +83,11 @@ void clio_load_PNG(CLimage* image, const char* filename)
     free(sig);
 
     {
+        /* MODERNIZED (post-v1.0.0): default = the running libpng's own
+         * version string (ABI check passes by construction); env var
+         * overrides, CLIO_LIBPNG_VERSION=1.2.8 restores the 2007 ask. */
         const char* abi = getenv("CLIO_LIBPNG_VERSION");
-        read_struct = png_create_read_struct(abi ? abi : "1.2.8",
+        read_struct = png_create_read_struct(abi ? abi : png_get_libpng_ver(NULL),
                                              NULL, NULL, NULL);
     }
     if (read_struct == NULL)
