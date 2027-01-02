@@ -168,7 +168,7 @@ void cliomodel_add_material(CLIOModel* model, CLmaterial* material,
 /* Sanity testers                                                       */
 /* ------------------------------------------------------------------ */
 
-int clioTestMesh(void* mesh_)
+bool clioTestMesh(void* mesh_)
 {
     /* MODERNIZED (post-v1.0.0): the original was type-agnostic - it read
      * fixed 32-bit slots (+0x0c/+0x14/+0x24/+0x2c/+0x30) whose MEANING
@@ -179,7 +179,7 @@ int clioTestMesh(void* mesh_)
      * are exactly: texcoords present iff texture_index != 0xffffffff,
      * and every primitive index < num_vertices. */
     CLmesh*        mesh = (CLmesh*)mesh_;
-    unsigned char  result = 1;
+    bool result = true;
     unsigned int   j, k;
 
     if (mesh->texcoords != NULL)
@@ -190,7 +190,7 @@ int clioTestMesh(void* mesh_)
                 printf("%s() : ERROR : mesh contains texcoords but has "
                        "texture_index %u\n", "clioTestMesh",
                        (unsigned int)mesh->texture_index);
-            result = 0;
+            result = false;
         }
     }
     else
@@ -201,7 +201,7 @@ int clioTestMesh(void* mesh_)
                 printf("%s() : ERROR : mesh has texture_index %u, but no "
                        "texcoords\n", "clioTestMesh",
                        (unsigned int)mesh->texture_index);
-            result = 0;
+            result = false;
         }
     }
 
@@ -216,14 +216,14 @@ int clioTestMesh(void* mesh_)
                    "%u, but mesh->num_vertices = %u\n",
                    "clioTestMesh", j, k, ps->indices[k],
                    (unsigned int)mesh->num_vertices);
-            result = 0;
+            result = false;
         }
     }
 
     return result;
 }
 
-int clioTestModel(void* model_)
+bool clioTestModel(void* model_)
 {
     /* MODERNIZED (post-v1.0.0): the original read three raw 32-bit words
      * at +0/+4/+8 (context pointer, mesh count, mesh array) - i.e. the
@@ -231,7 +231,7 @@ int clioTestModel(void* model_)
      * now; every live call site passes a CLmodel. Raw-word version frozen
      * at v1.0.0. */
     CLmodel*       m = (CLmodel*)model_;
-    unsigned char  result = 1;
+    bool result = true;
     unsigned int   i;
 
     if (m->context == 0)
@@ -246,7 +246,7 @@ int clioTestModel(void* model_)
             printf("%s() : ERROR : model->meshes[%u] has invalid context "
                    "pointer %p, should be %p\n", "clioTestModel", i,
                    (void*)mesh->context, (void*)m->context);
-            result = 0;
+            result = false;
         }
     }
 
@@ -258,16 +258,16 @@ int clioTestModel(void* model_)
             if (clioIsEnabled(1))
                 printf("%s() : ERROR : model->meshes[%u] failed\n",
                        "clioTestModel", i);
-            result = 0;
+            result = false;
         }
     }
 
     return result;
 }
 
-int clioTestContext(CLcontext* context)
+bool clioTestContext(CLcontext* context)
 {
-    unsigned char result = 1;
+    bool result = true;
     unsigned int i;
 
     for (i = 0; i < context->num_models; i++)
@@ -279,7 +279,7 @@ int clioTestContext(CLcontext* context)
             printf("%s() : ERROR : context->models[%u] has invalid context "
                    "pointer %p, should be %p\n", "clioTestContext", i,
                    (void*)model->context, (void*)context);
-            result = 0;
+            result = false;
         }
 
         if (!clioTestModel(model))
@@ -287,7 +287,7 @@ int clioTestContext(CLcontext* context)
             if (clioIsEnabled(1))
                 printf("%s() : ERROR : context->models[%u] failed\n",
                        "clioTestContext", i);
-            result = 0;
+            result = false;
         }
     }
 

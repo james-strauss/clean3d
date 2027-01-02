@@ -74,7 +74,7 @@ void clio_print_byte(unsigned char byte)
 }
 
 /* sign bit of the byte, as the ORIGINAL does: (signed char)c >> 31 */
-int get_packet_type(unsigned char* byte)
+int get_packet_type(const unsigned char* byte)
 {
     /* movsbl + shr $0x1f: sign-extend the byte, then LOGICAL shift */
     return (int)((((unsigned int)(int)(signed char)*byte)) >> 31);

@@ -452,6 +452,24 @@ first argument (x87 for none, EAX always). Non-idiomatic API surface.
 progress/verbose convention inconsistent between loaders (some guarded,
 some not — see IO-06, IO-26).
 
+### XX-05 [CRASH / DIVERGENCE, UNRESOLVED] LoadTexture path: our
+clibpath calls gluScaleImage where the original evidently does not
+Reproduces 32-bit with the REAL libGLU + a 32bpp type-10 TGA
+(`zf_new/data/models/tree1/tree1_trunk.tga`):
+`tests/probe_clioload_new` SIGSEGVs inside `gluScaleImage` called from
+`cluSetTextureImage` (`src/clu/cluset.c`), while the same probe with
+the ORIGINAL libraries exits 0 - and its final texture dump shows
+`img: w=0 h=0 data=0`, i.e. the original never populated/scaled the
+texture from this path at all. NOT a const/bool-pass regression
+(git-bisected: identical crash at ac298a5, pre-dates the pass; likely
+as old as the CLU reconstruction - the TGA-into-texture path was never
+oracle-covered, equiv batteries use MOCK GL). The 32bpp alpha hash
+difference on the same input is the DOCUMENTED IO-17-era behaviour
+diff; the crash and the w=0 divergence are the open part.
+Root-cause investigation is a separate work item (compare the
+original's `clioLoadTexture`/`cluSetTextureImage` disassembly around
+the scale-condition).
+
 ---
 
 ## 5. Deliberate deviations from the original (NOT faithful)

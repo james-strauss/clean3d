@@ -23,7 +23,7 @@ static unsigned int cliomask = 0x00000000U;
 
 void clioEnable(unsigned int features)    { cliomask |= features; }
 void clioDisable(unsigned int features)   { cliomask &= ~features; }
-int  clioIsEnabled(unsigned int features) { return (cliomask & features) != 0; }
+bool clioIsEnabled(unsigned int features) { return (cliomask & features) != 0; }
 
 /* ------------------------------------------------------------------ */
 /* Little file-reading helpers (cliointernal.c)                         */
@@ -196,7 +196,7 @@ char* clio_string_duplicate(const char* string)
 /* clioSaveImage @0x291c: the original is a stub that always succeeds.  */
 /* ------------------------------------------------------------------ */
 
-int clioSaveImage(const CLimage* image, const char* filename)
+bool clioSaveImage(const CLimage* image, const char* filename)
 {
     return 1;
 }

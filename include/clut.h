@@ -53,11 +53,11 @@ void  clut_register_callbacks(void);
 /* debug rendering ----------------------------------------------------- */
 void clut_render_axis(float size);
 void clut_render_string(const char *string);
-void clut_render_sphere(CLUsphere *sphere,
+void clut_render_sphere(const CLUsphere *sphere,
                         int slices, int stacks);
-void clut_render_cone(CLUcone *cone,
+void clut_render_cone(const CLUcone *cone,
                       float size, int slices, int stacks);
-void clut_render_ray(CLUray *ray);
+void clut_render_ray(const CLUray *ray);
 /* clut_render_ray_destination() was NOT in the original clut.h (the
  * xgraytrace demo has a file-static version); our libCLUT still
  * exports the symbol for completeness. */

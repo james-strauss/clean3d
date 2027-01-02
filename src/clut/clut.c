@@ -185,7 +185,7 @@ void clut_render_string(const char *string)
     glEnable(GL_LIGHTING);
 }
 
-void clut_render_sphere(CLUsphere *sphere, int slices, int stacks)
+void clut_render_sphere(const CLUsphere *sphere, int slices, int stacks)
 {
     glDisable(GL_LIGHTING);
     glColor4f(1.0f, 1.0f, 0.0f, 1.0f);
@@ -196,7 +196,7 @@ void clut_render_sphere(CLUsphere *sphere, int slices, int stacks)
     glEnable(GL_LIGHTING);
 }
 
-void clut_render_cone(CLUcone *cone, float size, int slices,
+void clut_render_cone(const CLUcone *cone, float size, int slices,
                       int stacks)
 {
     CLnormal d = cone->direction;
@@ -224,7 +224,7 @@ void clut_render_cone(CLUcone *cone, float size, int slices,
     glEnable(GL_LIGHTING);
 }
 
-void clut_render_ray(CLUray *ray)
+void clut_render_ray(const CLUray *ray)
 {
     CLnormal d = ray->direction;
     float magnitude = (float)sqrt(d.i * d.i + d.j * d.j + d.k * d.k);

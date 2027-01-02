@@ -31,14 +31,14 @@ CLmodel*   clioLoadModel  (CLcontext* context, const char* filename);
 CLtexture* clioLoadTexture(const char* filename);
 CLimage*   clioLoadImage  (const char* filename);
 CLmodel*    clioLoadHeightmap(CLcontext* context, const char* filename);
-int        clioSaveImage  (const CLimage* image, const char* filename); /* stub: returns 1 */
+bool       clioSaveImage  (const CLimage* image, const char* filename); /* stub: always true (faithful no-op) */
 
 /* ------------------------------------------------------------------ */
 /* Enable/disable state                                                */
 /* ------------------------------------------------------------------ */
 void clioEnable  (unsigned int features);
 void clioDisable (unsigned int features);
-int  clioIsEnabled(unsigned int features);
+bool clioIsEnabled(unsigned int features);
 
 /* ------------------------------------------------------------------ */
 /* Intermediate ("dirty") loader structures                            */
@@ -88,7 +88,7 @@ void clio_load_PNG (CLimage* image, const char* filename);
 void clio_load_TGA (CLimage* image, const char* filename);
 
 /* TGA packet layer (exported by the original) */
-int  get_packet_type(unsigned char* byte);
+int  get_packet_type(const unsigned char* byte);  /* returns nibble 0-15 */
 /* TGA packet helpers (decode_rle_packet/decode_raw_packet/read_packet)
    were internal libCLIO symbols in the original (not exported by
    libCLIO.so); they were declared here by reconstruction habit and are
@@ -129,10 +129,14 @@ char* clio_string_duplicate(const char* string);
 /* ------------------------------------------------------------------ */
 /* Validation helpers                                                  */
 /* ------------------------------------------------------------------ */
-int clioTestMesh   (void* mesh);
-int clioTestModel  (void* model);   /* CLIOModel* or CLmodel* - see impl */
+/* const/bool pass (post-v1.0.0): the 2007 testers returned exactly
+ * 0/1 (accumulated & of per-field tests) -> bool.  Step 1 typed the
+ * previously type-agnostic raw-slot tests to the types actually
+ * passed by clients (CLIOMesh/CLIOModel/CLmodel). */
+bool clioTestMesh   (void* mesh);
+bool clioTestModel  (void* model);   /* CLIOModel* or CLmodel* - see impl */
 CLmodel* clio_translate_model(CLcontext* context, CLIOModel* model);
-int clioTestContext(CLcontext* context);
+bool clioTestContext(CLcontext* context);
 
 #ifdef __cplusplus
 }
